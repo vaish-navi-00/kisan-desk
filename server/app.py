@@ -50,6 +50,18 @@ def seed_press(folder=os.path.join(HERE, "..", "data", "press")):
             pass
 seed_press()
 
+def seed_ideas(folder=os.path.join(HERE, "..", "data", "ideas")):
+    """Loads content ideas written in Claude Code (data/ideas/ideas_<date>.json, {"ideas": {id: idea}}) that the database
+    does not have yet. Ideas already stored are never overwritten, so status changes made on the page are kept."""
+    for path in sorted(glob.glob(os.path.join(folder, "ideas_*.json"))):
+        try:
+            for id, d in json.load(open(path, encoding="utf-8")).get("ideas", {}).items():
+                if ID_RE.match(id) and isinstance(d, dict) and store.get("ideas", id) is None:
+                    store.put("ideas", id, d)
+        except Exception:
+            pass
+seed_ideas()
+
 _hits = collections.defaultdict(list)
 def limited(key, n, per):
     now = time.time(); h = [t for t in _hits[key] if now - t < per]; _hits[key] = h

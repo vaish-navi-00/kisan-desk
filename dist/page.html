@@ -715,7 +715,7 @@ var A=(function(){
   }
   function renderIdeas(){
     var box=$('ideas');clear(box);
-    if(!S.ideas.length){box.appendChild(h('p',{class:'empty',text:'No ideas saved yet. The daily run writes new ones each morning, and "Draft ideas now" makes a set from the data below.'}));return}
+    if(!S.ideas.length){box.appendChild(h('p',{class:'empty',text:'No ideas saved yet. "Draft ideas now" makes a set from the data below.'}));return}
     var byDate={};S.ideas.forEach(function(i){var d=i.date||'undated';(byDate[d]=byDate[d]||[]).push(i)});
     var dates=Object.keys(byDate).sort().reverse();
     dates.forEach(function(d,idx){
@@ -923,7 +923,7 @@ var A=(function(){
     var cur=cl.filter(function(x){return x.topic===S.pillar})[0],st=cm[cur.topic]?cm[cur.topic].status:'quiet';
     cur.clusters.forEach(function(c,idx){
       var pr=prio(c,st);
-      var btn=h('button',{class:'btn primary',type:'button',text:'Draft an idea',hidden:!sample}),stEl=h('span',{class:'note',role:'status'});
+      var btn=h('button',{class:'btn primary',type:'button',text:'Draft an idea',disabled:!sample,title:sample?'':NO_CLAUDE}),stEl=h('span',{class:'note',role:'status'});
       btn.addEventListener('click',function(){
         runDraft('FOCUS: '+cur.label_en+' / '+c.label_en+'. Search intent: '+c.intent+'.'+(evText(c)?'\nMEASURED ON YOUTUBE (data, not a recommendation): '+evText(c).line:'')+'\nSEARCHED AS: '+[c.primary].concat(c.support.slice(0,8)).join(' | ')+'\nBase all three ideas on this focus and answer these searches using only facts from SCHEMES and NEWS above. Where the facts do not answer them, make a "what to check" idea.',btn,stEl,'Draft an idea');
       });
@@ -1088,6 +1088,11 @@ var A=(function(){
       statusEl.textContent=S.drafts.length?'Ideas are on the Today tab. Review, then save the ones you want.':'No usable ideas came back. Try again.';
       renderDrafts();if(S.drafts.length)setTab('today');
     }).catch(function(e){statusEl.textContent=copyFor(e)}).then(function(){ctl=null;btn.textContent=idleText});
+  }
+  /* Without Claude the idea buttons stay visible but greyed out, so it is clear why they do nothing. */
+  var NO_CLAUDE='Needs Claude: an Anthropic API key on the server, and team sign-in.';
+  function noClaude(){
+    [['btn-draft','draft-status'],['btn-q-ideas','q-status']].forEach(function(p){var b=$(p[0]);b.hidden=false;b.disabled=true;b.title=NO_CLAUDE;$(p[1]).textContent=NO_CLAUDE});
   }
   function bindClaude(){
     $('btn-draft').hidden=false;$('btn-read').hidden=false;$('btn-autotag').hidden=false;$('btn-q-ideas').hidden=false;$('btn-diag').hidden=false;$('btn-tagown').hidden=false;$('btn-diag').addEventListener('click',diagnose);$('btn-tagown').addEventListener('click',tagOwn);
@@ -1379,7 +1384,7 @@ var A=(function(){
     if(!db){var el=$('load-err');el.hidden=false;el.textContent='Saved data is not available in this view. Open the page from your claude.ai artifact link while signed in.';return}
     try{S.canWrite=user?await user.can('data.write'):null}catch(e){S.canWrite=null}
     if(S.canWrite===false){$('btn-add').disabled=true;$('add-status').textContent='View-only access: you can read but not log posts.'}
-    if(sample)bindClaude();
+    if(sample)bindClaude();else noClaude();
     sub(db.collection('news').orderBy('date','desc').limit(80),'news');
     sub(db.collection('schemes').limit(60),'schemes');
     sub(db.collection('ideas').orderBy('date','desc').limit(90),'ideas');

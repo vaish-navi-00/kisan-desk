@@ -7,6 +7,7 @@ COPY refresh.py cluster.py skill_clusters.py yt_evidence.py ./
 COPY jobs jobs
 COPY data/skill_clusters data/skill_clusters
 COPY data/press data/press
+COPY data/ideas data/ideas
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app/server
 CMD gunicorn app:app --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 150
