@@ -193,6 +193,7 @@ Own tab > "Account over time": followers, posts in the last 30 days, average lik
 
 ## Farm press (Krishak Doot weekly)
 `data/press/krishakdoot_YYYY-MM-DD.json` holds one issue read from the public weekly PDF (https://krishakdoot.org/weekly-news-paper/): headline as printed, page, type (news/advisory/editorial/event/advertorial/ad), topics, place, and a summary in our own words. No article text is copied. Import the file on the Updates tab; the "Farm press" tab shows topic counts (ads left out) and the items. Counts are what the paper prints, not what farmers need.
+Without an Anthropic API key on the server: ask Claude Code to "read this week's Krishak Doot". It reads the PDF page images, writes `data/press/krishakdoot_<issue date>.json` in the format above, and pushes it; the server loads any issue in that folder it does not have yet when Render redeploys.
 
 ## Hosting
 See DEPLOY.md. server/ = web server and database API, jobs/ = Krishak Jagat headlines and the weekly Krishak Doot reader, .github/workflows/refresh.yml = the daily refresh.

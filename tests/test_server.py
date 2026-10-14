@@ -39,4 +39,7 @@ assert c.post("/api/sample", json={"prompt": "hi"}).status_code == 503          
 import store, refresher, time as _t
 store.put("meta", "refresh_run", {"state": "running", "t0": _t.time() - 3 * 3600, "started": "x", "message": "Collecting"})
 assert c.get("/api/refresh").json["state"] == "error"
+# a newer issue committed to data/press is loaded on the next start; issues already stored are left alone
+d2 = tempfile.mkdtemp(); json.dump(dict(press, issue_date="2026-10-20", period="2026-10-20"), open(os.path.join(d2, "krishakdoot_2026-10-20.json"), "w", encoding="utf-8"))
+A.seed_press(d2); assert {d["id"] for d in c.get("/api/col/press").json["docs"]} == {"2026-10-13", "2026-10-20"}
 print("server tests ok")

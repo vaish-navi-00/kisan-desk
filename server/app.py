@@ -38,13 +38,14 @@ PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
 ID_RE = re.compile(r"^[\w.-]{1,100}$")
 seed_once()
 
-def seed_press():
-    """While Farm press is empty, load the weekly issues kept in data/press, so the tab is not blank before the weekly job has run."""
-    if store.all_docs("press", None, False, 1):
-        return
-    for path in sorted(glob.glob(os.path.join(HERE, "..", "data", "press", "krishakdoot_*.json"))):
+def seed_press(folder=os.path.join(HERE, "..", "data", "press")):
+    """Loads each weekly issue kept in data/press that the database does not have yet. Issues read in Claude Code are
+    committed there, so a push (and Render's redeploy) is all it takes to add one, with no API key on the server."""
+    for path in sorted(glob.glob(os.path.join(folder, "krishakdoot_*.json"))):
         try:
-            importer.import_data(json.load(open(path, encoding="utf-8")))
+            doc = json.load(open(path, encoding="utf-8"))
+            if store.get("press", str(doc.get("issue_date", ""))) is None:
+                importer.import_data(doc)
         except Exception:
             pass
 seed_press()
