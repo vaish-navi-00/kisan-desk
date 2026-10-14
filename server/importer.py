@@ -2,6 +2,7 @@
 Mirrors the checks the page's own importer does, so the server can import without anyone opening the page."""
 import re, datetime as dt
 import store
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 def S(v, n):
     return v[:n] if isinstance(v, str) else ""
@@ -104,7 +105,7 @@ def import_data(d):
                                   "follows28": None if a.get("follows28") is None else N(a.get("follows28")), "cities": a.get("cities")[:10] if isinstance(a.get("cities"), list) else []}, "notes": [S(s, 200) for s in A(own.get("notes"))[:10]]})
         if a.get("followers") is not None and re.match(r"^\d{4}-\d{2}-\d{2}$", fetched):
             store.put("snapshots", fetched, snapshot_of(valid, N(a.get("followers")), fetched, "ig-api"))
-    cut = (dt.date.today() - dt.timedelta(days=75)).isoformat()      # keep the news list from growing forever
+    cut = (dt.datetime.now(IST).date() - dt.timedelta(days=75)).isoformat()      # keep the news list from growing forever
     for n in store.all_docs("news", None, False, 5000):
         if str(n["data"].get("date", "9999")) < cut:
             store.delete("news", n["id"])

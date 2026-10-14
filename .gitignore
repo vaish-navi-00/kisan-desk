@@ -1,0 +1,5 @@
+out/
+__pycache__/
+*.db
+.venv/
+tests/_test_page.html

@@ -31,7 +31,7 @@ def main():
     rp = urllib.robotparser.RobotFileParser(BASE + "/robots.txt")
     try: rp.set_url(BASE + "/robots.txt"); rp.read()
     except Exception: pass
-    items, today = [], dt.date.today().isoformat()
+    items, today = [], dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat()  # India date, like refresh.py
     for slug, default_tag in CATS:
         url = f"{BASE}/category/{slug}/"
         if not rp.can_fetch(UA, url):

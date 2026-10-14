@@ -447,8 +447,8 @@ button.pillar small{color:var(--muted)}
   function num(v){var n=Number(v);return isFinite(n)?n:0}
   function median(a){if(!a.length)return 0;var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
   function fmt(n){n=Math.round(n);return n>=100000?(n/100000).toFixed(1).replace(/\.0$/,'')+' L':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n)}
-  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  function dayDiff(iso){var a=new Date(iso+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((a-b)/86400000)}
+  function today(){return A.istToday()}
+  function dayDiff(iso){var a=new Date(iso+'T00:00:00Z'),b=new Date(today()+'T00:00:00Z');return Math.round((a-b)/86400000)}
   function arr(v){return Array.isArray(v)?v.map(String):[]}
   function er(r){var v=num(r.views);return v>0?(num(r.likes)+num(r.comments)+num(r.shares))/v:0}
   function pct(x){return(x*100).toFixed(1)+'%'}
@@ -664,7 +664,7 @@ button.pillar small{color:var(--muted)}
   /* ---------- render: searches ---------- */
   var qShown=40;
   function queryItems(){
-    var out=[],cut=new Date();cut.setDate(cut.getDate()-7);var cutIso=cut.toISOString().slice(0,10);
+    var out=[],cutIso=A.addDays(today(),-7);
     S.queries.forEach(function(d){
       var items=d.items||[],hist=items.some(function(i){return num(i.days)>=2});
       items.forEach(function(it){out.push(Object.assign({},it,{topic:d.topic,seeds:d.seeds||[],isNew:hist&&num(it.days)<=1&&String(it.first||'')>=cutIso}))});
@@ -973,7 +973,7 @@ button.pillar small{color:var(--muted)}
   var TONE={issue:'Needs attention',good:'Working',note:'Note'};
 
   /* ---------- render: account over time (our page only) ---------- */
-  function todayIso(){return new Date().toISOString().slice(0,10)}
+  function todayIso(){return today()}
   function ownAll(){var seen={};return S.reels.filter(function(r){if(!r.own||seen[r.id])return false;seen[r.id]=1;return true})}
   function svgEl(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);return e}
   function lineChart(box,pts,color,label){
@@ -1189,8 +1189,13 @@ button.pillar small{color:var(--muted)}
   /* ---------- boot ---------- */
   function sub(q,key){
     return q.onSnapshot(function(snap){
-      S[key]=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});render();
-    },function(e){var el=$('load-err');el.hidden=false;el.textContent='Could not load saved data ('+(e&&e.code||'error')+').';});
+      S[key]=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});loadOk(key);render();
+    },function(e){loadFailed(key,e)});
+  }
+  /* The error stays only while some list is still failing; it clears itself once every list has loaded. */
+  var failing={};
+  function loadFailed(key,e){failing[key]=1;var el=$('load-err');el.hidden=false;el.textContent='Could not load saved data ('+(e&&e.code||'error')+'). It will retry by itself.'}
+  function loadOk(key){delete failing[key];if(!Object.keys(failing).length){var el=$('load-err');if(/^Could not load/.test(el.textContent)){el.hidden=true;el.textContent=''}}
   }
   render();
   (async function(){

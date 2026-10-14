@@ -198,6 +198,13 @@ def metric_values(data):
     return out
 
 
+def ist_day(ts):
+    """Instagram timestamps are UTC ('2026-10-13T20:00:00+0000'); a post made late at night in India belongs to the next day."""
+    try:
+        return dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S%z").astimezone(IST).date().isoformat()
+    except (TypeError, ValueError):
+        return (ts or "")[:10]
+
 def fetch_instagram(token, days=90):
     """Own account snapshot plus per-post insights. Unavailable metrics come back as None, never 0."""
     me, err = ig_get("me", token, fields="user_id,username,followers_count,media_count,account_type")
@@ -213,7 +220,7 @@ def fetch_instagram(token, days=90):
             notes.append("media: " + err)
             break
         for m in page.get("data", []):
-            if m.get("timestamp", "")[:10] < cutoff:
+            if ist_day(m.get("timestamp", "")) < cutoff:
                 page["paging"] = {}
                 break
             posts.append(m)
@@ -244,7 +251,7 @@ def fetch_instagram(token, days=90):
                     extra.update(metric_values(d))
         cap = m.get("caption") or ""
         docs.append({"id": "ig-" + m["id"], "account": handle, "own": True, "source": "api", "mediaId": m["id"], "url": m.get("permalink", ""),
-                     "format": fmt, "postedAt": m.get("timestamp", "")[:10],
+                     "format": fmt, "postedAt": ist_day(m.get("timestamp", "")),
                      "views": vals.get("views"), "reach": vals.get("reach"),
                      "likes": vals.get("likes", m.get("like_count")), "comments": vals.get("comments", m.get("comments_count")),
                      "shares": vals.get("shares"), "saves": vals.get("saved"), "interactions": vals.get("total_interactions"),

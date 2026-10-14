@@ -9,6 +9,7 @@ ex = json.load(open(ROOT / "examples" / "refresh_2026-10-13.json", encoding="utf
 press = json.load(open(ROOT / "data" / "press" / "krishakdoot_2026-10-13.json", encoding="utf-8"))
 assert c.post("/api/import", json=ex).status_code == 403                      # no token
 r = c.post("/api/import", json=ex, headers=H); assert r.status_code == 200, r.data; print("import", r.json["imported"])
+assert len(c.get("/api/col/press").json["docs"]) == 1                          # weekly issue loaded on first start
 r = c.post("/api/import", json=press, headers=H); assert r.json["imported"]["press"] == 1
 ex2 = dict(ex, own={"posts": [{"id": "ig-1000001", "postedAt": "2026-10-10", "likes": 20, "comments": 2, "views": 400, "reach": 300, "caption": "x"}],
                     "account": {"username": "ours", "followers": 850, "fetched": "2026-10-13", "reach28": {"follower": 1, "non_follower": 1}}})
@@ -34,4 +35,8 @@ assert c.patch("/api/doc/ideas/a1", json={"status": "used"}).status_code == 200 
 i = c.post("/api/col/reels", json={"account": "@a", "views": 5}).json["id"]; assert c.delete("/api/doc/reels/" + i).status_code == 200
 assert c.put("/api/doc/evil/x", json={}).status_code == 404 and c.put("/api/doc/news/../x", json={}).status_code in (404, 308)
 assert c.post("/api/sample", json={"prompt": "hi"}).status_code == 503              # no API key set here
+# a run interrupted by a restart must not leave the Refresh button stuck
+import store, refresher, time as _t
+store.put("meta", "refresh_run", {"state": "running", "t0": _t.time() - 3 * 3600, "started": "x", "message": "Collecting"})
+assert c.get("/api/refresh").json["state"] == "error"
 print("server tests ok")

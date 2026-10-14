@@ -12,7 +12,11 @@ def _now():
     return dt.datetime.now(IST).isoformat(timespec="minutes")
 
 def status():
-    return store.get("meta", "refresh_run") or {"state": "idle"}
+    st = store.get("meta", "refresh_run") or {"state": "idle"}
+    if st.get("state") == "running" and time.time() - st.get("t0", 0) > MAX_RUN:
+        # the server restarted or went to sleep mid-run (Render's free plan does this), so the run will never finish
+        st = dict(st, state="error", message="the server restarted before the refresh finished")
+    return st
 
 def _set(**kw):
     d = status(); d.update(kw); store.put("meta", "refresh_run", d)

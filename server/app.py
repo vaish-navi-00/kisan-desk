@@ -8,7 +8,7 @@ Environment (set on the host, never in files):
   ANTHROPIC_API_KEY  optional; enables the Claude buttons for signed-in team members
   CLAUDE_MODEL / CLAUDE_MODEL_QUICK  optional model ids
 """
-import hmac, json, os, re, time, collections
+import glob, hmac, json, os, re, time, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
 import store, importer, refresher
@@ -37,6 +37,17 @@ PRIVATE_COLLS = {"snapshots"}          # hidden from the public
 PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
 ID_RE = re.compile(r"^[\w.-]{1,100}$")
 seed_once()
+
+def seed_press():
+    """While Farm press is empty, load the weekly issues kept in data/press, so the tab is not blank before the weekly job has run."""
+    if store.all_docs("press", None, False, 1):
+        return
+    for path in sorted(glob.glob(os.path.join(HERE, "..", "data", "press", "krishakdoot_*.json"))):
+        try:
+            importer.import_data(json.load(open(path, encoding="utf-8")))
+        except Exception:
+            pass
+seed_press()
 
 _hits = collections.defaultdict(list)
 def limited(key, n, per):
@@ -209,7 +220,7 @@ def sample():
         return jsonify(error="Claude is not set up on this server"), 503
     if limited("sample:" + ip(), 20, 60):
         return jsonify(error="slow down"), 429
-    day = time.strftime("%Y-%m-%d")
+    day = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")  # the daily limit resets at midnight India time
     if _used["day"] != day:
         _used.update(day=day, n=0)
     if _used["n"] >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):

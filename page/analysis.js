@@ -106,7 +106,7 @@ var A=(function(){
     var byF={};rr.forEach(function(p){(byF[p.format||'reel']=byF[p.format||'reel']||[]).push(num(p.reach))});
     var fr=Object.keys(byF).filter(function(k){return byF[k].length>=2}).map(function(k){return{k:k,m:median(byF[k]),n:byF[k].length}}).sort(function(a,b){return b.m-a.m});
     if(fr.length>=2&&fr[fr.length-1].m>0&&fr[0].m/fr[fr.length-1].m>=1.5)F.push({tone:'note',n:rr.length,title:fr[0].k+' posts reach more people than '+fr[fr.length-1].k+' posts',detail:'Median reach '+Math.round(fr[0].m)+' ('+fr[0].n+' posts) vs '+Math.round(fr[fr.length-1].m)+' ('+fr[fr.length-1].n+' posts).'});
-    var cut=new Date();cut.setDate(cut.getDate()-28);var cutIso=cut.toISOString().slice(0,10);
+    var cutIso=addDays(istToday(),-28);
     var recent=P.filter(function(p){return String(p.postedAt||'')>=cutIso}).length;
     if(recent<8)F.push({tone:'issue',n:recent,title:'Few posts in the last 4 weeks',detail:'We posted '+recent+' times in 28 days. Accounts that post rarely give the system little to learn from. This is a rule of thumb, not a Meta threshold.'});
     var sorted=rr.slice().sort(function(a,b){return num(b.reach)-num(a.reach)}),q=Math.max(1,Math.floor(sorted.length/4));
@@ -117,8 +117,7 @@ var A=(function(){
   var GENERIC={};'योजना किसान मध्य प्रदेश एमपी भाव मंडी'.split(' ').forEach(function(w){GENERIC[w]=1});
   /* For each search topic: how many questions people ask, how many fresh news items, and how many of our posts in the last 14 days. */
   function coverage(topicDocs,news,own,today){
-    var d14=new Date(today+'T00:00:00');d14.setDate(d14.getDate()-14);var c14=d14.toISOString().slice(0,10);
-    var d3=new Date(today+'T00:00:00');d3.setDate(d3.getDate()-3);var c3=d3.toISOString().slice(0,10);
+    var c14=addDays(today,-14),c3=addDays(today,-3);
     return topicDocs.map(function(d){
       var seeds=terms((d.seeds||[]).join(' ')).filter(function(w){return w.length>=3&&!GENERIC[w]});
       var has=function(txt){var t=String(txt||'').toLowerCase();return seeds.some(function(w){return t.indexOf(w)>=0})};
@@ -131,6 +130,8 @@ var A=(function(){
   }
 
   /* Own-account snapshot: window of the last 30 days up to `today` (YYYY-MM-DD). Public-style ER: (likes+comments per post) / followers. */
+  /* Dates are India dates whatever the viewer's clock says (the team and the data are in MP). */
+  function istToday(){return new Date(Date.now()+330*60000).toISOString().slice(0,10)}
   function addDays(iso,d){var t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+d);return t.toISOString().slice(0,10)}
   function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
   function snapshotOf(P,followers,today,source){
@@ -167,5 +168,5 @@ var A=(function(){
   function snapshotFromRows(rows,followers,today){
     var d=snapshotOf(rows.map(function(r){return{postedAt:today,likes:r.likes,comments:r.comments,views:r.views}}),followers,today,'manual');return d;
   }
-  return{parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
+  return{istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
 })();

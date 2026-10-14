@@ -7,7 +7,8 @@
   }
   function pump(){listeners.forEach(function(l){l.run()})}
   function listen(fetcher,make,cb,onErr){
-    var last=null,l={run:function(){fetcher().then(function(j){var s=JSON.stringify(j);if(s===last)return;last=s;cb(make(j))}).catch(function(e){if(onErr)onErr(e)})}};
+    /* after a failed load, try again in 10 seconds instead of waiting for the next minute's poll */
+    var last=null,retry=0,l={run:function(){fetcher().then(function(j){var s=JSON.stringify(j);if(s===last)return;last=s;cb(make(j))}).catch(function(e){if(onErr)onErr(e);clearTimeout(retry);retry=setTimeout(function(){if(listeners.indexOf(l)>=0)l.run()},10000)})}};
     listeners.push(l);l.run();return function(){var i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1)};
   }
   function colSnap(j){return{docs:j.docs.map(function(d){return{id:d.id,data:function(){return d.data}}})}}
@@ -40,12 +41,18 @@
   window.__kdReady=fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){admin=!!j.admin;claudeOn=!!j.claude}).catch(function(){});
   setInterval(pump,pollMs);document.addEventListener('visibilitychange',function(){if(!document.hidden)pump()});
   /* Refresh now button (Updates tab) */
+  /* '2026-10-14T17:17+05:30' -> '14 Oct 2026, 5:17 pm IST' */
+  function when(iso){
+    var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso||''));if(!m)return String(iso||'');
+    var hr=+m[4],mon='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+m[2]-1];
+    return(+m[3])+' '+mon+' '+m[1]+', '+(hr%12||12)+':'+m[5]+' '+(hr<12?'am':'pm')+' IST';
+  }
   function wireRefresh(){
     var b=document.getElementById('btn-refresh'),s=document.getElementById('refresh-status');if(!b||!s)return;
     function show(j){
       if(j.state==='running'){s.textContent='Refreshing: '+(j.message||'working')+'…';b.disabled=true}
-      else if(j.state==='done'){s.textContent='Last refreshed '+(j.finished||'').replace('T',' ')+'. '+(j.message||'');b.disabled=false}
-      else if(j.state==='error'){s.textContent='Last refresh failed ('+(j.message||'error')+'). Try again.';b.disabled=false}
+      else if(j.state==='done'){s.textContent='Last refreshed '+when(j.finished)+'. '+(j.message||'');b.disabled=false}
+      else if(j.state==='error'){s.textContent='Last refresh failed'+(j.finished?' ('+when(j.finished)+')':'')+': '+(j.message||'error')+'. Try again.';b.disabled=false}
       else{s.textContent='Not refreshed from this button yet.';b.disabled=false}
     }
     function poll(){fetch('/api/refresh',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){show(j);if(j.state==='running')setTimeout(poll,5000);else pump()}).catch(function(){setTimeout(poll,8000)})}

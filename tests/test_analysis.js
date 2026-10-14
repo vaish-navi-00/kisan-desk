@@ -23,3 +23,11 @@ const cov=A.coverage([{topic:'bhavantar',seeds:['भावांतर योज
 console.log('cov',JSON.stringify(cov));
 const pr=A.parseRows('120 8 3.4k\n1,234 20\nbad line\n2L 5 1');console.log('parse',JSON.stringify(pr));
 const sf=A.snapshotFromRows(A.parseRows('100 10 1000\n200 20').rows,500,'2026-10-14');console.log('manualsnap',sf.posts30,sf.avgLikes,sf.avgViews,sf.er.toFixed(3));
+// dates must not shift with the viewer's timezone (run with TZ=Asia/Kolkata and TZ=UTC)
+const assert=require('assert');
+assert.strictEqual(A.addDays('2026-10-13',-14),'2026-09-29');assert.strictEqual(A.addDays('2026-03-01',-1),'2026-02-28');
+assert.match(A.istToday(),/^\d{4}-\d{2}-\d{2}$/);
+const realNow=Date.now;Date.now=()=>Date.parse('2026-10-13T20:00:00Z');assert.strictEqual(A.istToday(),'2026-10-14');Date.now=realNow;   // 1:30 am IST is already the 14th
+const edge=A.coverage([{topic:'wheat',seeds:['गेहूं बुवाई'],items:[]}],[{date:'2026-10-10',title:'गेहूं बुवाई'}],[{postedAt:'2026-09-28',hook:'गेहूं बुवाई'}],'2026-10-13')[0];
+assert.strictEqual(edge.ours,0);assert.strictEqual(edge.news,1);   // 15 days old is outside the 14-day window; 3 days old is inside the 3-day window
+console.log('dates ok',process.env.TZ||'local');
