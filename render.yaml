@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: kisan-desk
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL        # Neon or Supabase free Postgres connection string
+        sync: false
+      - key: ADMIN_PASSWORD      # team password
+        sync: false
+      - key: IMPORT_TOKEN        # long random string, same value as the GitHub secret
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ANTHROPIC_API_KEY   # optional, turns on the Claude buttons for signed-in team members
+        sync: false

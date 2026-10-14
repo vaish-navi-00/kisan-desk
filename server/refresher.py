@@ -1,0 +1,71 @@
+"""Runs the daily refresh inside the server, so the 'Refresh now' button needs nothing on anyone's computer.
+It starts refresh.py (and the Krishak Jagat headlines job) as child processes, then imports their output the same way the nightly job does.
+Progress lives in the database (meta/refresh_run) so both web workers show the same status."""
+import glob, json, os, subprocess, sys, tempfile, threading, time, datetime as dt
+import store, importer
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+MAX_RUN = 25 * 60
+
+def _now():
+    return dt.datetime.now(IST).isoformat(timespec="minutes")
+
+def status():
+    return store.get("meta", "refresh_run") or {"state": "idle"}
+
+def _set(**kw):
+    d = status(); d.update(kw); store.put("meta", "refresh_run", d)
+
+def start():
+    st = status()
+    if st.get("state") == "running" and time.time() - st.get("t0", 0) < MAX_RUN:
+        return False
+    store.put("meta", "refresh_run", {"state": "running", "t0": time.time(), "started": _now(), "message": "Starting"})
+    threading.Thread(target=_run, daemon=True).start()
+    return True
+
+def _env():
+    keep = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "YOUTUBE_API_KEY", "IG_ACCESS_TOKEN") if k in os.environ}
+    keep["PYTHONUNBUFFERED"] = "1"
+    return keep
+
+def _summary(stdout):
+    keys = ("news:", "searches:", "trends:", "clusters:", "youtube", "instagram:")
+    return "; ".join(l.strip()[:90] for l in stdout.splitlines() if l.strip().startswith(keys))[:400]
+
+def _run():
+    try:
+        tmp = tempfile.mkdtemp(prefix="kd_")
+        prev = os.path.join(tmp, "prev.json")
+        json.dump({"queries": [d["data"] for d in store.all_docs("queries")]}, open(prev, "w", encoding="utf-8"), ensure_ascii=False)
+        cmd = [sys.executable, os.path.join(ROOT, "refresh.py"), "--out", tmp, "--prev", prev,
+               "--skill-clusters", os.path.join(ROOT, "data", "skill_clusters")]
+        if os.environ.get("KD_REFRESH_QUICK"):
+            cmd.append("--quick")
+        if os.environ.get("YOUTUBE_API_KEY"):
+            cmd += ["--yt", "--yt-max", "10"]
+        if os.environ.get("IG_ACCESS_TOKEN"):
+            cmd.append("--ig")
+        _set(message="Collecting news, searches and trends (a few minutes)")
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=MAX_RUN - 120, env=_env(), cwd=ROOT)
+        files = sorted(glob.glob(os.path.join(tmp, "refresh_*.json")))
+        if p.returncode != 0 or not files:
+            raise RuntimeError("the refresh script did not finish")
+        importer.import_data(json.load(open(files[-1], encoding="utf-8")))
+        note = _summary(p.stdout)
+        _set(message="Reading Krishak Jagat headlines")
+        try:
+            j = os.path.join(tmp, "jagat.json")
+            subprocess.run([sys.executable, os.path.join(ROOT, "jobs", "jagat.py"), "--out", j], capture_output=True, text=True, timeout=300, env=_env(), cwd=ROOT)
+            if os.path.exists(j):
+                importer.import_data(json.load(open(j, encoding="utf-8")))
+                note += "; Krishak Jagat headlines added"
+        except Exception:
+            note += "; Krishak Jagat skipped"
+        if note.startswith("news: 0") and "trends: unavailable" in note:
+            _set(state="error", finished=_now(), message="the news and trends sources could not be reached from the server, so nothing new was added")
+            return
+        _set(state="done", finished=_now(), message=note or "Done")
+    except Exception as e:
+        _set(state="error", finished=_now(), message=("%s: %s" % (type(e).__name__, str(e)))[:200])

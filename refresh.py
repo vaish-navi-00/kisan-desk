@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Kisan Desk: one-command data refresh.
+
+Collects, from public sources (no scraping of Instagram):
+  1. News: Google News RSS for MP farm and scheme topics, last 3 days, MP-relevant only.
+  2. Searches: Google and YouTube autocomplete, expanded with Hindi question words.
+  2b. Clusters: the searches grouped by what the farmer wants to do (cluster.py, no network).
+  3. Trends: Google's "trending now" feed for Madhya Pradesh, with farm-related items flagged.
+  4. Your own account (optional, --ig): analytics from Meta's official "Instagram API with Instagram Login".
+     Needs an Instagram Business or Creator account and a long-lived access token in the IG_ACCESS_TOKEN
+     environment variable. The token is only used by this script. It is never written to the output file.
+Writes refresh_YYYY-MM-DD.json. Drop that file onto the "Refresh data" panel in the page.
+
+Usage:  python3 refresh.py [--out DIR] [--prev PATH] [--quick] [--ig] [--ig-refresh-token]
+  --prev   an earlier refresh_*.json, or a folder of per-topic query files, so queries get first-seen dates and 'new' flags
+  --quick  skip the autocomplete step (news and trends only, about 20 seconds)
+  --ig     also pull your own account's posts and insights
+  --ig-refresh-token  extend the token's 60-day life (needs a token at least 24 hours old); saves it to ig_token.txt
+Needs: Python 3.8+ and `pip install requests`."""
+import argparse, datetime as dt, hashlib, html, json, os, re, sys, time
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote
+
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import yt_evidence  # measured YouTube evidence per cluster (needs YOUTUBE_API_KEY)
+import skill_clusters  # clusters made by the SearchFit skill, with demand recomputed here
+import cluster  # keyword clustering (SearchFit method), see cluster.py
+
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+TODAY = dt.datetime.now(IST).date().isoformat()
+H = {"User-Agent": "Mozilla/5.0"}
+
+NEWS_QUERIES = [
+    ("भावांतर योजना", "hi"), ("सोयाबीन मंडी भाव मध्य प्रदेश", "hi"), ("मध्य प्रदेश किसान योजना", "hi"),
+    ("मध्य प्रदेश एमएसपी खरीदी पंजीयन", "hi"), ("मध्य प्रदेश गेहूं बुवाई खाद डीएपी", "hi"),
+    ("मध्य प्रदेश फसल बीमा किसान", "hi"), ("मध्य प्रदेश कृषि मंत्री किसान", "hi"),
+    ("मध्य प्रदेश मौसम फसल बारिश", "hi"), ("मध्य प्रदेश सोयाबीन रोग कीट", "hi"),
+    ("मध्य प्रदेश मंडी भाव आज", "hi"), ("Madhya Pradesh farmers scheme", "en"),
+    ("Madhya Pradesh soybean mandi price", "en"), ("Madhya Pradesh agriculture news", "en"),
+]
+MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "madhya pradesh", " mp ", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर",
+            "रीवा", "नीमच", "मंदसौर", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा", "नर्मदापुरम", "होशंगाबाद", "छिंदवाड़ा", "बैतूल",
+            "खरगोन", "खंडवा", "धार", "झाबुआ", "सतना", "कटनी", "शिवपुरी", "गुना", "अशोकनगर", "टीकमगढ़", "छतरपुर", "दमोह", "मोहन यादव", "भावांतर"]
+TAGS = [
+    ("procurement", ["खरीदी", "उपार्जन", "एमएसपी", "msp", "procurement", "पंजीयन", "समर्थन मूल्य"]),
+    ("scheme", ["योजना", "भावांतर", "सब्सिडी", "अनुदान", "सम्मान निधि", "scheme", "subsidy", "लाभ"]),
+    ("inputs", ["खाद", "डीएपी", "dap", "यूरिया", "urea", "बीज", "fertili", "उर्वरक"]),
+    ("pest", ["कीट", "रोग", "इल्ली", "मोजेक", "pest", "disease", "टिड्डी"]),
+    ("weather", ["बारिश", "मौसम", "ओला", "पाला", "imd", "बाढ़", "सूखा", "weather", "rain"]),
+    ("market", ["मंडी", "भाव", "दाम", "rate", "price", "कीमत"]),
+]
+AGRI = ["किसान", "मंडी", "फसल", "खेती", "सोयाबीन", "गेहूं", "धान", "चना", "खाद", "कृषि", "kisan", "mandi", "crop", "farmer", "soybean",
+        "wheat", "fertili", "msp", "भावांतर", "अनाज", "मक्का", "प्याज", "लहसुन"]
+
+
+def norm(s): return " ".join(str(s).split()).strip()
+
+
+def get(url, tries=3):
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=H, timeout=20)
+            if r.status_code == 200:
+                return r.text
+        except Exception:
+            pass
+        time.sleep(1 + i)
+    return None
+
+
+# ---------------- news ----------------
+def fetch_news():
+    seen, out, failed = {}, [], 0
+    def one(q):
+        hl, ceid = ("hi", "IN:hi") if q[1] == "hi" else ("en-IN", "IN:en")
+        url = f"https://news.google.com/rss/search?q={quote(q[0] + ' when:3d')}&hl={hl}&gl=IN&ceid={ceid}"
+        return get(url)
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        texts = list(ex.map(one, NEWS_QUERIES))
+    for text in texts:
+        if not text:
+            failed += 1
+            continue
+        try:
+            root = ET.fromstring(text)
+        except ET.ParseError:
+            failed += 1
+            continue
+        for it in root.iter("item"):
+            title = html.unescape(it.findtext("title") or "")
+            src = (it.find("source").text if it.find("source") is not None else "") or ""
+            if src and title.endswith(" - " + src):
+                title = title[: -len(src) - 3]
+            title = norm(title)
+            low = " " + title.lower() + " "
+            if not title or not any(t in low for t in MP_TERMS):
+                continue
+            try:
+                d = parsedate_to_datetime(it.findtext("pubDate")).astimezone(IST).date().isoformat()
+            except Exception:
+                d = TODAY
+            key = re.sub(r"\W+", "", title.lower())[:60]
+            if key in seen:
+                continue
+            tag = "other"
+            for name, words in TAGS:
+                if any(w in low for w in words):
+                    tag = name
+                    break
+            doc = {"title": title, "source": src, "date": d, "tag": tag, "url": it.findtext("link") or "", "added": TODAY}
+            seen[key] = True
+            out.append((d + "-" + hashlib.sha1(key.encode()).hexdigest()[:10], doc))
+    out.sort(key=lambda x: x[0], reverse=True)
+    return [dict(id=i, **d) for i, d in out[:60]], failed
+
+
+# ---------------- trends ----------------
+def fetch_trends(geo="IN-MP"):
+    text = get(f"https://trends.google.com/trending/rss?geo={geo}")
+    if not text:
+        return None
+    ns = {"ht": "https://trends.google.com/trending/rss"}
+    root = ET.fromstring(text)
+    items = []
+    for it in root.iter("item"):
+        title = norm(it.findtext("title") or "")
+        news = []
+        for n in it.findall("ht:news_item", ns)[:2]:
+            news.append({"title": norm(n.findtext("ht:news_item_title", "", ns)), "source": norm(n.findtext("ht:news_item_source", "", ns)),
+                         "url": n.findtext("ht:news_item_url", "", ns)})
+        blob = (title + " " + " ".join(n["title"] for n in news)).lower()
+        items.append({"title": title, "traffic": norm(it.findtext("ht:approx_traffic", "", ns)), "news": news,
+                      "agri": any(a in blob for a in AGRI)})
+    return {"date": TODAY, "geo": geo, "items": items[:40]}
+
+
+# ---------------- autocomplete ----------------
+SEEDS = {
+    "bhavantar": ["भावांतर योजना", "सोयाबीन भावांतर"],
+    "msp-procure": ["एमएसपी पंजीयन", "ई उपार्जन पंजीयन", "धान खरीदी मध्य प्रदेश"],
+    "pm-kisan": ["पीएम किसान", "पीएम किसान ई केवाईसी"],
+    "mandi-price": ["सोयाबीन मंडी भाव", "गेहूं मंडी भाव", "चना मंडी भाव", "मध्य प्रदेश मंडी भाव"],
+    "crop-insurance": ["फसल बीमा", "फसल बीमा क्लेम"],
+    "soybean": ["सोयाबीन", "सोयाबीन रोग", "सोयाबीन कटाई"],
+    "wheat-rabi": ["गेहूं बुवाई", "गेहूं की किस्म", "चना बुवाई"],
+    "fertiliser": ["डीएपी खाद", "यूरिया खाद", "डीएपी की कमी"],
+    "irrigation-subsidy": ["ड्रिप सिंचाई सब्सिडी", "कृषि यंत्र अनुदान", "किसान ट्रैक्टर सब्सिडी"],
+    "kisan-portal": ["एमपी किसान पोर्टल", "किसान कल्याण योजना मध्य प्रदेश", "भूलेख खसरा खतौनी"],
+}
+EXPAND = ["", " क्या है", " कैसे", " कब", " कितना", " कहाँ", " क्यों", " ऑनलाइन", " लिस्ट", " आवेदन", " हेल्पलाइन", " नंबर",
+          " आज", " अंतिम तारीख", " mp", " मध्य प्रदेश", " क", " म", " स", " प"]
+QWORDS = ["क्या", "कैसे", "कब", "कितना", "कितने", "कहाँ", "कहां", "क्यों", "कौन", "किसे", "कैसा", "?"]
+
+
+def suggest(q, src):
+    if src == "google":
+        url = f"https://suggestqueries.google.com/complete/search?client=firefox&hl=hi&gl=IN&q={quote(q)}"
+    else:
+        url = f"https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&hl=hi&gl=IN&q={quote(q)}"
+    text = get(url, tries=2)
+    if not text:
+        return None
+    try:
+        if src == "google":
+            return json.loads(text)[1]
+        t = text.strip()
+        return [s[0] for s in json.loads(t[t.find("(") + 1:t.rfind(")")])[1]]
+    except Exception:
+        return None
+
+
+
+# ---------------- own Instagram account (official API) ----------------
+IG = "https://graph.instagram.com/v23.0"
+
+
+def ig_get(path, token, **params):
+    """Return (json, error_message). The token is never printed: errors show Meta's message only."""
+    try:
+        r = requests.get(f"{IG}/{path}", params=dict(params, access_token=token), timeout=25)
+        data = r.json()
+    except Exception as exc:
+        return None, type(exc).__name__
+    if r.status_code != 200 or "error" in data:
+        return None, (data.get("error", {}).get("message") or f"HTTP {r.status_code}")
+    return data, None
+
+
+def metric_values(data):
+    out = {}
+    for m in (data or {}).get("data", []):
+        v = m.get("values")
+        out[m["name"]] = (v[0].get("value") if v else None) if v is not None else (m.get("total_value", {}) or {}).get("value")
+    return out
+
+
+def fetch_instagram(token, days=90):
+    """Own account snapshot plus per-post insights. Unavailable metrics come back as None, never 0."""
+    me, err = ig_get("me", token, fields="user_id,username,followers_count,media_count,account_type")
+    if err:
+        return None, "profile: " + err
+    handle = "@" + (me.get("username") or "")
+    cutoff = (dt.datetime.now(IST) - dt.timedelta(days=days)).date().isoformat()
+    posts, url_params, notes = [], {"fields": "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count", "limit": 50}, []
+    path = "me/media"
+    for _ in range(4):  # up to 200 recent posts
+        page, err = ig_get(path, token, **url_params)
+        if err:
+            notes.append("media: " + err)
+            break
+        for m in page.get("data", []):
+            if m.get("timestamp", "")[:10] < cutoff:
+                page["paging"] = {}
+                break
+            posts.append(m)
+        nxt = (page.get("paging") or {}).get("next")
+        if not nxt:
+            break
+        # follow paging by cursor so the token is not copied out of Meta's URL
+        cur = ((page.get("paging") or {}).get("cursors") or {}).get("after")
+        if not cur:
+            break
+        url_params = dict(url_params, after=cur)
+    docs = []
+    core = {"REELS": "reach,views,likes,comments,shares,saved,total_interactions", "FEED": "reach,views,likes,comments,shares,saved,total_interactions"}
+    for m in posts:
+        ptype = m.get("media_product_type", "FEED")
+        fmt = "reel" if ptype == "REELS" else "carousel" if m.get("media_type") == "CAROUSEL_ALBUM" else "post"
+        if ptype == "STORY":
+            continue
+        ins, ierr = ig_get(f"{m['id']}/insights", token, metric=core.get(ptype, core["FEED"]))
+        vals = metric_values(ins)
+        if ierr and fmt != "carousel":
+            notes.append(f"insights {m['id'][-6:]}: {ierr}")
+        extra = {}
+        if ptype == "REELS":  # estimated or in-development metrics are requested separately so one failure cannot hide the rest
+            for name in ("ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate"):
+                d, e = ig_get(f"{m['id']}/insights", token, metric=name)
+                if not e:
+                    extra.update(metric_values(d))
+        cap = m.get("caption") or ""
+        docs.append({"id": "ig-" + m["id"], "account": handle, "own": True, "source": "api", "mediaId": m["id"], "url": m.get("permalink", ""),
+                     "format": fmt, "postedAt": m.get("timestamp", "")[:10],
+                     "views": vals.get("views"), "reach": vals.get("reach"),
+                     "likes": vals.get("likes", m.get("like_count")), "comments": vals.get("comments", m.get("comments_count")),
+                     "shares": vals.get("shares"), "saves": vals.get("saved"), "interactions": vals.get("total_interactions"),
+                     "avgWatchSec": (extra.get("ig_reels_avg_watch_time") / 1000.0) if extra.get("ig_reels_avg_watch_time") else None,
+                     "totalWatchSec": (extra.get("ig_reels_video_view_total_time") / 1000.0) if extra.get("ig_reels_video_view_total_time") else None,
+                     "skipRate": extra.get("reels_skip_rate"),
+                     "caption": cap[:1500], "hook": cap.strip().split("\n")[0][:140],
+                     "hashtags": re.findall(r"#[^\s#,.!?;:()]+", cap)[:15], "fetchedAt": TODAY})
+        time.sleep(0.2)
+    # account level: reach split by follower vs non-follower over the last 28 days
+    since = int((dt.datetime.now(IST) - dt.timedelta(days=28)).timestamp())
+    acct = {"username": me.get("username"), "followers": me.get("followers_count"), "mediaCount": me.get("media_count"), "type": me.get("account_type"), "fetched": TODAY}
+    d, e = ig_get("me/insights", token, metric="reach", period="day", metric_type="total_value", breakdown="follow_type", since=since)
+    if e:
+        notes.append("reach split: " + e)
+    else:
+        for m in d.get("data", []):
+            for br in (m.get("total_value", {}).get("breakdowns") or []):
+                for r in br.get("results", []):
+                    acct.setdefault("reach28", {})[(r.get("dimension_values") or ["?"])[0].lower()] = r.get("value")
+    d, e = ig_get("me/insights", token, metric="follows_and_unfollows", period="day", metric_type="total_value", breakdown="follow_type", since=since)
+    if not e:
+        for m in d.get("data", []):
+            for br in (m.get("total_value", {}).get("breakdowns") or []):
+                for r in br.get("results", []):
+                    acct.setdefault("follows28", {})[(r.get("dimension_values") or ["?"])[0].lower()] = r.get("value")
+    d, e = ig_get("me/insights", token, metric="follower_demographics", period="lifetime", metric_type="total_value", breakdown="city", timeframe="this_month")
+    if not e:
+        for m in d.get("data", []):
+            for br in (m.get("total_value", {}).get("breakdowns") or []):
+                acct["cities"] = [{"city": (r.get("dimension_values") or ["?"])[0], "n": r.get("value")} for r in br.get("results", [])[:10]]
+    return {"account": acct, "posts": docs, "notes": notes[:10]}, None
+
+
+def refresh_ig_token(token):
+    try:
+        r = requests.get("https://graph.instagram.com/refresh_access_token", params={"grant_type": "ig_refresh_token", "access_token": token}, timeout=25)
+        data = r.json()
+    except Exception as exc:
+        return None, type(exc).__name__
+    if r.status_code != 200 or "error" in data:
+        return None, (data.get("error", {}).get("message") or f"HTTP {r.status_code}")
+    return data, None
+
+
+def load_prev(path):
+    prev = {}
+    if not path or not os.path.exists(path):
+        return prev
+    if os.path.isdir(path):
+        for f in os.listdir(path):
+            if f.endswith(".json"):
+                d = json.load(open(os.path.join(path, f), encoding="utf-8"))
+                prev[d.get("topic", f[:-5])] = d
+    else:
+        for d in json.load(open(path, encoding="utf-8")).get("queries", []):
+            prev[d["topic"]] = d
+    return prev
+
+
+def fetch_queries(prev):
+    jobs = [(t, s, ex, src) for t, seeds in SEEDS.items() for s in seeds for ex in EXPAND for src in ("google", "youtube")]
+    def run(j):
+        return j, suggest(j[1] + j[2], j[3])
+    found, failures = {t: {} for t in SEEDS}, 0
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for (t, s, e, src), res in ex.map(run, jobs):
+            if res is None:
+                failures += 1
+                continue
+            for rank, q in enumerate(res, 1):
+                q = norm(q)
+                if q:
+                    d = found[t].setdefault(q, {"q": q, "src": [], "rank": rank})
+                    if src not in d["src"]:
+                        d["src"].append(src)
+                    d["rank"] = min(d["rank"], rank)
+    docs = []
+    for t, seeds in SEEDS.items():
+        old = {i["q"]: i for i in prev.get(t, {}).get("items", [])}
+        items = []
+        for q, d in found[t].items():
+            o = old.get(q, {})
+            items.append({"q": q, "kind": "question" if any(w in q for w in QWORDS) else "search", "src": d["src"], "rank": d["rank"],
+                          "first": o.get("first", TODAY), "last": TODAY, "days": o.get("days", 0) + (0 if o.get("last") == TODAY else 1)})
+        for q, o in old.items():
+            if q not in found[t]:
+                items.append(o)
+        items.sort(key=lambda x: (-len(x["src"]), x["rank"]))
+        docs.append({"topic": t, "seeds": seeds, "updated": TODAY, "items": items[:220]})
+    return docs, failures, len(jobs)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=".")
+    ap.add_argument("--prev")
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--ig", action="store_true")
+    ap.add_argument("--skill-clusters", default="", help="folder of saved SearchFit skill clusters (data/skill_clusters); falls back to cluster.py word rules")
+    ap.add_argument("--yt", action="store_true", help="add measured YouTube evidence to clusters (YOUTUBE_API_KEY in env)")
+    ap.add_argument("--yt-max", type=int, default=25)
+    ap.add_argument("--ig-refresh-token", action="store_true")
+    a = ap.parse_args()
+    token = os.environ.get("IG_ACCESS_TOKEN", "")
+    if a.ig_refresh_token:
+        if not token:
+            sys.exit("Set IG_ACCESS_TOKEN first.")
+        data, err = refresh_ig_token(token)
+        if err:
+            sys.exit("Could not refresh the token: " + err)
+        with open("ig_token.txt", "w") as f:
+            f.write(data["access_token"])
+        os.chmod("ig_token.txt", 0o600)
+        sys.exit(f"Token refreshed, valid {data.get('expires_in', 0) // 86400} more days. Saved to ig_token.txt. Use it as IG_ACCESS_TOKEN from now on.")
+    t0 = time.time()
+    news, nfail = fetch_news()
+    print(f"news: {len(news)} MP items ({nfail} feeds failed)")
+    trends = fetch_trends()
+    print("trends:", f"{len(trends['items'])} items, {sum(1 for i in trends['items'] if i['agri'])} farm-related" if trends else "unavailable")
+    queries, qfail, qjobs = [], 0, 0
+    if not a.quick:
+        queries, qfail, qjobs = fetch_queries(load_prev(a.prev))
+        print(f"searches: {sum(len(d['items']) for d in queries)} queries, {qfail} of {qjobs} requests failed")
+    clusters = (skill_clusters.build_clusters(queries, a.skill_clusters) if a.skill_clusters else cluster.build_clusters(queries)) if queries else []
+    if clusters:
+        print(f"clusters: {sum(len(p['clusters']) for p in clusters)} intent clusters across {len(clusters)} topics")
+    own = None
+    if a.ig:
+        if not token:
+            print("instagram: skipped, IG_ACCESS_TOKEN is not set")
+        else:
+            own, err = fetch_instagram(token)
+            if err:
+                print("instagram: failed,", err)
+                own = None
+            else:
+                print(f"instagram: {len(own['posts'])} posts, followers {own['account'].get('followers')}" + (f", notes: {len(own['notes'])}" if own["notes"] else ""))
+                for n in own["notes"][:5]:
+                    print("   ", n)
+    notes = f"{len(news)} news, {len(trends['items']) if trends else 0} trends, {sum(len(d['items']) for d in queries)} queries"
+    status = "ok" if not (nfail or qfail or trends is None) else "partial"
+    if a.yt and clusters:
+        d, f = yt_evidence.attach(clusters, max_clusters=a.yt_max)
+        print(f"youtube evidence: {d} clusters measured, {f} skipped")
+    out = {"generated": dt.datetime.now(IST).isoformat(timespec="minutes"), "date": TODAY, "news": news, "queries": queries, "clusters": clusters, "trends": trends,
+           "own": own, "run": {"at": TODAY, "status": status, "notes": notes + (f", {len(own['posts'])} own posts" if own else "") + f" in {int(time.time() - t0)}s"}}
+    os.makedirs(a.out, exist_ok=True)
+    path = os.path.join(a.out, f"refresh_{TODAY}.json")
+    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    print("wrote", path, f"({os.path.getsize(path)//1024} KB)")
+
+
+if __name__ == "__main__":
+    main()

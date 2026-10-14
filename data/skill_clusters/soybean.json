@@ -1,0 +1,670 @@
+{
+ "topic": "soybean",
+ "clusters": [
+  {
+   "label_en": "Soybean mandi price today (MP mandis)",
+   "label_hi": "सोयाबीन मंडी भाव आज (मप्र मंडी)",
+   "intent": "price",
+   "primary": "सोयाबीन का भाव आज का",
+   "queries": [
+    "सोयाबीन का भाव",
+    "सोयाबीन आज का भाव",
+    "सोयाबीन प्लांट भाव आज का",
+    "सोयाबीन क्या भाव है",
+    "सोयाबीन का भाव आज का",
+    "सोयाबीन क्या रेट है",
+    "सोयाबीन मंडी भाव",
+    "सोयाबीन मंडी भाव आज का",
+    "मध्य प्रदेश सोयाबीन प्लांट भाव",
+    "सोयाबीन में तेजी कब आएगी",
+    "सोयाबीन कितना रुपए किलो है",
+    "soyabean mp rate",
+    "सोयाबीन उज्जैन मंडी भाव",
+    "soybean mp mandi rate",
+    "सोयाबीन मध्य प्रदेश भाव",
+    "सोयाबीन का क्या भाव है",
+    "सोयाबीन का भाव मंदसौर मंडी",
+    "सोयाबीन मंडी भाव उज्जैन",
+    "soybean madhya pradesh rate"
+   ]
+  },
+  {
+   "label_en": "How to grow soybean (kheti)",
+   "label_hi": "सोयाबीन की खेती कैसे करें",
+   "intent": "cultivation",
+   "primary": "soybean kheti kaise kare",
+   "queries": [
+    "सोयाबीन कब बोया जाता है",
+    "soybean kheti kaise hota hai",
+    "soybean kheti kaise hoti hai",
+    "soybean kheti kab hoti hai",
+    "soybean kheti kahan hoti hai",
+    "soyabean ki kheti mp",
+    "सोयाबीन की फसल",
+    "सोयाबीन फसल की जानकारी",
+    "soybean kheti kaise kare",
+    "soybean kheti kab ki jaati hai",
+    "सोयाबीन का खेती",
+    "soybean kheti kaise ki jaati hai",
+    "soybean kheti kaise karen"
+   ]
+  },
+  {
+   "label_en": "Soybean registration (panjiyan) online",
+   "label_hi": "सोयाबीन ऑनलाइन पंजीयन",
+   "intent": "register / apply",
+   "primary": "mp soyabean ka panjiyan kaise kare",
+   "queries": [
+    "सोयाबीन ऑनलाइन",
+    "soybean online",
+    "soybean online registration",
+    "mp soyabean ka panjiyan kaise kare",
+    "mp soyabean panjiyan kaise kare",
+    "सोयाबीन मध्य प्रदेश panjiyan",
+    "सोयाबीन online",
+    "mp soybean panjiyan"
+   ]
+  },
+  {
+   "label_en": "Soybean diseases and yellowing",
+   "label_hi": "सोयाबीन के रोग और पीलापन",
+   "intent": "disease and pests",
+   "primary": "सोयाबीन के रोग",
+   "queries": [
+    "सोयाबीन रोग",
+    "सोयाबीन मर रोग",
+    "सोयाबीन में पीला रोग",
+    "सोयाबीन वरील रोग",
+    "सोयाबीन तांबेरा रोग",
+    "सोयाबीन पीली क्यों पड़ रही है",
+    "सोयाबीन रोग का नाम",
+    "सोयाबीन में तना सड़न रोग",
+    "सोयाबीन के रोग",
+    "soyabean rog",
+    "सोयाबीन करपा रोग",
+    "सोयाबीन में रोग",
+    "सोयाबीन के प्रमुख रोग",
+    "सोयाबीन पीली क्यों पड़ती है"
+   ]
+  },
+  {
+   "label_en": "Soybean harvesting machine and reaper",
+   "label_hi": "सोयाबीन कटाई मशीन / रीपर",
+   "intent": "machines",
+   "primary": "सोयाबीन कटाई मशीन",
+   "queries": [
+    "सोयाबीन कटाई रीपर",
+    "सोयाबीन कटाई मशीन",
+    "सोयाबीन कटाई की मशीन",
+    "soybean cutting machine price",
+    "soybean cutting machine",
+    "सोयाबीन काटने की मशीन",
+    "सोयाबीन कटाई मशीन price",
+    "सोयाबीन रीपर"
+   ]
+  },
+  {
+   "label_en": "Soybean harvest time and cutting",
+   "label_hi": "सोयाबीन कटाई का समय",
+   "intent": "harvest",
+   "primary": "सोयाबीन कटाई का समय",
+   "queries": [
+    "सोयाबीन कटाई",
+    "सोयाबीन की कटाई",
+    "सोयाबीन कटाई का समय",
+    "सोयाबीन कटाई पर",
+    "सोयाबीन काटने का",
+    "सोयाबीन कटाई का वीडियो",
+    "सोयाबीन की कटाई कब होती है",
+    "सोयाबीन काटने",
+    "सोयाबीन कब कटेगी"
+   ]
+  },
+  {
+   "label_en": "Soybean varieties and seed",
+   "label_hi": "सोयाबीन वैरायटी और बीज",
+   "intent": "varieties and seed",
+   "primary": "सोयाबीन वैरायटी",
+   "queries": [
+    "सोयाबीन सीड",
+    "soybean list",
+    "सोयाबीन वैरायटी",
+    "सोयाबीन किस्म लिस्ट"
+   ]
+  },
+  {
+   "label_en": "Soybean disease control and fungicide",
+   "label_hi": "सोयाबीन रोग नियंत्रण और फंगीसाइड",
+   "intent": "disease and pests",
+   "primary": "सोयाबीन रोग नियंत्रण",
+   "queries": [
+    "सोयाबीन का नियंत्रण",
+    "सोयाबीन रोग व उपाय",
+    "सोयाबीन रोग नियंत्रण",
+    "सोयाबीन में फंगीसाइड"
+   ]
+  },
+  {
+   "label_en": "Bhavantar scheme and helpline for soybean",
+   "label_hi": "सोयाबीन भावांतर योजना और हेल्पलाइन",
+   "intent": "scheme",
+   "primary": "mp soyabean bhavantar yojana",
+   "queries": [
+    "सोयाबीन भावांतर हेल्पलाइन नंबर",
+    "mp soyabean bhavantar yojana"
+   ]
+  },
+  {
+   "label_en": "Crop insurance and compensation list",
+   "label_hi": "फसल बीमा और मुआवजा सूची",
+   "intent": "scheme / status",
+   "primary": "सोयाबीन का बीमा",
+   "queries": [
+    "सोयाबीन का बीमा",
+    "सोयाबीन मुआवजा लिस्ट"
+   ]
+  },
+  {
+   "label_en": "Last date for soybean registration",
+   "label_hi": "सोयाबीन पंजीयन की अंतिम तारीख",
+   "intent": "deadline",
+   "primary": "सोयाबीन अंतिम तारीख की",
+   "queries": [
+    "सोयाबीन अंतिम तारीख की",
+    "सोयाबीन अंतिम तारीखी"
+   ]
+  },
+  {
+   "label_en": "Soybean MSP",
+   "label_hi": "सोयाबीन समर्थन मूल्य (MSP)",
+   "intent": "price / scheme",
+   "primary": "सोयाबीन का समर्थन मूल्य क्या है",
+   "queries": [
+    "सोयाबीन का समर्थन मूल्य क्या है",
+    "soyabean mp msp"
+   ]
+  },
+  {
+   "label_en": "Soybean weedicide and herbicide",
+   "label_hi": "सोयाबीन खरपतवार नाशक",
+   "intent": "pests / inputs",
+   "primary": "सोयाबीन में खरपतवार नाशक दवा",
+   "queries": [
+    "सोयाबीन हर्बिसाइड लिस्ट",
+    "सोयाबीन में खरपतवार नाशक दवा"
+   ]
+  }
+ ],
+ "orphans": [
+  "सोयाबीन",
+  "सोयाबीन क्या है",
+  "सोयाबीन 108 नंबर",
+  "soyabean mp",
+  "सोयाबीन में",
+  "सोयाबीन 162 नंबर",
+  "soybean kitna",
+  "सोयाबीन प्लांट",
+  "सोयाबीन मध्य प्रदेश",
+  "soybean kya hai in hindi",
+  "सोयाबीन का रोल",
+  "सोयाबीन 71 नंबर",
+  "soybean madhya pradesh",
+  "सोयाबीन का खेत",
+  "सोयाबीन नियोजन",
+  "सोयाबीन का ठेका",
+  "सोयाबीन में क्या डालें",
+  "सोयाबीन फ्री",
+  "सोयाबीन का नंबर"
+ ],
+ "dropped": [
+  {
+   "q": "सोयाबीन कैसे बनता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन की सब्जी",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कैसे बनाते हैं",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कबाब",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kahan se aata hai",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन आजचे भाव",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन मसाला",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन सब्जी",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कैसे खाएं",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कबाब रेसिपी",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soyabean kyu nahi khana chahiye",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन आजचे बाजार भाव",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन कैसे होता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kitna protein hota hai",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "soybean online registration maharashtra",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन आजचे बाजार भाव महाराष्ट्र",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन मोमोज रेसिपी",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन सब्जी रेसिपी",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कब खाना चाहिए",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन कबाब कैसे बनता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन से पनीर कैसे बनाएं",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kitna khana chahiye",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन आजचा दर",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन कैसे तैयार होता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कितना खाना चाहिए",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन में कितना प्रोटीन मिलता है",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन कहाँ पाया जाता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कहां से आता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन क्यों नहीं खाना चाहिए",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन काटती मांगे नंबर",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन मोमोज",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन सीजन है जानू",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन पुलाव",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन रोग मराठी",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन पिकावरील रोग",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन रोग कैसे करें",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग कब आएगा",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग कितना है",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग कहाँ है",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग क्यों है",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग आवेदनाथ",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग नंबर वन",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग आजा",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग mp3",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग सॉन्ग",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई सॉन्ग",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई नंबर मांगे",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई कबड्डी",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई कितना है",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन कटाई कहानी",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई क्यों है",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन कटाई आवेदनाथ",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई आजा",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कबाब कैसे बनाएं",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soyabean kitna khana chahiye",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन कहा की बनती है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soyabean kyu khana chahiye",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kyon nahin khana chahie",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन के नुकसान",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन ऑनलाइन नोंदणी महाराष्ट्र",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन ऑनलाइन नोंदणी 2025",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन काटते नंबर मांगे",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन आजचा भाव",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन में प्रोटीन की मात्रा",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन साफ करने की मशीन",
+   "reason": "food-processing machine, not farm"
+  },
+  {
+   "q": "सोयाबीन पनीर बनाने की मशीन",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन पिकावरील रोग व उपाय",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन रोग कैसे करे",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग कबूतर",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग कहाँ रे",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग क्यों होता",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग नंबर 1",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग आजमगढ़",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग mpsc",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग सांग",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई का गाना",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई कबूतर",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई कहां है",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन कटाई क्योंकि",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन कटाई आवेदना",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "soybean katai number mange",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन कटाई आज का",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन खाने के फायदे",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन कैसे बनती है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कितना प्रोटीन होता है",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन में कितना प्रोटीन होता है",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "soyabean kaha hota hai",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soyabean kaha se banta hai",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kyon khate hain",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन सीड खाने के फायदे",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन पहिली फवारणी कोणती करावी",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन पनीर",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन रोग कैसे बनाए",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग कब होगा",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग कहाँ हो",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग क्यों होते",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग आज का",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन रोग mp4",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन रोग स्टेटस",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन फायदे",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन कटाई कहानियां",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन कटाई क्यों होत",
+   "reason": "gibberish autocomplete tail, no clear farmer intent"
+  },
+  {
+   "q": "सोयाबीन भाव महाराष्ट्र",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन की सब्जी कैसे बनाई जाती है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन क्या चीज का बनता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन कैसे बनाया जाता है",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kaha paida hota hai",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "soybean kahan se bante hain",
+   "reason": "food/recipe or consumer product query, not farm"
+  },
+  {
+   "q": "सोयाबीन का फायदा",
+   "reason": "nutrition/health consumer query, not farm"
+  },
+  {
+   "q": "सोयाबीन आजचे बाजार भाव लातूर",
+   "reason": "other state / Marathi (Maharashtra)"
+  },
+  {
+   "q": "सोयाबीन सॉन्ग",
+   "reason": "song/film/noise autocomplete"
+  },
+  {
+   "q": "सोयाबीन पेरणी कधी करावी",
+   "reason": "other state / Marathi (Maharashtra)"
+  }
+ ],
+ "notes": "Word-matching starting point, not final. Queries were routed by ordered keyword rules into farmer-action clusters (price, MSP, Bhavantar, insurance, registration, last date, machines, weeds, disease ID vs control, varieties, harvest, how-to-grow). Marathi/Maharashtra queries, recipes, nutrition, and song/gibberish autocomplete tails were dropped; Bhavantar kept separate from bhav. Demand (relative) comes from autocomplete rank and Google plus YouTube overlap only; no volume or difficulty. Format not recommended: not enough evidence yet. Orphans are ambiguous (numbers like 108/162/71 number, generic soybean/mp terms, thekа, plant). cluster.py was not consulted (instruction to read no other files), so labels may differ from it."
+}

@@ -1,0 +1,494 @@
+{
+ "topic": "msp-procure",
+ "clusters": [
+  {
+   "label_en": "Paddy procurement start date and whether it will happen",
+   "label_hi": "धान खरीदी कब शुरू होगी",
+   "intent": "date",
+   "primary": "msp kab se lagu hoga",
+   "queries": [
+    "msp kab se lagu hoga",
+    "मध्य प्रदेश में धान खरीदी कब से चालू होगी",
+    "मध्य प्रदेश में धान खरीदी कब से चालू होगा",
+    "धान खरीदी मध्य प्रदेश अंतिम तारीख का समाचार",
+    "मध्य प्रदेश में धान खरीदी कब से होगी",
+    "धान खरीदी तारीख मध्य प्रदेश",
+    "मध्य प्रदेश में धान खरीदी कब तक चलेगी",
+    "मध्य प्रदेश में धान खरीदी कब से चालू है",
+    "मध्य प्रदेश में धान खरीदी कब से होगा",
+    "मध्य प्रदेश में धान खरीदी होगी या नहीं",
+    "मध्य प्रदेश में धान की खरीदी कब से होगी",
+    "madhya pradesh mein dhan kharidi kab se chalu hoga",
+    "मध्य प्रदेश में धान खरीदी कब चालू होगी",
+    "मध्य प्रदेश में धान की खरीदी कब से चालू होगा",
+    "madhya pradesh mein dhan kharidi kab se hogi",
+    "मध्य प्रदेश में धान खरीदी केंद्र कब से चालू होंगे",
+    "मध्य प्रदेश में धान की खरीदी होगी या नहीं",
+    "मध्य प्रदेश में धान की खरीदी क्या रेट होगी"
+   ]
+  },
+  {
+   "label_en": "Paddy procurement rate / price",
+   "label_hi": "धान खरीदी रेट / भाव",
+   "intent": "price",
+   "primary": "मध्य प्रदेश में धान खरीदी रेट क्या है",
+   "queries": [
+    "मध्य प्रदेश में धान खरीदी रेट क्या है",
+    "धान का क्या रेट है",
+    "धान का रेट बताइए",
+    "धान का रेट कितना है",
+    "धान का भाव क्या है",
+    "मध्य प्रदेश में धान खरीदी का रेट",
+    "मध्य प्रदेश धान खरीदी रेट",
+    "धान का रेट",
+    "धान भाव",
+    "धान का क्या भाव है"
+   ]
+  },
+  {
+   "label_en": "Procurement and registration centres",
+   "label_hi": "खरीदी / पंजीयन केंद्र",
+   "intent": "info",
+   "primary": "ई उपार्जन पंजीयन केंद्र",
+   "queries": [
+    "ई उपार्जन पंजीयन केंद्र",
+    "धान खरीदी केंद्र मध्य प्रदेश",
+    "e uparjan panjiyan kendra code kaise nikale"
+   ]
+  },
+  {
+   "label_en": "Slot booking after registration",
+   "label_hi": "स्लॉट बुकिंग",
+   "intent": "how-to",
+   "primary": "e uparjan ऑनलाइन पंजीयन किसान द्वारा स्लॉट बुकिंग",
+   "queries": [
+    "e uparjan ऑनलाइन पंजीयन किसान द्वारा स्लॉट बुकिंग",
+    "ई उपार्जन पंजीयन स्लॉट बुकिंग",
+    "ई उपार्जन पंजीयन 2026 27 स्लॉट बुकिंग",
+    "ई उपार्जन पंजीयन स्लॉट बुक",
+    "ई उपार्जन पंजीयन 2025 26 स्लॉट बुकिंग"
+   ]
+  },
+  {
+   "label_en": "Registration for moong and soybean",
+   "label_hi": "मूंग / सोयाबीन पंजीयन",
+   "intent": "crop-wise",
+   "primary": "ई उपार्जन पंजीयन मूंग",
+   "queries": [
+    "ई उपार्जन पंजीयन मूंग",
+    "ई उपार्जन पंजीयन सोयाबीन",
+    "ई उपार्जन पंजीयन 2026 27 मूंग",
+    "ई उपार्जन पंजीयन मूंग 2025 26",
+    "ई उपार्जन पंजीयन सोयाबीन 2025 26",
+    "e uparjan soybean panjiyan kaise kare"
+   ]
+  },
+  {
+   "label_en": "Check registration status, list and print",
+   "label_hi": "पंजीयन स्थिति, सूची और प्रिंट",
+   "intent": "status",
+   "primary": "एमएसपी पंजीयन स्टेटस",
+   "queries": [
+    "एमएसपी पंजीयन स्टेटस",
+    "e uparjan panjiyan ka print kaise nikale",
+    "ई उपार्जन पंजीयन कैसे देखें",
+    "e uparjan panjiyan kaise nikale",
+    "एमपी ई उपार्जन पंजीयन प्रिंट",
+    "e uparjan panjiyan check online",
+    "एमएसपी पंजीयन स्थिति",
+    "ई उपार्जन पंजीयन सर्च",
+    "एमएसपी पंजीयन क्रमांक",
+    "एमएसपी पंजीयन सूची",
+    "ई उपार्जन पंजीयन स्थिति",
+    "एमएसपी पंजीयन कार्ड",
+    "e uparjan panjiyan print online",
+    "ई उपार्जन पंजीयन सूची",
+    "mp ई उपार्जन पोर्टल से पंजीयन देखें",
+    "e uparjan se panjiyan kaise nikale"
+   ]
+  },
+  {
+   "label_en": "Registration dates, last date and new season",
+   "label_hi": "पंजीयन कब है / अंतिम तारीख / नया सीजन",
+   "intent": "date",
+   "primary": "एमएसपी पंजीयन कब है",
+   "queries": [
+    "एमएसपी पंजीयन कब है",
+    "ई उपार्जन पंजीयन 2026 27",
+    "ई उपार्जन पंजीयन कब है",
+    "एमएसपी पंजीयन कब हुआ",
+    "ई उपार्जन पंजीयन 2025 26 mp",
+    "एमएसपी पंजीयन समाचार",
+    "ई उपार्जन पंजीयन 2025 26",
+    "ई उपार्जन पंजीयन 2026 27 के मुख्य बिंदु",
+    "ई उपार्जन पंजीयन 2025 26 last date"
+   ]
+  },
+  {
+   "label_en": "What is e-Uparjan registration",
+   "label_hi": "ई उपार्जन पंजीयन क्या है",
+   "intent": "info",
+   "primary": "ई उपार्जन पंजीयन क्या है",
+   "queries": [
+    "ई उपार्जन पंजीयन क्या है",
+    "e uparjan panjiyan kya hota hai",
+    "ई उपार्जन पंजीयन की जानकारी",
+    "मध्य प्रदेश धान खरीदी नियम"
+   ]
+  },
+  {
+   "label_en": "How to register on e-Uparjan",
+   "label_hi": "ई उपार्जन पंजीयन कैसे करें",
+   "intent": "how-to",
+   "primary": "ई उपार्जन पंजीयन कैसे करें",
+   "queries": [
+    "ई उपार्जन पंजीयन कैसे करें",
+    "e uparjan online panjiyan",
+    "msp panjiyan kaise kare",
+    "msp ke liye registration kaise kare",
+    "e uparjan ऑनलाइन पंजीयन",
+    "ई उपार्जन पोर्टल पंजीयन",
+    "e uparjan dhan panjiyan kaise kare",
+    "dhan bechne ke liye online kaise kare",
+    "e uparjan panjiyan kaise kare",
+    "e uparjan panjiyan online registration",
+    "e uparjan mp panjiyan registration",
+    "e uparjan panjiyan kaise kare mobile se",
+    "e uparjan par panjiyan kaise kare",
+    "ई उपार्जन पोर्टल किसान ऑनलाइन पंजीयन",
+    "ई उपार्जन में पंजीयन कैसे करें",
+    "एमपी ई उपार्जन पंजीयन कैसे करें",
+    "mp e uparjan panjiyan kaise karen",
+    "e uparjan panjiyan id kaise banaye",
+    "i uparjan panjiyan online registration",
+    "ई उपार्जन किसान पंजीयन",
+    "csc e uparjan panjiyan kaise kare",
+    "mp e uparjan panjiyan kaise kare",
+    "e uparjan se panjiyan kaise kare",
+    "i uparjan mein panjiyan kaise kare",
+    "i uparjan par panjiyan kaise kare"
+   ]
+  },
+  {
+   "label_en": "Plain e-Uparjan / MSP registration searches (portal, MP)",
+   "label_hi": "ई उपार्जन / MSP पंजीयन (सीधी खोज)",
+   "intent": "navigational",
+   "primary": "msp पंजीयन मध्य प्रदेश",
+   "queries": [
+    "msp पंजीयन मध्य प्रदेश",
+    "msp panjiyan mp",
+    "ई उपार्जन पंजीयन mp",
+    "ई उपार्जन पंजीयन मध्य प्रदेश",
+    "एमएसपी पंजीयन कहाँ है",
+    "ई उपार्जन पंजीयन",
+    "madhya pradesh e uparjan panjiyan",
+    "msp panjiyan",
+    "एमएसपी पंजीयन मध्यप्रदेश",
+    "ई उपार्जन पंजीयन मध्यप्रदेश",
+    "msp panjiyan portal",
+    "e uparjan panjiyan",
+    "एमपी ई उपार्जन पंजीयन"
+   ]
+  },
+  {
+   "label_en": "Paddy procurement in MP overview",
+   "label_hi": "मध्य प्रदेश धान खरीदी जानकारी",
+   "intent": "info",
+   "primary": "धान खरीदी मध्य प्रदेश",
+   "queries": [
+    "धान खरीदी मध्य प्रदेश",
+    "धान खरीदी",
+    "धान खरीदी मध्य प्रदेश कहा",
+    "धान खरीदी मध्य प्रदेश कितना है",
+    "मध्य प्रदेश में धान खरीदी",
+    "dhan kharidi madhya pradesh",
+    "धान खरीदी मध्य प्रदेश कहां",
+    "madhya pradesh dhan kharidi",
+    "मध्य प्रदेश में धान की खरीदी",
+    "dhaan kharidi madhya pradesh mein"
+   ]
+  }
+ ],
+ "orphans": [
+  "पंजीयन क्या होता है",
+  "एमपी उपार्जन",
+  "panjiyan kaise kare mp",
+  "पंजीयन कैसे होता है",
+  "ई उपार्जन पंजीयन पूरा"
+ ],
+ "dropped": [
+  {
+   "q": "एमएसपी पंजीयन कितना ह",
+   "reason": "truncated fragment"
+  },
+  {
+   "q": "एमएसपी पंजीयन कहाँ रे",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन क्योंकि",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन आवेदना",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन नंबर वन",
+   "reason": "\"number one\" noise"
+  },
+  {
+   "q": "एमएसपी पंजीयन आज की",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन mp3",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "एमएसपी पंजीयन का गाना",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "एमएसपी पंजीयन मूवी",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "एमएसपी पंजीयन सॉन्ग",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "एमएसपी पंजीयन पिक्चर",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन आजा",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन mp3",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन मूवी",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन से",
+   "reason": "truncated fragment"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन पूजा",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "धान खरीदी मध्य प्रदेश नंबर वन",
+   "reason": "\"number one\" noise"
+  },
+  {
+   "q": "धान खरीदी मध्य प्रदेश आजमगढ़",
+   "reason": "other state or place"
+  },
+  {
+   "q": "धान की खेती के बारे में बताइए",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "धान खरीदी मध्य प्रदेश आवेदना",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "जमीन के पैसे कब डालेंगे",
+   "reason": "different scheme/pillar"
+  },
+  {
+   "q": "एमपी रोजगार पंजीयन कैसे करें",
+   "reason": "different scheme/pillar"
+  },
+  {
+   "q": "एमएसपी पंजीयन आवेदनी",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन नंबर 1",
+   "reason": "\"number one\" noise"
+  },
+  {
+   "q": "एमएसपी पंजीयन आज तक",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन mpsc",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन के गाने",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "एमएसपी पंजीयन में",
+   "reason": "truncated fragment"
+  },
+  {
+   "q": "एमएसपी पंजीयन पूजा",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन कबड्ड",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन आज क",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन mpsc",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन में",
+   "reason": "truncated fragment"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन सोंग",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन पेपर",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "धान खरीदी छत्तीसगढ़",
+   "reason": "other state or place"
+  },
+  {
+   "q": "धान का खेत",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "धामनोद थाना",
+   "reason": "other state or place"
+  },
+  {
+   "q": "धान खरीदी मध्य प्रदेश नंबर 1",
+   "reason": "\"number one\" noise"
+  },
+  {
+   "q": "mp me dhan ki kheti",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "श्रम पंजीयन के लाभ",
+   "reason": "different scheme/pillar"
+  },
+  {
+   "q": "जमीन के पैसे कब मिलेंगे",
+   "reason": "different scheme/pillar"
+  },
+  {
+   "q": "एमएसपी पंजीयन कबड्डी",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन कहाँ गए",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन आवेदनाथ",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन नंबर 2",
+   "reason": "\"number one\" noise"
+  },
+  {
+   "q": "एमएसपी पंजीयन आजा",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "एमएसपी पंजीयन की",
+   "reason": "truncated fragment"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन कबूतर",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन आज की",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन सेट",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन पाठ",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "धान की खेती के बारे में जानकारी",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "धान खरीदी मध्य प्रदेश कहानी",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "धान की खेती की जानकारी",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "msp panjiyan rajasthan",
+   "reason": "other state or place"
+  },
+  {
+   "q": "एमएसपी पंजीयन के भजन",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "एमएसपी पंजीयन सोंग",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन सॉन्ग",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन पर",
+   "reason": "truncated fragment"
+  },
+  {
+   "q": "धान की खेती की संपूर्ण जानकारी",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "धान की खेती के बारे में",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "धान की खेती के बारे में बताएं",
+   "reason": "crop cultivation, not procurement"
+  },
+  {
+   "q": "एमएसपी पंजीयन कॉमेडी",
+   "reason": "song/film/story, not a farmer query"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन सूट",
+   "reason": "autocomplete noise / garbled"
+  },
+  {
+   "q": "msp panjiyan raj",
+   "reason": "other state or place"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन 2024 25",
+   "reason": "outdated season"
+  },
+  {
+   "q": "ई उपार्जन पंजीयन 2023 24",
+   "reason": "outdated season"
+  }
+ ],
+ "notes": "Word-matching starting point, not final: queries were first filtered (songs, films, truncated autocomplete fragments, other states, other schemes, crop cultivation, outdated 2023-25 seasons), then assigned by ordered keyword rules to farmer intents (start date, rate, centres, slot booking, crop-wise, status/print, registration dates, what is, how to register, plain portal searches, paddy overview). Primary is the best autocomplete rank, preferring Google+YouTube overlap. Demand is relative only (rank and G/Y overlap); no volume data. Format not recommended: not enough evidence yet. Bhavantar is not in this set. Orphans are ambiguous generic queries needing review; confirm dates from the department notice."
+}

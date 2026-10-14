@@ -1,0 +1,66 @@
+"""Tiny document store: path 'collection/id' -> JSON. SQLite locally, Postgres in production (DATABASE_URL)."""
+import json, os, secrets, time, datetime as dt
+from sqlalchemy import create_engine, text
+
+def _url():
+    u = os.environ.get("DATABASE_URL", "").strip()
+    if not u:
+        return "sqlite:///" + os.environ.get("SQLITE_PATH", os.path.join(os.path.dirname(__file__), "kisan.db"))
+    if u.startswith("postgres://"):
+        u = "postgresql://" + u[len("postgres://"):]
+    if u.startswith("postgresql://"):
+        u = "postgresql+psycopg2://" + u[len("postgresql://"):]
+    return u
+
+engine = create_engine(_url(), pool_pre_ping=True, pool_recycle=300)
+
+def init():
+    """Create the table. Two gunicorn workers start together, so on Postgres they take a lock first and retry once."""
+    ddl = "CREATE TABLE IF NOT EXISTS docs (coll VARCHAR(40) NOT NULL, id VARCHAR(100) NOT NULL, data TEXT NOT NULL, updated VARCHAR(30) NOT NULL, PRIMARY KEY (coll, id))"
+    for attempt in (1, 2, 3):
+        try:
+            with engine.begin() as c:
+                if engine.dialect.name == "postgresql":
+                    c.execute(text("SELECT pg_advisory_xact_lock(7342911)"))
+                c.execute(text(ddl))
+            return
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(1.5 * attempt)
+
+def _now():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+def get(coll, id):
+    with engine.connect() as c:
+        r = c.execute(text("SELECT data FROM docs WHERE coll=:c AND id=:i"), {"c": coll, "i": id}).fetchone()
+    return json.loads(r[0]) if r else None
+
+def put(coll, id, data, merge=False):
+    if merge:
+        old = get(coll, id) or {}
+        old.update(data)
+        data = old
+    body = json.dumps(data, ensure_ascii=False)
+    with engine.begin() as c:
+        n = c.execute(text("UPDATE docs SET data=:d, updated=:u WHERE coll=:c AND id=:i"), {"d": body, "u": _now(), "c": coll, "i": id}).rowcount
+        if not n:
+            c.execute(text("INSERT INTO docs (coll,id,data,updated) VALUES (:c,:i,:d,:u)"), {"c": coll, "i": id, "d": body, "u": _now()})
+
+def delete(coll, id):
+    with engine.begin() as c:
+        c.execute(text("DELETE FROM docs WHERE coll=:c AND id=:i"), {"c": coll, "i": id})
+
+def new_id():
+    return secrets.token_hex(10)
+
+def all_docs(coll, order_by=None, desc=False, limit=500):
+    with engine.connect() as c:
+        rows = c.execute(text("SELECT id,data FROM docs WHERE coll=:c"), {"c": coll}).fetchall()
+    out = [{"id": r[0], "data": json.loads(r[1])} for r in rows]
+    if order_by:
+        out.sort(key=lambda d: (d["data"].get(order_by) is None, str(d["data"].get(order_by, ""))), reverse=desc)
+    else:
+        out.sort(key=lambda d: d["id"])
+    return out[:limit]

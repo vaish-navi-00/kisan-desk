@@ -1,0 +1,526 @@
+{
+ "topic": "wheat-rabi",
+ "clusters": [
+  {
+   "label_en": "When to sow wheat (sowing time)",
+   "label_hi": "गेहूं की बुवाई का सही समय",
+   "intent": "informational",
+   "queries": [
+    "गेहूं बुवाई का सही समय",
+    "गेहूं बुवाई का सही समय क्या है",
+    "गेहूं की बुवाई कब होती है",
+    "गेहूं बुवाई का समय",
+    "गेहूं की बुवाई कब करें",
+    "गेहूं की बुवाई कब तक करें",
+    "गेहूं की बुवाई कब से शुरू करें",
+    "गेहूं की बुवाई कब होगी",
+    "गेहूं की बुवाई कब से होती है",
+    "गेहूं बुवाई का समय क्या है",
+    "गेहूं बुवाई कब होती है",
+    "गेहूं कब बोया जाता है",
+    "गेहूं बुवाई समय",
+    "गेहूं की बुवाई का उपयुक्त समय क्या है",
+    "गेहूं की बुवाई कब की जाती है",
+    "गेहूं की बुवाई कब से शुरू होती है",
+    "गेहूं की बुवाई समय",
+    "गेहूं में बुवाई के समय",
+    "गेहूं की बुवाई किस महीने में की जाती है",
+    "गेहूं बुवाई का टाइम",
+    "गेहूं की बुवाई कब करना चाहिए",
+    "गेहूं की बुवाई कब तक होती है",
+    "गेहूं की बुवाई कब से चालू होती है",
+    "गेहूं की सही बुवाई का समय",
+    "गेहूं की बुवाई किस महीने में करें",
+    "गेहूं की बुवाई कब से चालू",
+    "गेहूं की बुवाई किस महीने में होती है",
+    "गेहूं की बुवाई कब से करें",
+    "गेहूं की बुवाई कब से"
+   ],
+   "primary": "गेहूं बुवाई का सही समय"
+  },
+  {
+   "label_en": "Late-sown wheat (pachheti) and its varieties",
+   "label_hi": "गेहूं की पछेती बुवाई और किस्में",
+   "intent": "informational",
+   "queries": [
+    "गेहूं की पछेती किस्म",
+    "गेहूं की पछेती बुवाई",
+    "गेहूं की पछेती किस्म कौन सी है"
+   ],
+   "primary": "गेहूं की पछेती किस्म"
+  },
+  {
+   "label_en": "How to sow wheat (method, direct sowing, mistakes)",
+   "label_hi": "गेहूं की बुवाई कैसे करें",
+   "intent": "informational",
+   "queries": [
+    "गेहूं बुवाई",
+    "गेहूं की बुवाई",
+    "गेहूं बुवाई का सही तरीका",
+    "गेहूं की बुवाई किस प्रकार करें",
+    "गेहूं की बुवाई कैसे की जाती है",
+    "गेहूं बुवाई कहानियां",
+    "गेहूं बुवाई गलतियाँ",
+    "गेहूं की सीधी बुवाई तकनीक",
+    "गेहूं बुवाई की विधि",
+    "गेहूं बुवाई के बाद",
+    "gehu ki buvai ka sahi tarika"
+   ],
+   "primary": "गेहूं बुवाई"
+  },
+  {
+   "label_en": "Fertiliser at wheat sowing",
+   "label_hi": "गेहूं बुवाई के समय खाद",
+   "intent": "informational",
+   "queries": [
+    "गेहूं बुवाई के समय कौन सा खाद डालें",
+    "गेहूं बुवाई में क्या-क्या डालें",
+    "गेहूं बुवाई के समय कौन सी खाद डालें",
+    "गेहूं बुवाई में कौन सी खाद डालें",
+    "गेहूं की बुवाई में क्या डालें",
+    "गेहूं की बुवाई में कौन सी खाद डालें",
+    "गेहूं की बुवाई में कौन सा खाद डालें",
+    "गेहूं बुवाई करते समय कौन कौन सा खाद डालें"
+   ],
+   "primary": "गेहूं बुवाई के समय कौन सा खाद डालें"
+  },
+  {
+   "label_en": "Wheat sowing machine and price",
+   "label_hi": "गेहूं बुवाई की मशीन और कीमत",
+   "intent": "commercial",
+   "queries": [
+    "गेहूं बुवाई की मशीन",
+    "गेहूं बुवाई मशीन",
+    "गेहूं बुवाई मशीन कीमत",
+    "गेहूं बुवाई की मशीन की कीमत"
+   ],
+   "primary": "गेहूं बुवाई की मशीन"
+  },
+  {
+   "label_en": "Wheat varieties: best, new, list, low-water, MP",
+   "label_hi": "गेहूं की किस्में: सबसे अच्छी, नई, सूची",
+   "intent": "informational",
+   "queries": [
+    "गेहूं की किस्में",
+    "गेहूं की किस्मों के नाम",
+    "गेहूं की किस्म कौन-कौन सी है",
+    "गेहूं की किस्म",
+    "कम पानी वाली गेहूं की किस्म",
+    "गेहूं की सबसे अच्छी किस्म",
+    "गेहूं की किस्म क्या है",
+    "गेहूं की नई वैरायटी",
+    "गेहूं की किस्म mp",
+    "गेहूं की सर्वोत्तम किस्म",
+    "गेहूं की सबसे बढ़िया किस्म कौन सी है",
+    "गेहूं की उन्नत किस्म क्या है",
+    "गेहूं की उन्नत किस्म mp",
+    "गेहूं की सबसे महंगी किस्म कौन सी है",
+    "गेहूं की संकर किस्म",
+    "गेहूं की किस्मों के नाम mp",
+    "गेहूं की उन्नत किस्में",
+    "गेहूं की नई किस्म",
+    "एसआर 14 गेहूं की किस्म क्या है",
+    "गेहूं की वैरायटी",
+    "गेहूं की नई किस्म mp",
+    "गेहूं की संकर किस्म के नाम",
+    "कम पानी वाली गेहूं की किस्म mp",
+    "गेहूं की किस्म कौन सी अच्छी है",
+    "गेहूं की सोनालिका किस्म",
+    "गेहूं की प्रमुख किस्म",
+    "गेहूं की पुरानी किस्म",
+    "गेहूं की सबसे ज्यादा पैदावार देने वाली किस्म",
+    "गेहूं की उन्नत किस्म",
+    "गेहूं की सुपर किस्म",
+    "गेहूं की सर्वश्रेष्ठ किस्म कौन सी है",
+    "गेहूं की प्रमुख किस्में",
+    "गेहूं की किस्मों की सूची",
+    "गेहूं की किस्में pdf"
+   ],
+   "primary": "गेहूं की किस्में"
+  },
+  {
+   "label_en": "Wheat variety details by code and seed",
+   "label_hi": "गेहूं किस्म विवरण (DBW 187, HD 2967 आदि) और बीज",
+   "intent": "informational",
+   "queries": [
+    "dbw 187 गेहूं की किस्म ऑनलाइन खरीदें",
+    "गेहूं की किस्म पीबीडब्ल्यू 826",
+    "गेहूं का बीज",
+    "श्री राम 303 गेहूं की किस्म का विवरण",
+    "4037 गेहूं की किस्म हिंदी में",
+    "mp 3465 गेहूं की किस्म",
+    "187 गेहूं की किस्म का विवरण",
+    "2967 गेहूं की किस्म हिंदी में",
+    "303 गेहूं की किस्म का विवरण",
+    "2851 गेहूं की किस्म हिंदी में",
+    "327 गेहूं की किस्म का विवरण",
+    "गेहूं की किस्म hd 2967 in hindi",
+    "826 गेहूं की किस्म का विवरण",
+    "1544 गेहूं की किस्म हिंदी में",
+    "8713 गेहूं की किस्म",
+    "2967 गेहूं की किस्म का विवरण",
+    "279 गेहूं की किस्म हिंदी में"
+   ],
+   "primary": "dbw 187 गेहूं की किस्म ऑनलाइन खरीदें"
+  },
+  {
+   "label_en": "Wheat farming general information",
+   "label_hi": "गेहूं की खेती की जानकारी",
+   "intent": "informational",
+   "queries": [
+    "गेहूं खेती",
+    "गेहूं की खेती की जानकारी",
+    "गेहूं की फसल की जानकारी",
+    "गेहूं की फसल",
+    "गेहूं की पैदावार",
+    "गेहूं की जानकारी",
+    "गेहूं की वैज्ञानिक खेती",
+    "गेहूं की खेती की संपूर्ण जानकारी"
+   ],
+   "primary": "गेहूं खेती"
+  },
+  {
+   "label_en": "When to sow chana (gram)",
+   "label_hi": "चना की बुवाई कब करें",
+   "intent": "informational",
+   "queries": [
+    "चना की बुवाई कब करें",
+    "चना बुवाई का उचित समय",
+    "चना बुवाई का समय",
+    "चना की बुवाई कब होती है",
+    "चना बुवाई का सही समय क्या है",
+    "चना की बुवाई कब की जाती है",
+    "चना की बुवाई कब तक होती है",
+    "चना बुवाई का सही समय",
+    "चना बुवाई समय",
+    "चना की बुवाई का समय",
+    "चना की बुवाई कब तक करें",
+    "chana buvai ka time",
+    "chana buvai ka sahi samay",
+    "chana ki buvai kab hoti hai",
+    "chane ki buvai kab hoti hai"
+   ],
+   "primary": "चना की बुवाई कब करें"
+  },
+  {
+   "label_en": "Chana farming and sowing method, machine, varieties",
+   "label_hi": "चना की खेती और बुवाई कैसे करें",
+   "intent": "informational",
+   "queries": [
+    "चना बुवाई",
+    "चना की बुवाई",
+    "chana buvai",
+    "चना बुवाई मशीन",
+    "चना की फसल",
+    "चना खेती की जानकारी",
+    "चना की खेती",
+    "chana buai kaise kare",
+    "चना खेती",
+    "चने की फसल",
+    "चना बुवाई कहानियां",
+    "चना की खेती कैसे की जाती है",
+    "चना की खेती की जानकारी",
+    "चना की वैरायटी",
+    "चने की वैरायटी"
+   ],
+   "primary": "चना बुवाई"
+  }
+ ],
+ "orphans": [
+  "गेहूं की रेट",
+  "गेहूं बुवाई में",
+  "गेहूं की फसल में",
+  "गेहूं बुवाई रबी फसलें"
+ ],
+ "dropped": [
+  {
+   "q": "गेहूं बुवाई कैसे करें",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना की बुवाई कैसे करें",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की बुवाई कैसे होती है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की बुवाई कैसे करें",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई कितना है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई कहानी",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई क्यों है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई लिस्टर",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई आवेदनाथ",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई नंबर वन",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई आजा",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई mp3",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई पिक्चर",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कैसेट",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कब हुआ",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कहानी",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म आवेदना",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म नंबर 1",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म आजा",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म अंतिम तारीख का",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "निम्नलिखित गेहूं की किस्म में से",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म मूवी",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म पंजाब",
+   "reason": "other state/region"
+  },
+  {
+   "q": "चना बुवाई कितना है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई कहानी",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई क्यों है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई आवेदनाथ",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई नंबर वन",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई आजा",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई mp3",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई से",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई पिक्चर",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म क्यों ह",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं खेती कैसे करें",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई कहां है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई क्योंकि",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई आवेदना",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई आज का",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई mp3 गाना",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कैसे ह",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कब है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कहां है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म नंबर 2",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म आज का",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म अंतिम तारीख का समाचार",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म में",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना की खेती कैसे करें",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई कहां है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई क्योंकि",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई आज का",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई mp4",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं बुवाई mp4",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कैसे कर",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कब आएगा",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म नंबर 4",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म आजाद",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "826 गेहूं की किस्म पंजाब में",
+   "reason": "other state/region"
+  },
+  {
+   "q": "चना बुवाई आजाद",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की बुवाई कैसे करते हैं",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म कबड्डी",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म नंबर 3",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चना बुवाई कहां पर है",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्म नंबरी",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्में राजस्थान",
+   "reason": "other state/region"
+  },
+  {
+   "q": "गेहूं की संस्कृत किस्म",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "चने की खेती कैसे करें",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की बुवाई कैसे करना चाहिए",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्मों के नाम राजस्थान",
+   "reason": "other state/region"
+  },
+  {
+   "q": "गेहूं की बुवाई कैसे करनी चाहिए",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  },
+  {
+   "q": "गेहूं की किस्में लखीमपुर खीरी",
+   "reason": "other state/region"
+  },
+  {
+   "q": "327 गेहूं की किस्म पंजाब में",
+   "reason": "other state/region"
+  },
+  {
+   "q": "गेहूं बुवाई का गाना",
+   "reason": "noise or truncated autocomplete (song/film/story/nonsense/fragment)"
+  }
+ ],
+ "notes": "Word-matching starting point, not final: queries were first stripped of noise (songs, films, stories, truncated fragments, other states Rajasthan/Punjab/UP), then grouped by crop (chana vs wheat) and farmer need (time, method, fertiliser, machine, varieties, variety-code details, general info). Primary is the query present in both Google and YouTube with the best autocomplete rank. Demand is relative (autocomplete rank and G+Y overlap), not search volume. Format recommendation: not enough evidence yet. Orphans are generic fragments or other-pillar queries (mandi rate)."
+}

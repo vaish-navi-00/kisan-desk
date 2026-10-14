@@ -1,0 +1,237 @@
+"""Kisan Desk server: serves the page, a small JSON document API, a daily-refresh import endpoint and the Claude proxy.
+
+Environment (set on the host, never in files):
+  DATABASE_URL     Postgres URL (Neon/Supabase free tier). Falls back to a local SQLite file for testing only.
+  SECRET_KEY       long random string, signs the sign-in cookie
+  ADMIN_PASSWORD   team password for sign-in (writes, private numbers, Claude buttons)
+  IMPORT_TOKEN     long random string, used by the scheduled refresh to post data
+  ANTHROPIC_API_KEY  optional; enables the Claude buttons for signed-in team members
+  CLAUDE_MODEL / CLAUDE_MODEL_QUICK  optional model ids
+"""
+import hmac, json, os, re, time, collections
+import requests
+from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
+import store, importer, refresher
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+app = Flask(__name__, static_folder=None)
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER") or os.environ.get("FORCE_HTTPS")),
+                  MAX_CONTENT_LENGTH=4 * 1024 * 1024, PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 14)
+store.init()
+
+def seed_once():
+    """First start only: copy the schemes, ideas and logged posts that were saved before the move to this server."""
+    path = os.path.join(HERE, "seed.json")
+    if os.path.exists(path) and not store.all_docs("schemes", None, False, 1) and not store.all_docs("ideas", None, False, 1):
+        try:  # two workers can seed at the same moment; if one loses the race, the other already did the job
+            for coll, docs in json.load(open(path, encoding="utf-8")).items():
+                for id, d in docs.items():
+                    if coll in COLLS and ID_RE.match(id) and isinstance(d, dict):
+                        store.put(coll, id, d)
+        except Exception:
+            pass
+
+COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta"}
+PRIVATE_COLLS = {"snapshots"}          # hidden from the public
+PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
+ID_RE = re.compile(r"^[\w.-]{1,100}$")
+seed_once()
+
+_hits = collections.defaultdict(list)
+def limited(key, n, per):
+    now = time.time(); h = [t for t in _hits[key] if now - t < per]; _hits[key] = h
+    if len(h) >= n:
+        return True
+    h.append(now); return False
+
+def ip():
+    return (request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0]).strip()
+
+def is_admin():
+    return bool(session.get("admin"))
+
+def need_admin():
+    if not is_admin():
+        abort(make_response(jsonify(error="sign-in required"), 403))
+
+def clean_doc(coll, id, data):
+    if not isinstance(data, dict):
+        abort(make_response(jsonify(error="object expected"), 400))
+    if len(json.dumps(data, ensure_ascii=False)) > 250_000:
+        abort(make_response(jsonify(error="too large"), 413))
+    return data
+
+@app.after_request
+def headers(r):
+    r.headers["X-Content-Type-Options"] = "nosniff"; r.headers["Referrer-Policy"] = "same-origin"; r.headers["X-Frame-Options"] = "SAMEORIGIN"
+    if request.path.startswith("/api/"):
+        r.headers["Cache-Control"] = "no-store"
+    return r
+
+@app.get("/")
+def index():
+    return send_from_directory(os.path.join(HERE, "static"), "index.html", max_age=60)
+
+@app.get("/shim.js")
+def shim():
+    return send_from_directory(os.path.join(HERE, "static"), "shim.js", max_age=60)
+
+@app.get("/favicon.ico")
+def favicon():
+    return "", 204
+
+@app.get("/healthz")
+def healthz():
+    return "ok"
+
+@app.get("/api/me")
+def me():
+    return jsonify(admin=is_admin(), claude=bool(os.environ.get("ANTHROPIC_API_KEY")) and is_admin())
+
+@app.post("/api/login")
+def login():
+    if limited("login:" + ip(), 6, 300):
+        return jsonify(error="too many tries, wait a few minutes"), 429
+    pw = os.environ.get("ADMIN_PASSWORD", "")
+    given = (request.get_json(silent=True) or {}).get("password", "")
+    if pw and isinstance(given, str) and hmac.compare_digest(given.encode(), pw.encode()):
+        session.permanent = True; session["admin"] = True
+        return jsonify(ok=True)
+    return jsonify(error="wrong password"), 401
+
+@app.post("/api/logout")
+def logout():
+    session.clear(); return jsonify(ok=True)
+
+def visible(coll, id, data):
+    if is_admin():
+        return True
+    if coll in PRIVATE_COLLS or (coll, id) in PRIVATE_DOCS:
+        return False
+    if coll == "reels" and data.get("own"):
+        return False
+    return True
+
+@app.get("/api/col/<coll>")
+def list_col(coll):
+    if coll not in COLLS:
+        abort(404)
+    order = request.args.get("orderBy"); order = order if order and re.match(r"^\w{1,30}$", order) else None
+    try:
+        limit = max(1, min(int(request.args.get("limit", 500)), 500))
+    except ValueError:
+        limit = 500
+    docs = [d for d in store.all_docs(coll, order, request.args.get("dir") == "desc", 1000) if visible(coll, d["id"], d["data"])][:limit]
+    return jsonify(docs=docs)
+
+@app.get("/api/doc/<coll>/<id>")
+def get_doc(coll, id):
+    if coll not in COLLS or not ID_RE.match(id):
+        abort(404)
+    d = store.get(coll, id)
+    if d is None or not visible(coll, id, d):
+        return jsonify(exists=False, data=None)
+    return jsonify(exists=True, data=d)
+
+@app.put("/api/doc/<coll>/<id>")
+def set_doc(coll, id):
+    need_admin()
+    if coll not in COLLS or not ID_RE.match(id):
+        abort(404)
+    store.put(coll, id, clean_doc(coll, id, request.get_json(silent=True))); return jsonify(ok=True)
+
+@app.patch("/api/doc/<coll>/<id>")
+def update_doc(coll, id):
+    need_admin()
+    if coll not in COLLS or not ID_RE.match(id):
+        abort(404)
+    if store.get(coll, id) is None:
+        return jsonify(error="not found"), 404
+    store.put(coll, id, clean_doc(coll, id, request.get_json(silent=True)), merge=True); return jsonify(ok=True)
+
+@app.delete("/api/doc/<coll>/<id>")
+def del_doc(coll, id):
+    need_admin()
+    if coll not in COLLS or not ID_RE.match(id):
+        abort(404)
+    store.delete(coll, id); return jsonify(ok=True)
+
+@app.post("/api/col/<coll>")
+def add_doc(coll):
+    need_admin()
+    if coll not in COLLS:
+        abort(404)
+    id = store.new_id(); store.put(coll, id, clean_doc(coll, id, request.get_json(silent=True))); return jsonify(id=id)
+
+def token_ok():
+    tok = os.environ.get("IMPORT_TOKEN", "")
+    got = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+    return bool(tok) and len(tok) >= 20 and hmac.compare_digest(got.encode(), tok.encode())
+
+@app.post("/api/import")
+def do_import():
+    if not token_ok() and not is_admin():
+        return jsonify(error="not allowed"), 403
+    try:
+        res = importer.import_data(request.get_json(silent=True))
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    return jsonify(ok=True, imported=res)
+
+@app.get("/api/refresh")
+def refresh_status():
+    st = dict(refresher.status()); st.pop("t0", None)
+    return jsonify(st)
+
+@app.post("/api/refresh")
+def refresh_start():
+    if not is_admin() and not token_ok():
+        return jsonify(error="sign-in required"), 403
+    accepted = refresher.start()
+    st = dict(refresher.status()); st.pop("t0", None)
+    return jsonify(accepted=accepted, **st), 202
+
+@app.get("/api/prev")
+def prev():
+    """Lets the scheduled refresh see yesterday's queries (for 'new' flags) and which weekly PDFs were already read."""
+    if not token_ok():
+        return jsonify(error="not allowed"), 403
+    return jsonify(queries=[d["data"] for d in store.all_docs("queries")],
+                   press=[{"issue_date": d["data"].get("issue_date"), "pdf_sha": d["data"].get("pdf_sha", "")} for d in store.all_docs("press")])
+
+_used = {"day": "", "n": 0}
+@app.post("/api/sample")
+def sample():
+    need_admin()
+    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not key:
+        return jsonify(error="Claude is not set up on this server"), 503
+    if limited("sample:" + ip(), 20, 60):
+        return jsonify(error="slow down"), 429
+    day = time.strftime("%Y-%m-%d")
+    if _used["day"] != day:
+        _used.update(day=day, n=0)
+    if _used["n"] >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):
+        return jsonify(error="daily Claude limit reached"), 429
+    b = request.get_json(silent=True) or {}
+    prompt = b.get("prompt")
+    if not isinstance(prompt, str) or not prompt or len(prompt) > 80_000:
+        return jsonify(error="bad prompt"), 400
+    quick = b.get("modelTier") == "quick"
+    model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
+    _used["n"] += 1
+    try:
+        r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
+                          headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                          json={"model": model, "max_tokens": 1500 if quick else 2500, "messages": [{"role": "user", "content": prompt}]})
+    except requests.RequestException:
+        return jsonify(error="Claude is not reachable right now"), 502
+    if r.status_code != 200:
+        return jsonify(error="Claude returned an error (%d)" % r.status_code), 502
+    j = r.json()
+    text = "".join(c.get("text", "") for c in j.get("content", []) if c.get("type") == "text")
+    return jsonify(text=text, truncated=j.get("stop_reason") == "max_tokens")
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "8000")))

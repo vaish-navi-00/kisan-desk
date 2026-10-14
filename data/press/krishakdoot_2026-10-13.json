@@ -1,0 +1,550 @@
+{
+ "source": "krishakdoot",
+ "issue_date": "2026-10-13",
+ "period": "2026-10-13 to 2026-10-19",
+ "pages": 16,
+ "pdf": "https://krishakdoot.org/wp-content/uploads/2026/10/weekly-news-paper.pdf",
+ "page_url": "https://krishakdoot.org/weekly-news-paper/",
+ "ad_pages": [
+  3,
+  15,
+  16
+ ],
+ "sponsored_pages": [
+  5
+ ],
+ "note": "Read from page images by Claude; summaries are in our own words, headlines are as printed. Pages 3, 15 and 16 are full-page ads and page 5 is a sponsored page. Figures are as the paper prints them, not verified.",
+ "items": [
+  {
+   "id": "kd-2026-10-13-01",
+   "page": 1,
+   "section": "national-state",
+   "type": "news",
+   "headline": "चालू वित्त वर्ष की पहली छमाही में ट्रैक्टर बिक्री घटी",
+   "summary": "MP tractor sales for April-September fell about 8.5% on last year (63,234 vs 68,664 units per the paper's chart); the paper links the fall to weak monsoon rain in Malwa and Nimar hurting soybean, cotton and maize.",
+   "topics": [
+    "tractor-sales",
+    "rainfall-drought",
+    "soybean",
+    "cotton",
+    "maize"
+   ],
+   "mp": true,
+   "place": "MP",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-13-02",
+   "page": 2,
+   "section": "national",
+   "type": "news",
+   "headline": "कृषि योजनाओं का असर फाइलों में नहीं, किसानों की जिंदगी में दिखे",
+   "summary": "Union agriculture minister's first monthly review: asks officers to judge schemes by farm-level results, with progress figures on oilseeds, pulses and the digital crop survey.",
+   "topics": [
+    "schemes-govt",
+    "digital-agriculture",
+    "pulses",
+    "oilseeds"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-03",
+   "page": 2,
+   "section": "national",
+   "type": "event",
+   "headline": "22 अक्टूबर से शुरू होगा 'खेत बचाओ अभियान'",
+   "summary": "A 'Khet Bachao Abhiyan' (save the field) campaign is announced from 22 October; stated aims include soil protection and stopping stubble burning.",
+   "topics": [
+    "soil-health",
+    "crop-residue",
+    "schemes-govt"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-04",
+   "page": 2,
+   "section": "national",
+   "type": "news",
+   "headline": "आईसीएआर में विषय-विशिष्ट आईजीओटी पाठ्यक्रमों के विकास में तेजी के निर्देश",
+   "summary": "ICAR told to speed up subject-specific online training courses for its staff.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-05",
+   "page": 2,
+   "section": "national",
+   "type": "news",
+   "headline": "मध्यप्रदेश बना देश का फूड बास्केट: डॉ. यादव",
+   "summary": "MP chief minister, at an agriculture department felicitation, says MP has become the country's food basket and credits farm schemes.",
+   "topics": [
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "MP",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-06",
+   "page": 4,
+   "section": "state",
+   "type": "news",
+   "headline": "सहकारी ऋण व्यवस्था को सरल और किसान हितैषी बनाया जा रहा: डॉ. यादव",
+   "summary": "CM says cooperative credit is being made simpler and more farmer-friendly, speaking by video conference at the Balram Krishi Mahotsav.",
+   "topics": [
+    "cooperative-credit",
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "MP",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-07",
+   "page": 4,
+   "section": "state",
+   "type": "editorial",
+   "headline": "रबी फसलों का समर्थन मूल्य (संपादकीय)",
+   "summary": "Editorial on the new rabi MSP for 2027-28: argues the wheat rise is too small against rising input costs and wants MSP tied to cost of production.",
+   "topics": [
+    "msp",
+    "wheat",
+    "rabi-sowing",
+    "input-costs"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-08",
+   "page": 4,
+   "section": "state",
+   "type": "event",
+   "headline": "तिलहन क्लस्टर प्रदर्शन प्रक्षेत्र दिवस आयोजित",
+   "summary": "KVK field day on soybean cluster demonstrations in Ratlam, with advice on seed treatment and the coming rabi sowing.",
+   "topics": [
+    "soybean",
+    "extension-training",
+    "rabi-sowing"
+   ],
+   "mp": true,
+   "place": "Ratlam",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-09",
+   "page": 4,
+   "section": "state",
+   "type": "event",
+   "headline": "किसानों ने सीखी मशरूम उत्पादन तकनीक",
+   "summary": "Three-day mushroom production training for farmers at a KVK in Ratlam.",
+   "topics": [
+    "extension-training",
+    "horticulture"
+   ],
+   "mp": true,
+   "place": "Ratlam",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-10",
+   "page": 5,
+   "section": "seasonal-farming",
+   "type": "advertorial",
+   "headline": "न्यूट्रीशन का सिक्सर अपनाओ, आलू से भरपूर पैदावार पाओ",
+   "summary": "Sponsored fertiliser page for potato (a company product); gives a sowing window of 15 Oct to 15 Nov. Treat as advertising, not advice.",
+   "topics": [
+    "potato",
+    "fertiliser"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-13-11",
+   "page": 6,
+   "section": "seasonal-farming",
+   "type": "advisory",
+   "headline": "उन्नत तरीके से करें चना की खेती",
+   "summary": "Chana (gram) cultivation guide from agriculture university scientists: varieties table, seed treatment, sowing, pest and disease control.",
+   "topics": [
+    "chana",
+    "rabi-sowing",
+    "varieties",
+    "pest-management"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-13-12",
+   "page": 7,
+   "section": "horticulture",
+   "type": "advisory",
+   "headline": "आलू उत्पादन की उन्नत तकनीक",
+   "summary": "Potato production guide: climate, varieties, seed rate, sowing time, irrigation, earthing up, pests and diseases.",
+   "topics": [
+    "potato",
+    "rabi-sowing",
+    "varieties",
+    "pest-management"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-13-13",
+   "page": 8,
+   "section": "regional",
+   "type": "news",
+   "headline": "डॉ. राजाराम त्रिपाठी 'एग्री-100' राष्ट्रीय कृषि नेतृत्व से सम्मानित",
+   "summary": "A Bastar (Chhattisgarh) organic farming leader is named among 100 national agriculture leaders.",
+   "topics": [
+    "organic-farming"
+   ],
+   "mp": false,
+   "place": "Chhattisgarh",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-14",
+   "page": 9,
+   "section": "business",
+   "type": "news",
+   "headline": "मोर वन जैव विविधता पार्क के लिए कृभको और जैव विविधता बोर्ड के बीच समझौता",
+   "summary": "KRIBHCO and the MP State Biodiversity Board sign an MoU for a Mor Van biodiversity park in Bhopal; a Rs 10 crore contribution is mentioned.",
+   "topics": [
+    "biodiversity"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-15",
+   "page": 9,
+   "section": "business",
+   "type": "event",
+   "headline": "ACE के आधुनिक ट्रैक्टर संयंत्र से रूबरू हुए 52 मैकेनिक और ग्राहक",
+   "summary": "Company-organised visit of mechanics and customers to a tractor plant. Reads as company publicity.",
+   "topics": [
+    "machinery",
+    "tractor-sales"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-16",
+   "page": 9,
+   "section": "business",
+   "type": "event",
+   "headline": "इफको किसान सभा में वैज्ञानिक एवं सतत खेती पर दिया जोर",
+   "summary": "IFFCO farmers' meeting in Vidisha under 'Reform Utsav 2026', 80+ farmers, on balanced nutrition and nano fertilisers.",
+   "topics": [
+    "fertiliser",
+    "extension-training",
+    "natural-farming"
+   ],
+   "mp": true,
+   "place": "Vidisha",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-17",
+   "page": 9,
+   "section": "business",
+   "type": "news",
+   "headline": "इरीगेशन एसोसिएशन ने उद्यानिकी विभाग को लिखा पत्र",
+   "summary": "Irrigation Association of India (MP chapter) writes to the horticulture department about drip irrigation subsidy: asks for transparent supply and timely payment to farmers.",
+   "topics": [
+    "horticulture-irrigation",
+    "schemes-govt",
+    "subsidy"
+   ],
+   "mp": true,
+   "place": "MP",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-18",
+   "page": 10,
+   "section": "animal-husbandry",
+   "type": "advisory",
+   "headline": "खेत तालाब और मछली पालन: बुंदेलखंड के किसानों के लिए वरदान",
+   "summary": "Farm ponds and fish farming for water-scarce Bundelkhand: pond site, water quality, scheme support.",
+   "topics": [
+    "fisheries",
+    "water-management",
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "Bundelkhand",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-19",
+   "page": 10,
+   "section": "animal-husbandry",
+   "type": "event",
+   "headline": "निकरा परियोजना में खरीफ फसलों का प्रक्षेत्र दिवस आयोजित",
+   "summary": "KVK Ratlam field day under the NICRA climate-resilient farming project on kharif crop demonstrations.",
+   "topics": [
+    "rainfall-drought",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Ratlam",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-20",
+   "page": 10,
+   "section": "animal-husbandry",
+   "type": "event",
+   "headline": "कृषि विवि का 12वां दीक्षांत समारोह 15 अक्टूबर को",
+   "summary": "Gwalior agricultural university to hold its 12th convocation on 15 October.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Gwalior",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-21",
+   "page": 10,
+   "section": "animal-husbandry",
+   "type": "event",
+   "headline": "रावे छात्रों ने किसानों को सिखाई प्राकृतिक खेती की तकनीक",
+   "summary": "Rewa agriculture college students teach natural farming methods to villagers.",
+   "topics": [
+    "natural-farming",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Rewa",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-22",
+   "page": 11,
+   "section": "regional",
+   "type": "event",
+   "headline": "रावे विद्यार्थियों ने किसानों को समझाए धान के रोग-कीट प्रबंधन के तरीके",
+   "summary": "Students explain paddy pest and disease management to farmers in Rewa.",
+   "topics": [
+    "paddy",
+    "pest-management",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Rewa",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-23",
+   "page": 11,
+   "section": "regional",
+   "type": "event",
+   "headline": "केवीके द्वारा तकनीकी सप्ताह का आयोजन",
+   "summary": "Technology week at KVK Jawra, Ratlam, with training on natural farming, goat and poultry rearing.",
+   "topics": [
+    "extension-training",
+    "natural-farming",
+    "animal-husbandry"
+   ],
+   "mp": true,
+   "place": "Ratlam",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-24",
+   "page": 11,
+   "section": "regional",
+   "type": "event",
+   "headline": "फसल अवशेष प्रबंधन पर किसानों को किया जागरूक",
+   "summary": "Crop residue management awareness event in Gwalior with about 150 farmers; discourages burning.",
+   "topics": [
+    "crop-residue",
+    "soil-health",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Gwalior",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-25",
+   "page": 11,
+   "section": "regional",
+   "type": "event",
+   "headline": "जैविक कीटनाशकों के निर्माण एवं उपयोग का दिया तकनीकी प्रशिक्षण",
+   "summary": "Training for students in making biological pesticides from cow dung, urine and neem.",
+   "topics": [
+    "pest-management",
+    "natural-farming",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "",
+   "confidence": "low"
+  },
+  {
+   "id": "kd-2026-10-13-26",
+   "page": 11,
+   "section": "regional",
+   "type": "event",
+   "headline": "नरवाई जलाने से बचें, फसल अवशेषों का करें वैज्ञानिक प्रबंधन",
+   "summary": "District-level awareness event at KVK Govindgarh, Narmadapuram, against burning stubble (narwai).",
+   "topics": [
+    "crop-residue",
+    "soil-health"
+   ],
+   "mp": true,
+   "place": "Narmadapuram",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-27",
+   "page": 11,
+   "section": "regional",
+   "type": "ad",
+   "headline": "(विज्ञापन) चंदन-काली मिर्च वृक्षारोपण मॉडल",
+   "summary": "Advertisement for a plantation model with return promises. Not editorial; do not repeat its income claims.",
+   "topics": [
+    "advertisement"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-13-28",
+   "page": 12,
+   "section": "classified",
+   "type": "advisory",
+   "headline": "धान की फसल को सुरक्षित रखने के बताये उपाय",
+   "summary": "Rewa agriculture scientists explain paddy pest and disease control in a village programme.",
+   "topics": [
+    "paddy",
+    "pest-management",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Rewa",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-29",
+   "page": 12,
+   "section": "classified",
+   "type": "event",
+   "headline": "प्राकृतिक खेती से घटेगी खेती की लागत, बढ़ेगी मिट्टी की उर्वरता",
+   "summary": "Two-day natural farming training for 35 farmers in Dhar under a natural farming mission.",
+   "topics": [
+    "natural-farming",
+    "soil-health",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Dhar",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-30",
+   "page": 13,
+   "section": "regional",
+   "type": "event",
+   "headline": "मृदा स्वास्थ्य और आधुनिक कृषि यंत्रों से खेती की लागत घटाने का प्रशिक्षण",
+   "summary": "Soil health and farm machinery training for 19 Raisen farmers at an ICAR institute in Bhopal.",
+   "topics": [
+    "soil-health",
+    "machinery",
+    "extension-training",
+    "input-costs"
+   ],
+   "mp": true,
+   "place": "Raisen",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-31",
+   "page": 13,
+   "section": "regional",
+   "type": "event",
+   "headline": "आधुनिक तकनीक से करें फसल अवशेषों का प्रबंधन",
+   "summary": "Crop residue management programme at KVK Datia with about 150 farmers.",
+   "topics": [
+    "crop-residue",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Datia",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-32",
+   "page": 13,
+   "section": "regional",
+   "type": "event",
+   "headline": "सब्जियों में कीट-रोग प्रबंधन की आधुनिक तकनीकी का प्रशिक्षण",
+   "summary": "Two-day vegetable pest and disease management training in Vidisha, inaugurated online by the Union agriculture minister; 28 farmers receive horticulture inputs.",
+   "topics": [
+    "horticulture",
+    "pest-management",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Vidisha",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-33",
+   "page": 14,
+   "section": "regional",
+   "type": "news",
+   "headline": "सोयाबीन की नई किस्मों NRC-268 और NRC-270 का क्रॉप हार्वेस्ट डे आयोजित",
+   "summary": "Crop harvest day for new soybean varieties NRC-268 and NRC-270 at the Indore soybean institute; both gave about 20 quintal per hectare with low water.",
+   "topics": [
+    "soybean",
+    "varieties",
+    "rainfall-drought"
+   ],
+   "mp": true,
+   "place": "Indore",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-13-34",
+   "page": 14,
+   "section": "regional",
+   "type": "advisory",
+   "headline": "कम वर्षा में किसानों को कम पानी वाली फसल किस्मों के चयन की सलाह",
+   "summary": "Advice on choosing low-water crop varieties given low rainfall, from an agriculture joint director's visit to the ICAR regional centre in Indore.",
+   "topics": [
+    "rainfall-drought",
+    "varieties",
+    "rabi-sowing"
+   ],
+   "mp": true,
+   "place": "Indore",
+   "confidence": "medium"
+  }
+ ]
+}

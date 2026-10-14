@@ -1,0 +1,629 @@
+{
+ "topic": "kisan-portal",
+ "clusters": [
+  {
+   "label_en": "Check status or list",
+   "label_hi": "स्टेटस या लिस्ट देखें",
+   "intent": "transactional",
+   "primary": "भूलेख खसरा खतौनी कैसे देखें",
+   "queries": [
+    "भूलेख खसरा खतौनी कैसे देखें",
+    "भूलेख खसरा खतौनी कैसे देखे 2025",
+    "bhulekh khasra khatauni online",
+    "bhulekh khasra khatauni number",
+    "भूलेख खसरा खतौनी मैप",
+    "भूलेख खसरा खतौनी कैसे निकाले",
+    "mp bhulekh khasra khatauni kaise dekhe",
+    "mp किसान पोर्टल रजिस्ट्रेशन स्टेटस",
+    "एमपी भूलेख खसरा खतौनी कैसे देखे mobile",
+    "एमपी भूलेख खसरा खतौनी ऑनलाइन कैसे चेक करें",
+    "भूलेख खसरा खतौनी की नकल",
+    "भूलेख खसरा खतौनी नक्शा",
+    "mp bhulekh khasra khatauni kaise nikale",
+    "एमपी भूलेख खसरा खतौनी कैसे देखे",
+    "एमपी भूलेख खसरा खतौनी कैसे देखे mobile number",
+    "mp bhulekh khasra khatauni online check",
+    "एमपी भूलेख खसरा खतौनी कैसे निकाले",
+    "भूलेख खसरा खतौनी नकल"
+   ]
+  },
+  {
+   "label_en": "When will the money come (kist)",
+   "label_hi": "पैसा कब आएगा (किस्त)",
+   "intent": "informational",
+   "primary": "किसान कल्याण योजना मध्य प्रदेश की किस्त कब आएगी",
+   "queries": [
+    "किसान कल्याण योजना मध्य प्रदेश की किस्त कब आएगी",
+    "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश कब आएगी",
+    "किसान कल्याण योजना की मध्य प्रदेश में किस्त कब आएगी",
+    "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश की किस्त कब आएगी",
+    "किसान कल्याण योजना की किस्त",
+    "किसान कल्याण योजना की किस्त मध्य प्रदेश में कब डालेगी",
+    "kisan kalyan yojana madhya pradesh ki kist kab aaegi",
+    "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश में कब आएगी",
+    "मध्य प्रदेश सीएम किसान कल्याण योजना की किस्त कब डालेगी",
+    "मध्य प्रदेश सरकार किसान कल्याण योजना की किस्त कब डालेगी",
+    "मध्य प्रदेश किसान कल्याण योजना कब आएगी",
+    "पीएम किसान कल्याण योजना की किस्त कब आएगी मध्य प्रदेश",
+    "मध्य प्रदेश किसान कल्याण योजना कब डालेगी",
+    "मध्य प्रदेश किसान कल्याण योजना की 14वीं किस्त कब आएगी",
+    "मध्य प्रदेश किसान कल्याण योजना की अगली किस्त कब आएगी"
+   ]
+  },
+  {
+   "label_en": "Register or apply",
+   "label_hi": "पंजीयन या आवेदन",
+   "intent": "transactional",
+   "primary": "mp kisan portal registration kaise kare",
+   "queries": [
+    "mp kisan portal registration kaise kare",
+    "एमपी किसान पोर्टल पंजीयन",
+    "एमपी किसान पोर्टल लॉगिन मोबाइल नंबर",
+    "mp kisan portal online",
+    "एमपी किसान पोर्टल 2.0 लॉगिन",
+    "mp kisan portal 2.0",
+    "एमपी किसान पंजीयन पोर्टल 2026",
+    "एमपी किसान पोर्टल 2.0",
+    "mp kisan portal beej registration",
+    "एमपी किसान पोर्टल रजिस्ट्रेशन लॉगइन",
+    "एमपी किसान पोर्टल रजिस्ट्रेशन आधार",
+    "एमपी किसान पोर्टल 2"
+   ]
+  },
+  {
+   "label_en": "When will the money come (paisa)",
+   "label_hi": "पैसा कब आएगा (पैसा)",
+   "intent": "informational",
+   "primary": "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश का पैसा कब आएगा",
+   "queries": [
+    "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश का पैसा कब आएगा",
+    "मध्य प्रदेश किसान कल्याण योजना का पैसा कब आएगा",
+    "किसान कल्याण योजना के पैसे कब डालेंगे",
+    "सीएम किसान कल्याण योजना का पैसा कब डालेगा",
+    "मध्य प्रदेश किसान कल्याण योजना का पैसा कब डालेगा",
+    "मध्य प्रदेश में किसान कल्याण योजना के पैसे कब डालेंगे",
+    "मध्य प्रदेश में किसान कल्याण योजना का पैसा कब डालेगा",
+    "किसान कल्याण योजना के पैसे कब आएंगे मध्य प्रदेश"
+   ]
+  },
+  {
+   "label_en": "What it is and benefits",
+   "label_hi": "क्या है और फायदे",
+   "intent": "informational",
+   "primary": "किसान कल्याण योजना की जानकारी",
+   "queries": [
+    "किसान कल्याण योजना की जानकारी",
+    "किसान कल्याण योजना क्या है",
+    "किसान कल्याण योजना मध्य प्रदेश कितना है",
+    "खसरा खतौनी क्या होता है",
+    "मुख्यमंत्री किसान कल्याण योजना क्या है"
+   ]
+  },
+  {
+   "label_en": "How to do it",
+   "label_hi": "कैसे करें",
+   "intent": "informational",
+   "primary": "एमपी किसान ऐप्स",
+   "queries": [
+    "एमपी किसान ऐप्स",
+    "एमपी किसान एप",
+    "एमपी किसान एप कैसे चलाएं"
+   ]
+  },
+  {
+   "label_en": "Dates and deadlines",
+   "label_hi": "तारीख और अंतिम तिथि",
+   "intent": "informational",
+   "primary": "एमपी किसान पोर्टल अंतिम तारीख का",
+   "queries": [
+    "एमपी किसान पोर्टल अंतिम तारीख का",
+    "भूलेख खसरा खतौनी कब है",
+    "भूलेख खसरा खतौनी अंतिम तारीख का"
+   ]
+  },
+  {
+   "label_en": "Broad searches",
+   "label_hi": "सामान्य खोज",
+   "intent": "navigational",
+   "primary": "किसान कल्याण योजना मध्य प्रदेश",
+   "queries": [
+    "किसान कल्याण योजना मध्य प्रदेश",
+    "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश",
+    "भूलेख खसरा खतौनी",
+    "एमपी किसान पोर्टल मैप",
+    "mp kisan portal madhya pradesh",
+    "एमपी किसान कल्याण पोर्टल",
+    "एमपी किसान साथी पोर्टल",
+    "पीएम किसान कल्याण योजना मध्य प्रदेश",
+    "एमपी किसान कल्याण योजना पोर्टल",
+    "kisan kalyan yojana madhya pradesh",
+    "भू अभिलेख मध्यप्रदेश खसरा खतौनी",
+    "bhulekh khasra khatauni mp",
+    "एमपी किसान पोर्टल",
+    "एमपी भूलेख खसरा खतौनी mp",
+    "mukhyamantri kisan kalyan yojana madhya pradesh",
+    "मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश की",
+    "pm kisan kalyan yojana madhya pradesh",
+    "भूलेख खतौनी",
+    "भूलेख खसरा खतौनी देखने के लिए"
+   ]
+  }
+ ],
+ "orphans": [
+  "एमपी किसान योजना",
+  "एमपी किसान",
+  "mp kisan portal helpline number",
+  "एमपी किसान पोर्टल kisan mp gov in",
+  "एमपी किसान सम्मान निधि पोर्टल",
+  "पीएम किसान पोर्टल एमपी",
+  "एमपी किसान सम्मान निधि",
+  "मध्य प्रदेश के किसान"
+ ],
+ "dropped": [
+  {
+   "q": "bhulekh delhi khasra khatauni online check",
+   "reason": "other state"
+  },
+  {
+   "q": "यूपी भूलेख खसरा खतौनी कैसे निकाले",
+   "reason": "other state"
+  },
+  {
+   "q": "एमपी किसान पोर्टल कबड्डी",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल कहान",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल आजा",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल mp3",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल का",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "एमपी किसान पोर्टल में",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "एमपी किसान पोर्टल से",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "एमपी किसान पोर्टल पेपर",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश कहानी",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश क्यों है",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश नंबर वन",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश आजा",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश mp3",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश से",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश प्रसाद",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी उत्तर प्रदेश",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी आजा",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी mp3",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी में",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी से",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी पर",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "एमपी किसान पोर्टल कबूतर",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल कहां",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल आजचा",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल अंतिम तारीख का समाचार",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल mp4",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल मूवी",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान सारा पोर्टल",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल सोंग",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल पर",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश कहां है",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश नंबर 1",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश आज तक",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश mps",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश सेठ",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश पिक्चर",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख उत्तर प्रदेश खतौनी",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी कबूतर",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "bhulekh khasra khatauni online check up",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी आजमगढ़",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी अंतिम तारीख का समाचार",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी mpsc",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी मूवी",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी सॉन्ग",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी पिया",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल कबड्ड",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल कहा",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल आजम",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल mp3 song",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल मराठी",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल सेट",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल पोली",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश कहां पर है",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश आज का",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश mp gk",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश सेंटर",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश प्रश्न",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी कब आए",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "bhulekh up khatauni nakal kaise nikale",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी mp4",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "मो भूलेख खसरा खतौनी",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी साड़ी",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी तहसील चुने उत्तर प्रदेश",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी पड़े",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल आजचे",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "एमपी किसान पोर्टल मैदान",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "एमपी किसान पोर्टल पाठ",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "म किसान कल्याण योजना मध्य प्रदेश",
+   "reason": "truncated typo of मुख्यमंत्री; duplicate of the full query"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश आजाद",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश समाचार",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी कबूल",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "यूपी भूलेख खसरा खतौनी ऑनलाइन",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी साग",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "उत्तर प्रदेश भूलेख खसरा खतौनी नकल",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी पिक्चर",
+   "reason": "song/film/junk autocomplete"
+  },
+  {
+   "q": "किसान कल्याण योजना मध्य प्रदेश आजमगढ़",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी up",
+   "reason": "other state"
+  },
+  {
+   "q": "उत्तर प्रदेश भूलेख खसरा खतौनी online upbhulekh gov in",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी पानी",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी राजस्थान",
+   "reason": "other state"
+  },
+  {
+   "q": "up bhulekh khasra khatauni kaise nikale",
+   "reason": "other state"
+  },
+  {
+   "q": "एमपी भूलेख खसरा खतौनी की नकल का",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "उत्तर प्रदेश भूलेख खतौनी खसरा नक्शा",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी प्राप्त",
+   "reason": "autocomplete noise, not a farmer task"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी bihar",
+   "reason": "other state"
+  },
+  {
+   "q": "अप भूलेख खसरा खतौनी कैसे देखें",
+   "reason": "other state"
+  },
+  {
+   "q": "bihar bhulekh khasra khatauni online check",
+   "reason": "other state"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी प्रतापगढ़",
+   "reason": "other state"
+  },
+  {
+   "q": "बिहार भूलेख खसरा खतौनी नकल ऑनलाइन देखें",
+   "reason": "other state"
+  },
+  {
+   "q": "up bhulekh khasra khatauni online verification",
+   "reason": "other state"
+  },
+  {
+   "q": "किसान कल्याण योजना का पैसा कब आएगा मध्य प्रदेश में",
+   "reason": "truncated or typo query"
+  },
+  {
+   "q": "उप भूलेख खसरा खतौनी नक्शा कैसे देखें",
+   "reason": "other state"
+  },
+  {
+   "q": "up bhulekh khasra khatauni online",
+   "reason": "other state"
+  },
+  {
+   "q": "mp kisan portal par registration kaise kare",
+   "reason": "near-duplicate of: mp kisan portal registration kaise kare"
+  },
+  {
+   "q": "किसान कल्याण योजना",
+   "reason": "near-duplicate of: किसान कल्याण योजना मध्य प्रदेश"
+  },
+  {
+   "q": "सीएम किसान कल्याण योजना मध्य प्रदेश",
+   "reason": "near-duplicate of: मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश"
+  },
+  {
+   "q": "सीएम किसान कल्याण योजना",
+   "reason": "near-duplicate of: मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी mp",
+   "reason": "near-duplicate of: भूलेख खसरा खतौनी"
+  },
+  {
+   "q": "भूलेख खसरा खतौनी मध्य प्रदेश",
+   "reason": "near-duplicate of: भूलेख खसरा खतौनी"
+  },
+  {
+   "q": "एमपी किसान पोर्टल रजिस्ट्रेशन",
+   "reason": "near-duplicate of: एमपी किसान पोर्टल पंजीयन"
+  },
+  {
+   "q": "mp kisan portal",
+   "reason": "near-duplicate of: mp kisan portal madhya pradesh"
+  },
+  {
+   "q": "मध्य प्रदेश किसान कल्याण योजना की किस्त कब आएगी",
+   "reason": "near-duplicate of: किसान कल्याण योजना मध्य प्रदेश की किस्त कब आएगी"
+  },
+  {
+   "q": "मध्य प्रदेश किसान कल्याण योजना क्या है",
+   "reason": "near-duplicate of: किसान कल्याण योजना क्या है"
+  },
+  {
+   "q": "मध्य प्रदेश सीएम किसान कल्याण योजना की किस्त कब आएगी",
+   "reason": "near-duplicate of: मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश की किस्त कब आएगी"
+  },
+  {
+   "q": "मध्य प्रदेश सीएम किसान कल्याण योजना का पैसा कब आएगा",
+   "reason": "near-duplicate of: मुख्यमंत्री किसान कल्याण योजना मध्य प्रदेश का पैसा कब आएगा"
+  },
+  {
+   "q": "bhulekh khasra khatauni kaise dekhen",
+   "reason": "near-duplicate of: mp bhulekh khasra khatauni kaise dekhe"
+  },
+  {
+   "q": "mp bhulekh khasra khatauni kaise dekhen",
+   "reason": "near-duplicate of: mp bhulekh khasra khatauni kaise dekhe"
+  },
+  {
+   "q": "bhulekh par khasra khatauni kaise dekhe",
+   "reason": "near-duplicate of: mp bhulekh khasra khatauni kaise dekhe"
+  },
+  {
+   "q": "bhulekh khasra khatauni madhya pradesh",
+   "reason": "near-duplicate of: bhulekh khasra khatauni mp"
+  },
+  {
+   "q": "bhulekh khasra khatauni",
+   "reason": "near-duplicate of: bhulekh khasra khatauni mp"
+  },
+  {
+   "q": "मध्य प्रदेश एमपी किसान पोर्टल",
+   "reason": "near-duplicate of: एमपी किसान पोर्टल"
+  },
+  {
+   "q": "cm kisan kalyan yojana madhya pradesh",
+   "reason": "near-duplicate of: mukhyamantri kisan kalyan yojana madhya pradesh"
+  },
+  {
+   "q": "bhulekh khasra khatauni kaise nikale",
+   "reason": "near-duplicate of: mp bhulekh khasra khatauni kaise nikale"
+  },
+  {
+   "q": "bhulekh per khasra khatauni kaise nikale",
+   "reason": "near-duplicate of: mp bhulekh khasra khatauni kaise nikale"
+  }
+ ],
+ "notes": "Word-matching starting point, reusing the labels and junk rules from cluster.py, then checked by hand. Dropped: songs/films/noise, other states (UP, Bihar, Rajasthan, Delhi), cut-off or typo queries, and near-duplicates (kept the stronger of Google+YouTube overlap and lower rank). Money questions split into kist and paisa wording because one group was too large; both are one content idea in practice. Check status or list holds land-record (khasra khatauni) look-ups plus registration status. Broad searches are bare scheme or portal names. Orphans: PM-Kisan items (other pillar), too-broad queries, single helpline and website queries. Demand is relative (autocomplete rank and Google+YouTube overlap), no volumes. Format: not enough evidence yet. Bhavantar not involved. Confirm all dates and amounts from the department notice. Note: the Kisan Kalyan Yojana queries may mix CM and PM scheme names; PM-labelled ones were kept in place and should be checked."
+}

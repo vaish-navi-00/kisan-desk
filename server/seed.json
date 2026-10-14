@@ -1,0 +1,168 @@
+{
+ "schemes": {
+  "bhavantar-soybean-2026": {
+   "action": "Register at a gram panchayat, janpad panchayat, tehsil office or cooperative society centre (free), or at MP Online, CSC or Lok Seva Kendra (up to ₹50). Name in land record must match Aadhaar.",
+   "deadline": "2026-10-17",
+   "dept": "Madhya Pradesh Government, e-Uparjan portal",
+   "name": "भावांतर योजना (सोयाबीन) 2026",
+   "sourceName": "TractorJunction, updated 12 Oct 2026",
+   "status": "Registration open",
+   "url": "https://www.tractorjunction.com/sarkari-yojana-news/soybean-bhavantar-yojana-registration"
+  },
+  "msp-paddy-jowar-bajra-2026": {
+   "action": "Ask the local facilitation centre or check the e-Uparjan portal whether late registration is open before posting.",
+   "deadline": "2026-10-10",
+   "dept": "MP Food, Civil Supplies and Consumer Protection",
+   "name": "MSP पंजीयन: धान, ज्वार, बाजरा 2026-27",
+   "sourceName": "IND24, 5 Oct 2026",
+   "status": "Listed deadline has passed. No extension found in the sources checked.",
+   "url": "https://www.ind24.tv/madhya-pradesh/mp-msp-registration-2026-27-farmers-paddy-jowar-bajra"
+  }
+ },
+ "reels": {
+  "fddzkze2n7bhiqydo8sd": {
+   "account": "@secretaryagrimp",
+   "audio": "sona_ki_shayari_",
+   "caption": "",
+   "clip": "anchor",
+   "comments": 0,
+   "duration": 62,
+   "emotion": "",
+   "flags": {
+    "amount": false,
+    "cta": true,
+    "date": false,
+    "overlay": false,
+    "place": false,
+    "scheme": false
+   },
+   "format": "reel",
+   "hashtags": [
+    "#Rabi2026",
+    "#RabiFasal",
+    "#GehuKiKheti"
+   ],
+   "hook": "",
+   "hookType": "how-to",
+   "lang": "Hindi",
+   "likes": 66,
+   "loggedAt": "2026-10-13",
+   "notes": "rabi crops \nwhat to choose",
+   "own": true,
+   "postedAt": "2026-10-12",
+   "saves": 0,
+   "shares": 3,
+   "speaker": "AI generated",
+   "topic": "Rabi crop",
+   "url": "https://www.instagram.com/secretaryagrimp?vrfl=bGN3dHMxMzZyNzg3",
+   "views": 2211
+  },
+  "824b9anbpe4sy090q1rd": {
+   "account": "@minmpkrishi",
+   "audio": "",
+   "caption": "",
+   "clip": "officer",
+   "comments": 15,
+   "duration": 0,
+   "emotion": "hope",
+   "flags": {
+    "amount": false,
+    "cta": false,
+    "date": false,
+    "overlay": false,
+    "place": false,
+    "scheme": false
+   },
+   "format": "reel",
+   "hashtags": [
+    "#MadhyaPradesh"
+   ],
+   "hook": "greetings",
+   "hookType": "",
+   "lang": "Hindi",
+   "likes": 539,
+   "loggedAt": "2026-10-13",
+   "notes": "minister talks",
+   "own": false,
+   "postedAt": "2026-10-05",
+   "saves": 0,
+   "shares": 36,
+   "speaker": "Aidal Singh Kansana",
+   "topic": "",
+   "url": "https://www.instagram.com/minmpkrishi?cplk=MTFoNTUwNmtkNnVoaw==",
+   "views": 15000
+  }
+ },
+ "ideas": {
+  "2026-10-12-bhavantar-reel": {
+   "basis": "Window 3 to 17 Oct 2026 and the name, bank and fee rules from TractorJunction (updated 12 Oct). Confirm on the e-Uparjan portal before posting.",
+   "date": "2026-10-12",
+   "format": "reel",
+   "hashtags": [
+    "#भावांतर",
+    "#सोयाबीन",
+    "#मध्यप्रदेश",
+    "#किसान"
+   ],
+   "hook": "भावांतर पंजीयन की आख़िरी तारीख 17 अक्टूबर है। पंजीयन से पहले ये 3 बातें जाँच लें।",
+   "hook_en": "The Bhavantar registration deadline is 17 October. Check these 3 things before you register.",
+   "keywords": [
+    "भावांतर योजना पंजीयन",
+    "सोयाबीन भावांतर रजिस्ट्रेशन कैसे करें",
+    "भावांतर पंजीयन अंतिम तारीख"
+   ],
+   "origin": "daily-run",
+   "script": "0-3 सेकंड: हुक बोलें, स्क्रीन पर लिखें \"आख़िरी तारीख: 17 अक्टूबर\"।\n3-10 सेकंड: नाम मिलान। खसरा/खतौनी में नाम और आधार में नाम एक जैसा होना चाहिए। अलग हो तो पहले तहसील से सत्यापन कराएँ।\n10-20 सेकंड: बैंक खाता। आधार से जुड़ा सक्रिय खाता चाहिए। संयुक्त, निष्क्रिय या Fino, Airtel, Paytm पेमेंट्स बैंक खाता मान्य नहीं।\n20-28 सेकंड: कहाँ करें। ग्राम पंचायत, जनपद पंचायत, तहसील या सहकारी समिति केंद्र पर निःशुल्क। MP ऑनलाइन, CSC, लोक सेवा केंद्र या साइबर कैफे पर अधिकतम ₹50।\n28-35 सेकंड: अगला कदम। 17 अक्टूबर से पहले अपने नज़दीकी केंद्र जाएँ। अंतिम पात्रता का निर्णय विभाग करता है।",
+   "script_en": "0-3 sec: Say the hook. On screen: \"Last date: 17 October\".\n3-10 sec: Name match. The name in your khasra/khatauni land record must match the name on your Aadhaar. If it doesn't, get it verified at the tehsil office first.\n10-20 sec: Bank account. You need an active account linked to Aadhaar. Joint accounts, inactive accounts, and Fino, Airtel or Paytm payments bank accounts are not valid.\n20-28 sec: Where to register. Free at the gram panchayat, janpad panchayat, tehsil office or cooperative society centre. Up to ₹50 at MP Online, a CSC, a Lok Seva Kendra or a cyber cafe.\n28-35 sec: Next step. Visit your nearest centre before 17 October. The department makes the final eligibility decision.",
+   "source": "https://www.tractorjunction.com/sarkari-yojana-news/soybean-bhavantar-yojana-registration",
+   "status": "draft",
+   "topic": "Bhavantar registration"
+  },
+  "2026-10-12-bhavantar-carousel": {
+   "basis": "Document list and cooperative-centre rule for sharecroppers and forest patta holders from TractorJunction.",
+   "date": "2026-10-12",
+   "format": "carousel",
+   "hashtags": [
+    "#भावांतर",
+    "#सोयाबीन",
+    "#किसानभाई"
+   ],
+   "hook": "भावांतर पंजीयन के लिए कागज़ात की चेकलिस्ट। सेव कर लें।",
+   "hook_en": "Documents checklist for Bhavantar registration. Save this post.",
+   "keywords": [
+    "भावांतर कागज़ात",
+    "भावांतर योजना दस्तावेज़ सूची"
+   ],
+   "origin": "daily-run",
+   "script": "स्लाइड 1: शीर्षक \"भावांतर पंजीयन: ये कागज़ साथ रखें\" और \"आख़िरी तारीख 17 अक्टूबर\"।\nस्लाइड 2: भूमि दस्तावेज़ (खसरा/खतौनी), आधार कार्ड, एक और फोटो पहचान पत्र।\nस्लाइड 3: बैंक खाता नंबर, IFSC, आधार से जुड़ा मोबाइल नंबर।\nस्लाइड 4: बटाईदार, सिकमी, कोटवार और वन पट्टा धारक किसान केवल सहकारी समिति केंद्र पर पंजीयन कराएँ।\nस्लाइड 5: नज़दीकी केंद्र पर जाएँ। अंतिम पात्रता का निर्णय विभाग करता है। इस पोस्ट को सेव और शेयर करें।",
+   "script_en": "Slide 1: Title \"Bhavantar registration: keep these documents ready\" and \"Last date: 17 October\".\nSlide 2: Land record (khasra/khatauni), Aadhaar card, and one more photo ID.\nSlide 3: Bank account number, IFSC code, and the mobile number linked to Aadhaar.\nSlide 4: Sharecroppers, sikmi holders, kotwars and forest patta holders can register only at a cooperative society centre.\nSlide 5: Go to your nearest centre. The department decides final eligibility. Save and share this post.",
+   "source": "https://www.tractorjunction.com/sarkari-yojana-news/soybean-bhavantar-yojana-registration",
+   "status": "draft",
+   "topic": "Bhavantar documents"
+  },
+  "2026-10-12-dap-reel": {
+   "basis": "MP DAP demand spike after soybean harvest and substitutes (NPK, SSP, Nano DAP) from OpIndia, 6 Oct. Single source: confirm the controlled price and local supply with the district agriculture office before posting.",
+   "date": "2026-10-12",
+   "format": "reel",
+   "hashtags": [
+    "#DAP",
+    "#रबी",
+    "#गेहूं",
+    "#किसान"
+   ],
+   "hook": "गेहूँ-चने की बुवाई से पहले DAP का हिसाब लगा लें, वरना आख़िरी वक़्त पर भागना पड़ेगा।",
+   "hook_en": "Work out your DAP needs before wheat and gram sowing, or you'll be scrambling at the last minute.",
+   "keywords": [
+    "DAP खाद रबी",
+    "गेहूं बुवाई खाद",
+    "चना बुवाई DAP"
+   ],
+   "origin": "daily-run",
+   "script": "0-3 सेकंड: हुक, पीछे खाद की दुकान की लाइन का दृश्य।\n3-10 सेकंड: सोयाबीन कटते ही गेहूँ और चने की बुवाई शुरू होती है, तब मध्य प्रदेश में DAP की माँग अचानक बढ़ती है।\n10-20 सेकंड: पहले से अपनी ज़रूरत का हिसाब लगाएँ और मिट्टी जाँच कार्ड देखें।\n20-28 सेकंड: DAP न मिले तो विकल्प पूछें: NPK, SSP, नैनो DAP। बिल या रसीद ज़रूर लें।\n28-35 सेकंड: अगला कदम। अपने ब्लॉक के कृषि कार्यालय या कृषि विज्ञान केंद्र से सलाह लें।",
+   "script_en": "0-3 sec: Hook, with a fertiliser shop queue in the background.\n3-10 sec: Wheat and gram sowing starts right after soybean harvest, and that is when DAP demand in Madhya Pradesh jumps.\n10-20 sec: Calculate your requirement early and check your Soil Health Card.\n20-28 sec: If DAP is not available, ask about alternatives: NPK, SSP, Nano DAP. Always take a bill or receipt.\n28-35 sec: Next step. Ask your block agriculture office or Krishi Vigyan Kendra for advice.",
+   "source": "https://www.opindia.com/2026/10/food-security-in-a-volatile-world-why-rabi-season-is-going-to-be-a-major-challenge-for-india/",
+   "status": "draft",
+   "topic": "Rabi DAP"
+  }
+ }
+}

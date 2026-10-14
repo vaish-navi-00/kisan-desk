@@ -1,0 +1,524 @@
+{
+ "topic": "fertiliser",
+ "clusters": [
+  {
+   "label_en": "DAP rate today / per bag (MP)",
+   "label_hi": "डीएपी खाद का आज का रेट / बोरी भाव (एमपी)",
+   "intent": "informational/transactional",
+   "primary": "डीएपी खाद की रेट",
+   "queries": [
+    "डीएपी खाद की रेट",
+    "dap khad aaj ka rate",
+    "डीएपी का रेट",
+    "डीएपी खाद का रेट",
+    "डीएपी खाद प्राइस",
+    "dap khad mp price",
+    "dap khad price madhya pradesh",
+    "dap khad kitne ki hai",
+    "डीएपी खाद सरकारी रेट",
+    "डीएपी खाद की रेट 2026",
+    "dap khad price kya hai",
+    "dap khad price mp today",
+    "dap khad kitne rupaye kilo hai",
+    "dap खाद प्राइस",
+    "डीएपी खाद क्या रेट है",
+    "dap khad kya rate hai",
+    "dap khad price mp 2026",
+    "dap khad kitne ki aati hai",
+    "dap khad kitne rupaye ki hai",
+    "dap khad kitne ki bori hai"
+   ]
+  },
+  {
+   "label_en": "What is DAP: uses, contents, benefits, harm",
+   "label_hi": "डीएपी खाद क्या है: काम, तत्व, फायदे, नुकसान",
+   "intent": "informational",
+   "primary": "डीएपी खाद",
+   "queries": [
+    "डीएपी खाद",
+    "डीएपी खाद के फायदे",
+    "डीएपी खाद में क्या-क्या होता है",
+    "डीएपी खाद क्या है",
+    "dap khad kya hoti hai",
+    "डीएपी क्या काम करता है",
+    "डीएपी खाद से क्या होता है",
+    "डीएपी खाद में क्या होता है",
+    "डीएपी खाद क्या काम करता है",
+    "dap खाद क्या है",
+    "डीएपी खाद में क्या-क्या पाया जाता है",
+    "डीएपी खाद में कौन-कौन से तत्व होते हैं",
+    "dap khad kya hai",
+    "डीएपी खाद के नुकसान"
+   ]
+  },
+  {
+   "label_en": "How and where DAP is made",
+   "label_hi": "डीएपी खाद कैसे और कहां बनता है",
+   "intent": "informational",
+   "primary": "डीएपी खाद कैसे बनता है",
+   "queries": [
+    "डीएपी खाद कैसे बनता है",
+    "डीएपी खाद कहां बनता है",
+    "dap khad kaha banta hai",
+    "डीएपी खाद कैसे बनाएं",
+    "dap khad kahan banta hai",
+    "dap khad kaha se aata hai",
+    "डीएपी खाद घर पर कैसे बनाएं",
+    "डीएपी खाद कैसे बनाई जाती है",
+    "डीएपी खाद फैक्ट्री में कैसे बनता है",
+    "dap khad kaise banaen",
+    "डीएपी खाद कहां से आता है",
+    "dap khad kahan se aati hai",
+    "डीएपी खाद किस चीज से बनता है",
+    "dap khad kahan per banta hai"
+   ]
+  },
+  {
+   "label_en": "Identify genuine DAP, types and which is better",
+   "label_hi": "असली डीएपी खाद की पहचान, प्रकार और कौन सा अच्छा",
+   "intent": "informational",
+   "primary": "डीएपी खाद की पहचान",
+   "queries": [
+    "डीएपी खाद की पहचान",
+    "dap khad kitne prakar ke hote hain",
+    "डीएपी खाद कौन सा अच्छा है",
+    "डीएपी खाद की पहचान कैसे करें",
+    "डीएपी खाद कौन सा अच्छा रहता है",
+    "dap khad kitne prakar ki hoti hai"
+   ]
+  },
+  {
+   "label_en": "Urea rate today / per 50 kg bag",
+   "label_hi": "यूरिया खाद का रेट / 50 किलो बोरी भाव",
+   "intent": "informational/transactional",
+   "primary": "यूरिया खाद रेट",
+   "queries": [
+    "यूरिया खाद रेट",
+    "urea khad kitna",
+    "यूरिया खाद का रेट",
+    "यूरिया खाद प्राइस",
+    "urea khad aaj ka rate",
+    "यूरिया खाद का रेट कितना है",
+    "यूरिया खाद सरकारी रेट क्या है",
+    "यूरिया खाद क्या रेट है",
+    "यूरिया खाद रेट mp",
+    "urea khad kitne ki hai",
+    "यूरिया खाद क्या भाव है",
+    "यूरिया खाद रेट 50 kg",
+    "यूरिया खाद प्राइस 50kg",
+    "urea khad kitne rupaye kilo hai"
+   ]
+  },
+  {
+   "label_en": "How and where urea is made",
+   "label_hi": "यूरिया खाद कैसे और कहां बनता है",
+   "intent": "informational",
+   "primary": "यूरिया खाद कैसे बनता है",
+   "queries": [
+    "यूरिया खाद कैसे बनता है",
+    "यूरिया खाद कहां बनता है",
+    "यूरिया खाद kaha se aata hai",
+    "यूरिया खाद कैसे बनती है",
+    "यूरिया खाद कहां बनती है",
+    "यूरिया खाद kaha banta hai",
+    "यूरिया खाद कैसे बनते हैं",
+    "यूरिया खाद कहां पर बनता है",
+    "यूरिया खाद कैसे बनता है फैक्ट्री में",
+    "यूरिया खाद कहां से आता है"
+   ]
+  },
+  {
+   "label_en": "Urea not available / stock and shortage",
+   "label_hi": "यूरिया खाद नहीं मिल रही / स्टॉक और कमी",
+   "intent": "informational",
+   "primary": "यूरिया खाद क्यों नहीं मिल रहा है",
+   "queries": [
+    "यूरिया खाद क्यों नहीं मिल रहा है",
+    "यूरिया खाद क्यों नहीं मिलती है",
+    "यूरिया खाद क्यों नहीं मिल रही है",
+    "uriya khad kyon band hai",
+    "यूरिया खाद स्टॉक",
+    "यूरिया खाद क्यों नहीं मिल रही"
+   ]
+  },
+  {
+   "label_en": "What is urea: uses, nitrogen content, benefits, harm",
+   "label_hi": "यूरिया खाद क्या है: काम, नाइट्रोजन, फायदे, नुकसान",
+   "intent": "informational",
+   "primary": "यूरिया खाद के नुकसान",
+   "queries": [
+    "यूरिया खाद के नुकसान",
+    "यूरिया खाद क्या काम करता है",
+    "यूरिया खाद क्या है",
+    "यूरिया खाद में कितना पोटाश डालें",
+    "यूरिया खाद",
+    "यूरिया खाद से क्या होता है",
+    "यूरिया खाद में क्या होता है",
+    "यूरिया खाद खाने से क्या होता है",
+    "uriya khad kya hai",
+    "यूरिया खाद का उपयोग",
+    "यूरिया खाद में नाइट्रोजन की मात्रा",
+    "यूरिया खाद के फायदे और नुकसान",
+    "यूरिया खाद खाने से क्या होगा"
+   ]
+  },
+  {
+   "label_en": "When will urea be available",
+   "label_hi": "यूरिया खाद कब मिलेगा / कब आएगा",
+   "intent": "informational",
+   "primary": "यूरिया खाद कब मिलेगा",
+   "queries": [
+    "यूरिया खाद कब मिलेगा",
+    "यूरिया खाद कब आएगा",
+    "यूरिया खाद कब मिलेगी",
+    "यूरिया खाद कैसे मिलेगा"
+   ]
+  },
+  {
+   "label_en": "Book / buy fertiliser online or apply for token",
+   "label_hi": "खाद ऑनलाइन बुक करें / टोकन के लिए आवेदन",
+   "intent": "transactional",
+   "primary": "यूरिया खाद ऑनलाइन कैसे करें",
+   "queries": [
+    "यूरिया खाद ऑनलाइन कैसे करें",
+    "डीएपी खाद ऑनलाइन",
+    "dap khad online kaise kare",
+    "यूरिया खाद ऑनलाइन कैसे खरीदें",
+    "यूरिया खाद कैसे बुक करें",
+    "urea khad apply",
+    "यूरिया खाद ऑनलाइन",
+    "डीएपी खाद ऑनलाइन बुकिंग",
+    "dap khad online kaise kharide",
+    "यूरिया खाद की बोरी ऑनलाइन कैसे करें",
+    "urea khad token mp",
+    "डीएपी खाद कैसे बुक करें",
+    "डीएपी खाद ऑनलाइन कैसे करें",
+    "uriya khad online kaise karen",
+    "डीएपी खाद कैसे ऑनलाइन करें",
+    "डीएपी खाद ऑनलाइन कैसे मंगाए",
+    "यूरिया खाद कैसे ऑनलाइन करें"
+   ]
+  },
+  {
+   "label_en": "Fertiliser helpline and complaint number",
+   "label_hi": "खाद हेल्पलाइन और शिकायत नंबर",
+   "intent": "transactional",
+   "primary": "urea khad helpline number",
+   "queries": [
+    "urea khad helpline number",
+    "यूरिया खाद के नंबर",
+    "dap khad helpline number",
+    "यूरिया खाद हेल्पलाइन नंबर",
+    "यूरिया खाद शिकायत नंबर"
+   ]
+  },
+  {
+   "label_en": "Where to buy fertiliser",
+   "label_hi": "खाद कहां मिलेगा / कहां से खरीदें",
+   "intent": "transactional",
+   "primary": "यूरिया खाद कहां मिलेगा",
+   "queries": [
+    "यूरिया खाद कहां मिलेगा",
+    "dap khad kahan milega",
+    "urea khad kaha milega",
+    "dap khad kahan se milegi",
+    "urea khad kaha se kharide"
+   ]
+  },
+  {
+   "label_en": "When and how much DAP to apply",
+   "label_hi": "डीएपी खाद कब और कितना डालें",
+   "intent": "informational",
+   "primary": "डीएपी खाद कब डालना चाहिए",
+   "queries": [
+    "डीएपी खाद कब डालना चाहिए",
+    "dap khad kab dena chahiye",
+    "dap khad kitna dalna chahiye",
+    "dap khad kab dalna chahiye",
+    "dap khad kab dale",
+    "dap khad kb dale"
+   ]
+  },
+  {
+   "label_en": "When will DAP be available",
+   "label_hi": "डीएपी खाद कब मिलेगा / कब आएगा",
+   "intent": "informational",
+   "primary": "डीएपी खाद कब मिलेगा",
+   "queries": [
+    "डीएपी खाद कब मिलेगा",
+    "डीएपी खाद कैसे मिलेगा",
+    "डीएपी खाद कब तक आएगा",
+    "डीएपी खाद कब आएगा",
+    "dap khad kab milegi"
+   ]
+  },
+  {
+   "label_en": "When to apply urea (wheat, soybean) and how soon it works",
+   "label_hi": "यूरिया खाद कब डालें (गेहूं, सोयाबीन)",
+   "intent": "informational",
+   "primary": "यूरिया खाद कब डालना चाहिए",
+   "queries": [
+    "यूरिया खाद कब डालना चाहिए",
+    "urea khad kitne din mein asar dikhata hai",
+    "गेहूं में यूरिया खाद कब डालें",
+    "सोयाबीन में यूरिया खाद कब डालें"
+   ]
+  },
+  {
+   "label_en": "DAP shortage: why and when will it come",
+   "label_hi": "डीएपी खाद की कमी: क्यों और कब आएगा",
+   "intent": "informational",
+   "primary": "डीएपी की कमी कब आएगा",
+   "queries": [
+    "डीएपी की कमी कब आएगा",
+    "डीएपी की कमी क्यों है",
+    "dap khad kyu nahi mil raha hai",
+    "भारत में डीएपी की कमी क्यों है",
+    "डीएपी की कमी कब आएगी",
+    "डीएपी की कमी कहां है",
+    "डीएपी की कमी कब हुआ",
+    "डीएपी की कमी स्टेटस",
+    "डीएपी की कमी कहानियां",
+    "डीएपी की कमी क्यों हो",
+    "डीएपी खाद संकट ग्वालियर"
+   ]
+  },
+  {
+   "label_en": "Urea spreading / making machine",
+   "label_hi": "यूरिया डालने / बनाने की मशीन",
+   "intent": "informational",
+   "primary": "यूरिया खाद डालने वाली मशीन",
+   "queries": [
+    "यूरिया खाद डालने वाली मशीन",
+    "यूरिया खाद बनाने वाली मशीन",
+    "यूरिया खाद डालने की मशीन"
+   ]
+  },
+  {
+   "label_en": "Subsidy on DAP and urea",
+   "label_hi": "डीएपी और यूरिया खाद पर सब्सिडी",
+   "intent": "informational",
+   "primary": "डीएपी खाद पर सब्सिडी",
+   "queries": [
+    "डीएपी खाद पर सब्सिडी",
+    "यूरिया खाद पर कितनी सब्सिडी है",
+    "डीएपी खाद पर कितनी सब्सिडी है"
+   ]
+  }
+ ],
+ "orphans": [
+  "यूरिया खाद की जानकारी",
+  "खाद यूरिया ऑनलाइन लाइसेंस आवेदन",
+  "mp khad urea",
+  "डीएपी की कमी कैसे करे",
+  "डीएपी की कमी कितना है",
+  "डीएपी की कमी करें",
+  "mp d a p khad",
+  "डीएपी की कमी क्यों होत",
+  "डीएपी यूरिया",
+  "यूरिया खाद आज का"
+ ],
+ "dropped": [
+  {
+   "q": "डीएपी खाद नंबर वन",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "डीएपी खाद mp3",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "सरदार डीएपी खाद",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "यूरिया खाद आवेदनाथ",
+   "reason": "garbled autocomplete"
+  },
+  {
+   "q": "यूरिया खाद नंबर वन",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "यूरिया खाद आजा",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद mp3",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद सॉन्ग",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद पर गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी खाद की कमी उत्तर प्रदेश",
+   "reason": "other state (Uttar Pradesh)"
+  },
+  {
+   "q": "डीएपी की कमीज",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी कहानी",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी लिस्टिक",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी आवेदना",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी नंबर वन",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "डीएपी की कमी आजा",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी mp3",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी में",
+   "reason": "truncated autocomplete fragment"
+  },
+  {
+   "q": "डीएपी की कमी सॉन्ग",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी पर",
+   "reason": "truncated autocomplete fragment"
+  },
+  {
+   "q": "डीएपी खाद mp3 गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद आज तक",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद mp3 गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद पर का गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमीनी",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी कैसे लगा",
+   "reason": "unclear autocomplete drift"
+  },
+  {
+   "q": "डीएपी की कमी आवेदनाथ",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी नंबर दो",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "डीएपी की कमी आज का",
+   "reason": "unclear autocomplete drift"
+  },
+  {
+   "q": "डीएपी की कमी mp3 गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी करना",
+   "reason": "unclear autocomplete drift"
+  },
+  {
+   "q": "डीएपी की कमी मूवी",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी से",
+   "reason": "truncated autocomplete fragment"
+  },
+  {
+   "q": "डीएपी की कमी पिक्चर",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी खाद नंबर पल्ला",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "डीएपी खाद mp3 गाने",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद के गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद का गाना",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद mp3 सॉन्ग",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "यूरिया खाद पर कॉमेडी",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमीशन",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी कैसेट",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी नंबर 1",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "डीएपी की कमी mp3 गाने",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी करे",
+   "reason": "unclear autocomplete drift"
+  },
+  {
+   "q": "डीएपी की कमी मेहंदी",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी की कमी परिभाषा",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी खाद नंबर 1",
+   "reason": "brand/title noise (not a farmer question)"
+  },
+  {
+   "q": "डीएपी की कमी पाउडर",
+   "reason": "unrelated or garbled autocomplete noise"
+  },
+  {
+   "q": "डीएपी खाद mp3 सॉन्ग",
+   "reason": "song/film/comedy/music or unrelated autocomplete noise"
+  }
+ ],
+ "notes": "Word-matching starting point, not final: queries were normalised by script, junk (songs, mp3, films, comedy, garbled 'कमी' autocomplete drift, one UP query) dropped, then grouped by what the farmer wants to do or know (price, subsidy, shortage, availability, online booking, where to buy, helpline, machine, timing, how made, identification, uses), split by DAP vs urea where the question differs. Primary is the best autocomplete rank, GY preferred. Demand (relative) comes from autocomplete rank and Google plus YouTube overlap only; no volume or difficulty available. Format recommendation: not enough evidence yet. Orphans need human review."
+}

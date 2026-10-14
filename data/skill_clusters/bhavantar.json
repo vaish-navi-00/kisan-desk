@@ -1,0 +1,363 @@
+{
+ "topic": "bhavantar",
+ "clusters": [
+  {
+   "label_en": "Helpline and complaint number",
+   "label_hi": "हेल्पलाइन नंबर / शिकायत",
+   "intent": "informational",
+   "primary": "भावांतर योजना टोल फ्री नंबर",
+   "queries": [
+    "भावांतर योजना टोल फ्री नंबर",
+    "bhavantar yojana helpline number",
+    "soybean bhavantar helpline number",
+    "भावांतर योजना हेल्पलाइन नंबर",
+    "सोयाबीन भावांतर हेल्पलाइन नंबर",
+    "भावांतर योजना हेल्पलाइन नंबर mp",
+    "भावांतर योजना हेल्पलाइन",
+    "भावांतर योजना शिकायत नंबर",
+    "भावांतर योजना के हेल्पलाइन नंबर",
+    "भावांतर भुगतान योजना हेल्पलाइन नंबर",
+    "bhavantar yojana helpline number mp",
+    "bhavantar yojana helpline no",
+    "bhavantar yojana helpline"
+   ]
+  },
+  {
+   "label_en": "Check payment status",
+   "label_hi": "पैसे का स्टेटस चेक करें",
+   "intent": "informational",
+   "primary": "भावांतर योजना के पैसे कैसे चेक करें",
+   "queries": [
+    "भावांतर योजना के पैसे कैसे चेक करें",
+    "सोयाबीन भावांतर का पैसा कैसे चेक करें",
+    "भावांतर योजना पोर्टल",
+    "भावांतर योजना पेमेंट स्टेटस",
+    "bhavantar yojana mp kisan app",
+    "bhavantar yojana kaise check kare",
+    "soybean bhavantar ka paisa kaise check kare"
+   ]
+  },
+  {
+   "label_en": "Model rate, price and amount",
+   "label_hi": "मॉडल रेट / भाव / कितना मिलेगा",
+   "intent": "informational",
+   "primary": "bhavantar yojana mp 2025 model rate",
+   "queries": [
+    "bhavantar yojana mp 2025 model rate",
+    "सोयाबीन भावांतर मॉडल रेट",
+    "भावांतर योजना सोयाबीन मॉडल रेट",
+    "सोयाबीन मूल्य भावांतर योजना",
+    "सोयाबीन भावांतर रेट क्या है",
+    "soyabean bhavantar rate mp",
+    "सोयाबीन का भावांतर रेट क्या है",
+    "भावांतर योजना सोयाबीन भाव",
+    "भावांतर में सोयाबीन का भाव",
+    "भावांतर योजना मॉडल रेट",
+    "भावांतर योजना का मॉडल रेट",
+    "भावांतर योजना सोयाबीन मॉडल रेट 2025",
+    "soyabean bhavantar rate mp 2026",
+    "भावांतर योजना में कितने पैसे मिलेंगे",
+    "सोयाबीन भावांतर रेट",
+    "भावांतर योजना में सोयाबीन का भाव"
+   ]
+  },
+  {
+   "label_en": "Start date, last date and duration",
+   "label_hi": "शुरू / अंतिम तारीख / कब तक",
+   "intent": "informational",
+   "primary": "भावांतर योजना कब तक चलेगी",
+   "queries": [
+    "भावांतर योजना कब तक चलेगी",
+    "भावांतर योजना कब शुरू हुई",
+    "सोयाबीन भावांतर कब तक चलेगा",
+    "भावांतर योजना की अंतिम तारीख क्या है",
+    "भावांतर योजना कब चालू होगा",
+    "भावांतर योजना कब से चालू होगा",
+    "भावांतर योजना कब से चालू होगी",
+    "soyabean bhavantar kab tak chalega",
+    "भावांतर योजना कब तक चालू रहेगी",
+    "bhavantar yojana apply online last date",
+    "भावांतर योजना कब तक है",
+    "भावांतर भरपाई योजना कब शुरू हुई",
+    "सोयाबीन भावांतर योजना कब तक चलेगी",
+    "भावांतर योजना पंजीयन date",
+    "भावांतर भुगतान योजना कब शुरू हुई",
+    "soybean bhavantar kab tak chalega",
+    "bhavantar yojana mp 2025 last date",
+    "भावांतर योजना का पैसा कब तक आएगा",
+    "soybean bhavantar yojana mp last date",
+    "भावांतर योजना कब से कब तक चलेगी"
+   ]
+  },
+  {
+   "label_en": "When the money or installment comes",
+   "label_hi": "पैसा / किस्त कब आएगा",
+   "intent": "informational",
+   "primary": "सोयाबीन का भावांतर कब मिलेगा",
+   "queries": [
+    "सोयाबीन का भावांतर कब मिलेगा",
+    "सोयाबीन भावांतर का पैसा कब आएगा",
+    "सोयाबीन भावांतर की तीसरी किस्त",
+    "भावांतर योजना का पैसा कब मिलेगा",
+    "भावांतर योजना की राशि कब डालेगी",
+    "सोयाबीन भावांतर के पैसे कब डालेंगे",
+    "सोयाबीन भावांतर की तीसरी किस्त कब डालेगी",
+    "soyabean bhavantar kab milega",
+    "सोयाबीन भावांतर का पैसा कब डालेगा",
+    "भावांतर योजना की तीसरी किस्त कब डालेगी",
+    "सोयाबीन भावांतर की राशि कब आएगी",
+    "भावांतर योजना के पैसे कब डालेंगे",
+    "भावांतर योजना के पैसे कब आएंगे",
+    "सोयाबीन भावांतर की तीसरी किस्त कब आएगी",
+    "भावांतर योजना का पैसा कब डालेगा",
+    "भावांतर योजना का पैसा कब आएगा",
+    "सोयाबीन भावांतर का पैसा कब मिलेगा",
+    "भावांतर योजना का पैसा",
+    "भावांतर योजना की तीसरी किस्त कब आएगी",
+    "भावांतर योजना की दूसरी किस्त कब डालेगी",
+    "soyabean bhavantar ka paisa kab milega",
+    "भावांतर योजना की तीसरी किस्त",
+    "भावांतर योजना की किस्त कब डालेगी"
+   ]
+  },
+  {
+   "label_en": "How to register (panjiyan)",
+   "label_hi": "पंजीयन कैसे करें",
+   "intent": "informational",
+   "primary": "भावांतर योजना पंजीयन",
+   "queries": [
+    "भावांतर योजना पंजीयन",
+    "भावांतर योजना पंजीयन कैसे करें",
+    "भावांतर योजना में पंजीयन कैसे करें",
+    "सोयाबीन भावांतर पंजीयन",
+    "सोयाबीन भावांतर पंजीयन कैसे करें",
+    "सोयाबीन भावांतर पंजीयन mp",
+    "bhavantar yojana online registration",
+    "भावांतर योजना पंजीयन प्रमाण पत्र download",
+    "भावांतर योजना पंजीयन mp",
+    "भावांतर योजना mp 2025 पंजीयन",
+    "भावांतर योजना का पंजीयन कैसे करें",
+    "भावांतर योजना पंजीकरण",
+    "भावांतर योजना में रजिस्ट्रेशन कैसे करें",
+    "भावांतर योजना में पंजीयन",
+    "भावांतर योजना किसान पंजीकरण",
+    "सोयाबीन भावांतर योजना पंजीयन",
+    "bhavantar yojana mp 2025 panjiyan",
+    "भावांतर योजना पंजीयन 2025",
+    "bhavantar yojana mp 2025 registration online",
+    "bhavantar yojana registration mp",
+    "सोयाबीन का भावांतर पंजीयन",
+    "भावांतर योजना का पंजीकरण कैसे करें",
+    "bhavantar yojana mp 2025 registration",
+    "soyabean bhavantar ka panjiyan kaise kare",
+    "soyabean bhavantar panjiyan kaise kare"
+   ]
+  },
+  {
+   "label_en": "Apply online and fill the form",
+   "label_hi": "ऑनलाइन आवेदन / फॉर्म",
+   "intent": "informational",
+   "primary": "bhavantar yojana apply online",
+   "queries": [
+    "bhavantar yojana apply online",
+    "bhavantar yojana apply",
+    "भावांतर योजना का फॉर्म कैसे भरें",
+    "भावांतर योजना ऑनलाइन",
+    "bhavantar yojana online apply",
+    "भावांतर योजना में आवेदन कैसे करें",
+    "bhavantar yojana mp 2025 online apply",
+    "bhavantar yojana online",
+    "भावांतर योजना का आवेदन कैसे करें",
+    "bhavantar yojana apply online mp",
+    "bhavantar yojana mp 2025 online apply kaise kare",
+    "bhavantar yojana mp 2025 online apply mobile se",
+    "bhavantar yojana mp apply online"
+   ]
+  },
+  {
+   "label_en": "What is Bhavantar and how it works",
+   "label_hi": "भावांतर योजना क्या है",
+   "intent": "informational",
+   "primary": "भावांतर योजना क्या है",
+   "queries": [
+    "भावांतर योजना क्या है",
+    "soyabean bhavantar kya hai",
+    "सोयाबीन भावांतर योजना क्या है",
+    "bhavantar yojana kya hai mp",
+    "soybean bhavantar yojana kya hai",
+    "bhavantar yojana kya hai madhya pradesh mein",
+    "भावांतर योजना क्या है mp",
+    "bhavantar yojana kya hai",
+    "भावांतर योजना का लाभ कैसे मिलेगा",
+    "bhavantar yojana kaise kaam karegi",
+    "भावांतर योजना क्या है 2025",
+    "भावांतर योजना का लाभ कैसे लें",
+    "भावांतर योजना mp 2025 क्या है",
+    "bhavantar bharpai yojana kya hai",
+    "bhavantar yojana kya hai in hindi",
+    "soybean ka bhavantar kya hai",
+    "kisan bhavantar yojana kya hai",
+    "भावांतर भुगतान योजना मध्य प्रदेश",
+    "भावांतर योजना नियम",
+    "bhavantar yojana kya hoti hai",
+    "भावांतर भुगतान योजना क्या है",
+    "mp me bhavantar yojana kya hai",
+    "भावांतर योजना क्या है मध्य प्रदेश",
+    "भावांतर भरपाई योजना क्या है",
+    "bhavantar yojana mp 2025 kya hai",
+    "bhavantar bhugtan yojana madhya pradesh",
+    "bhavantar yojana kya hai iska labh kaise milega",
+    "सोयाबीन की भावांतर योजना क्या है",
+    "मुख्यमंत्री भावांतर योजना क्या है",
+    "भावांतर योजना की जानकारी",
+    "bhavantar yojana kaise kaam karta hai",
+    "mukhyamantri bhavantar yojana kya hai",
+    "bhavantar yojana kaise"
+   ]
+  }
+ ],
+ "orphans": [
+  "भावांतर योजना",
+  "भावांतर योजना मध्य प्रदेश",
+  "सोयाबीन भावांतर योजना",
+  "सोयाबीन भावांतर",
+  "soyabean bhavantar mp",
+  "भावांतर में सोयाबीन",
+  "भावांतर योजना कितना ह",
+  "भावांतर योजना कहाँ रे",
+  "bhavantar yojana list",
+  "भावांतर योजना आजचा भाग",
+  "भावांतर योजना mp 2025",
+  "भावांतर_योजना_mp",
+  "सोयाबीन भावांतर योजना मध्य प्रदेश",
+  "soybean bhavantar yojana madhya pradesh",
+  "सोयाबीन भावांतर आजा",
+  "भावांतर योजना सोयाबीन",
+  "भावांतर योजना कहाँ है",
+  "भावांतर",
+  "भावांतर योजना आजा",
+  "भावांतर योजना mp",
+  "soyabean bhavantar yojana mp",
+  "bhavantar yojana madhya pradesh",
+  "सोयाबीन भावांतर 2026",
+  "सोयाबीन भावांतर आजचे",
+  "सोयाबीन भावांतर योजना mp",
+  "भावांतर योजना कहाँ गए",
+  "भावांतर योजना आजचा",
+  "bhavantar yojana mp",
+  "भावांतर योजना मध्य प्रदेश 2025",
+  "भावांतर योजना में",
+  "भावांतर योजना सोयाबीन खरीदी",
+  "सोयाबीन भावांतर योजना 2026",
+  "सोयाबीन भावांतर आजचा",
+  "भावांतर योजना आजचे",
+  "bhavantar yojana mp 2025",
+  "भावांतर योजना सोयाबीन किसान",
+  "सोयाबीन भावांतर आज का",
+  "भावांतर योजना आजार",
+  "भावांतर योजना एमपी",
+  "soybean bhavantar yojana mp",
+  "soybean bhavantar yojana mp 2025",
+  "सोयाबीन का भावांतर",
+  "mp me भावांतर योजना मध्य प्रदेश",
+  "भावांतर योजना सोयाबीन की",
+  "soyabean bhavantar yojana mp 2025",
+  "bhavantar yojana mp 2026",
+  "soyabean bhavantar yojana"
+ ],
+ "dropped": [
+  {
+   "q": "सोयाबीन में 1919",
+   "reason": "soybean fertiliser/seed, other pillar"
+  },
+  {
+   "q": "सोयाबीन फ्री",
+   "reason": "off-topic/unclear"
+  },
+  {
+   "q": "सोयाबीन भावांतर सोंग",
+   "reason": "song"
+  },
+  {
+   "q": "भामाशाह योजना",
+   "reason": "different scheme (Rajasthan)"
+  },
+  {
+   "q": "भावांतर योजना मध्य प्रदेश 2021",
+   "reason": "outdated year"
+  },
+  {
+   "q": "सोयाबीन में 1919 क्या काम करता है",
+   "reason": "soybean fertiliser, other pillar"
+  },
+  {
+   "q": "soyabean bhavantar kaise banaen",
+   "reason": "unclear/likely noise"
+  },
+  {
+   "q": "सोयाबीन में क्या डालें",
+   "reason": "soybean crop care, other pillar"
+  },
+  {
+   "q": "सोयाबीन रोग",
+   "reason": "soybean disease, other pillar"
+  },
+  {
+   "q": "सोयाबीन की वैरायटी",
+   "reason": "soybean variety, other pillar"
+  },
+  {
+   "q": "सोयाबीन वायदा बाजार",
+   "reason": "futures market, not bhavantar"
+  },
+  {
+   "q": "सोयाबीन 2218",
+   "reason": "soybean variety, other pillar"
+  },
+  {
+   "q": "सोयाबीन में तेजी कब आएगी",
+   "reason": "market price outlook, mandi pillar"
+  },
+  {
+   "q": "हेल्पलाइन शिकायत नंबर",
+   "reason": "generic, not bhavantar-specific"
+  },
+  {
+   "q": "सोयाबीन भविष्य",
+   "reason": "off-topic (soybean outlook/astrology-like)"
+  },
+  {
+   "q": "भोपाल हेल्पलाइन नंबर",
+   "reason": "generic city helpline, not bhavantar"
+  },
+  {
+   "q": "भावांतर योजना मध्य प्रदेश 2022",
+   "reason": "outdated year"
+  },
+  {
+   "q": "सोयाबीन किसे कहते हैं",
+   "reason": "soybean basics, other pillar"
+  },
+  {
+   "q": "सोयाबीन फसल की जानकारी",
+   "reason": "soybean crop info, other pillar"
+  },
+  {
+   "q": "सोयाबीन का बीमा",
+   "reason": "crop insurance pillar"
+  },
+  {
+   "q": "सोयाबीन नियोजन",
+   "reason": "soybean farming topic, other pillar"
+  },
+  {
+   "q": "भावांतर योजना महाराष्ट्र",
+   "reason": "other state"
+  },
+  {
+   "q": "भूमि योजना",
+   "reason": "off-topic, different scheme"
+  }
+ ],
+ "notes": "Word-matching starting point, not a final grouping. Queries were bucketed by what the farmer wants to do: helpline, check status, rate/amount, start/last date, when money or installment comes, register, apply online, and what the scheme is. Rules ran in that order so specific intents (e.g. last date, installment) beat generic apply/register words. Primary is the query present in both Google and YouTube with the best autocomplete rank. Bhavantar (scheme) kept separate from bhav (price) except where bhav means the model rate. Songs, other schemes/states, outdated years and soybean agronomy queries (other pillars) were dropped; truncated, Marathi-fragment or unclear queries are orphans for manual review. Demand is relative (autocomplete rank and Google+YouTube overlap); no volume data. Format recommendation: not enough evidence yet. Dates and amounts: confirm from the department notice."
+}

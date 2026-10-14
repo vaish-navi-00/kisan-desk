@@ -1,0 +1,419 @@
+{
+ "topic": "crop-insurance",
+ "clusters": [
+  {
+   "label_en": "What is crop insurance (PMFBY) and its benefits",
+   "label_hi": "फसल बीमा क्या है और क्या फायदा है",
+   "intent": "informational",
+   "primary": "फसल बीमा",
+   "queries": [
+    "फसल बीमा",
+    "फसल बीमा क्या है",
+    "फसल बीमा योजना",
+    "फसल बीमा प्रधानमंत्री",
+    "फसल बीमा योजना क्या है",
+    "फसल बीमा कैसे मिलता है",
+    "फसल बीमा क्या है इसके दो लाभ लिखिए",
+    "फसल बीमा क्या होता है",
+    "फसल बीमा के बारे में",
+    "फसल बीमा योजना 2023",
+    "fasal bima kya hai in hindi",
+    "fasal bima kya hota hai",
+    "fasal bima kya hai",
+    "फसल बीमा के बारे में बताएं",
+    "प्रधानमंत्री फसल बीमा क्या है",
+    "प्रधानमंत्री फसल बीमा योजना क्या है",
+    "फसल बीमा के बारे में बताइए",
+    "फसल बीमा से क्या फायदा है",
+    "फसल बीमा पॉलिसी",
+    "फसल बीमा की जानकारी",
+    "फसल बीमा पॉलिसी क्या है"
+   ]
+  },
+  {
+   "label_en": "How and where to apply / register",
+   "label_hi": "फसल बीमा कैसे और कहां करवाएं",
+   "intent": "informational",
+   "primary": "फसल बीमा आवेदन",
+   "queries": [
+    "फसल बीमा कैसे करें",
+    "fasal bima kahan se karvayen",
+    "फसल बीमा ऑनलाइन कैसे करें",
+    "फसल बीमा मोबाइल से कैसे करें",
+    "फसल बीमा कैसे करें मोबाइल से",
+    "फसल बीमा कैसे होता है",
+    "fasal bima aavedan",
+    "fasal bima apply",
+    "fasal bima kahan hota hai",
+    "fasal bima kahan se karen",
+    "फसल बीमा में क्या-क्या लगता है",
+    "fasal bima kahan karvayen",
+    "fasal bima apply online",
+    "fasal bima online 2025",
+    "फसल बीमा पोर्टल",
+    "फसल बीमा ऑनलाइन कैसे करे",
+    "fasal bima kaha hota hai",
+    "फसल बीमा कहां से होता है",
+    "फसल बीमा ऑनलाइन",
+    "फसल बीमा आवेदन",
+    "fasal bima aavedan kaise karen",
+    "फसल बीमा कहां होता है",
+    "फसल बीमा आवेदन कैसे करें",
+    "fasal bima apply kaise karen",
+    "fasal bima kahan se hoga",
+    "फसल बीमा ऑनलाइन आवेदन",
+    "फसल बीमा ऑनलाइन कैसे करें 2025",
+    "फसल बीमा कैसे करवाए",
+    "fasal bima kahan per hota hai",
+    "fasal bima aavedan number",
+    "fasal bima apply 2025",
+    "फसल बीमा सीएससी",
+    "fasal bima kahan se hota hai",
+    "fasal bima apply process",
+    "fasal bima mp csc"
+   ]
+  },
+  {
+   "label_en": "Check status, list, policy number, amount credited",
+   "label_hi": "स्टेटस, लिस्ट और पॉलिसी नंबर कैसे देखें",
+   "intent": "informational",
+   "primary": "फसल बीमा स्टेटस",
+   "queries": [
+    "फसल बीमा कैसे चेक करें",
+    "फसल बीमा स्टेटस",
+    "फसल बीमा पॉलिसी कैसे चेक करें",
+    "फसल बीमा पॉलिसी नंबर कैसे निकाले",
+    "फसल बीमा ऑनलाइन कैसे चेक करें",
+    "fasal bima mp list",
+    "फसल बीमा कैसे देखें",
+    "फसल बीमा कैसे चेक करें 2025",
+    "फसल बीमा लिस्ट जिलेवार सूची",
+    "फसल बीमा लिस्ट कैसे देखें",
+    "फसल बीमा कितना आया",
+    "fasal bima kitna aaya kaise check kare",
+    "फसल बीमा लिस्ट कैसे चेक करें",
+    "फसल बीमा स्टेटस कैसे चेक करें",
+    "fasal bima list",
+    "fasal bima number kaise nikale",
+    "fasal bima list madhya pradesh",
+    "फसल बीमा मुआवजा लिस्ट",
+    "फसल बीमा स्टेटस चेक",
+    "फसल बीमा का स्टेटस कैसे चेक करें",
+    "फसल बीमा कितना डाला",
+    "fasal bima kitna aaya",
+    "fasal bima list kaise check karen",
+    "फसल बीमा लिस्ट",
+    "fasal bima list download kaise karen",
+    "fasal bima aavedan number kaise nikale"
+   ]
+  },
+  {
+   "label_en": "When will the insurance money come",
+   "label_hi": "फसल बीमा का पैसा कब आएगा",
+   "intent": "informational",
+   "primary": "फसल बीमा कब आएगा",
+   "queries": [
+    "फसल बीमा कब मिलेगा",
+    "फसल बीमा कब आएगा",
+    "फसल बीमा कब डालेगा",
+    "फसल बीमा कब तक आएगा",
+    "फसल बीमा मध्य प्रदेश में कब आएगा",
+    "फसल बीमा कब मिलेगा 2026",
+    "फसल बीमा कब तक होगा",
+    "फसल बीमा कब तक मिलेगा",
+    "fasal bima mp mein kab dalega"
+   ]
+  },
+  {
+   "label_en": "How much will I get",
+   "label_hi": "फसल बीमा में कितना पैसा मिलेगा",
+   "intent": "informational",
+   "primary": "fasal bima kitna paisa milega",
+   "queries": [
+    "fasal bima kitna paisa milega",
+    "फसल बीमा मुआवजा",
+    "fasal bima kitna paisa milta hai",
+    "फसल बीमा कितना मिलता है",
+    "फसल बीमा कितना आएगा",
+    "fasal bima kitna milta hai",
+    "फसल बीमा का पैसा",
+    "फसल बीमा राशि मध्य प्रदेश",
+    "फसल बीमा में कितना पैसा मिलेगा",
+    "फसल बीमा राशि",
+    "फसल बीमा कितना",
+    "फसल बीमा पैसा"
+   ]
+  },
+  {
+   "label_en": "How to file a claim / what is a claim",
+   "label_hi": "फसल बीमा क्लेम कैसे करें",
+   "intent": "informational",
+   "primary": "फसल बीमा क्लेम मांग",
+   "queries": [
+    "फसल बीमा क्लेम कैसे करें",
+    "fasal bima claim kaise kare",
+    "फसल बीमा क्लेम मांग",
+    "फसल बीमा क्लेम क्या होता है",
+    "fasal bima claim kya hota hai",
+    "online fasal bima claim",
+    "फसल बीमा क्लेम आवेदना",
+    "प्रधानमंत्री फसल बीमा क्लेम",
+    "फसल बीमा क्लेम कहां",
+    "fasal bima claim online",
+    "फसल बीमा का क्लेम कैसे मिलता है",
+    "प्रधानमंत्री फसल बीमा क्लेम कैसे करें",
+    "pradhan mantri fasal bima claim kaise kare",
+    "fasal bima ka claim kaise kare"
+   ]
+  },
+  {
+   "label_en": "Check claim status and claim list",
+   "label_hi": "क्लेम स्टेटस और क्लेम लिस्ट कैसे देखें",
+   "intent": "informational",
+   "primary": "फसल बीमा क्लेम स्टेटस",
+   "queries": [
+    "फसल बीमा क्लेम कैसे चेक करें",
+    "फसल बीमा क्लेम स्टेटस",
+    "फसल बीमा क्लेम कैसे देखें",
+    "फसल बीमा क्लेम लिस्ट",
+    "प्रधानमंत्री फसल बीमा क्लेम कैसे चेक करें",
+    "fasal bima claim list",
+    "fasal bima claim list mp",
+    "प्रधानमंत्री फसल बीमा योजना क्लेम स्टेटस",
+    "प्रधानमंत्री फसल बीमा योजना का क्लेम कैसे चेक करें"
+   ]
+  },
+  {
+   "label_en": "When will the claim be paid",
+   "label_hi": "क्लेम कब मिलेगा",
+   "intent": "informational",
+   "primary": "फसल बीमा क्लेम कब मिलेगा",
+   "queries": [
+    "fasal bima claim kab milega",
+    "फसल बीमा क्लेम कब मिलेगा",
+    "fasal bima claim kab aaega",
+    "फसल बीमा क्लेम कब आएगा",
+    "प्रधानमंत्री फसल बीमा क्लेम कब मिलेगा",
+    "2025 का फसल बीमा क्लेम कब आएगा",
+    "फसल बीमा क्लेम की दूसरी किस्त कब आएगी"
+   ]
+  },
+  {
+   "label_en": "Last date to apply",
+   "label_hi": "फसल बीमा की अंतिम तारीख",
+   "intent": "informational",
+   "primary": "फसल बीमा अंतिम तारीख",
+   "queries": [
+    "fasal bima ki antim tarikh",
+    "फसल बीमा अंतिम तारीख",
+    "फसल बीमा की अंतिम तारीख",
+    "फसल बीमा क्लेम अंतिम तारीख का",
+    "फसल बीमा क्लेम अंतिम तारीख का समाचार",
+    "fasal bima ka antim date",
+    "fasal bima ki antim tarikh kya hai",
+    "fasal bima ki antim date",
+    "फसल बीमा की लास्ट तारीख",
+    "प्रधानमंत्री फसल बीमा की अंतिम तारीख",
+    "फसल बीमा की लास्ट डेट क्या है"
+   ]
+  },
+  {
+   "label_en": "Helpline, complaint and contact numbers",
+   "label_hi": "हेल्पलाइन, शिकायत और संपर्क नंबर",
+   "intent": "informational",
+   "primary": "fasal bima helpline number",
+   "queries": [
+    "fasal bima helpline number",
+    "फसल बीमा हेल्पलाइन नंबर",
+    "फसल बीमा नंबर",
+    "फसल बीमा क्लेम नंबर",
+    "फसल बीमा टोल फ्री नंबर",
+    "fasal bima claim helpline number",
+    "फसल बीमा क्लेम नंबर 2",
+    "फसल बीमा हेल्पलाइन",
+    "फसल बीमा शिकायत नंबर",
+    "फसल बीमा क्लेम नंबर 1",
+    "fasal bima claim whatsapp number",
+    "fasal bima number",
+    "fasal bima claim contact number",
+    "फसल बीमा ऑनलाइन शिकायत"
+   ]
+  },
+  {
+   "label_en": "Latest crop insurance news",
+   "label_hi": "फसल बीमा ताज़ा समाचार",
+   "intent": "news",
+   "primary": "फसल बीमा समाचार",
+   "queries": [
+    "फसल बीमा समाचार",
+    "fasal bima mp news",
+    "फसल बीमा समाचार आज",
+    "fasal bima aaj ka",
+    "fasal bima aaj",
+    "फसल बीमा क्लेम आज का",
+    "फसल बीमा न्यूज़",
+    "फसल बीमा का समाचार"
+   ]
+  },
+  {
+   "label_en": "Crop insurance in Madhya Pradesh overview",
+   "label_hi": "मध्य प्रदेश में फसल बीमा",
+   "intent": "informational",
+   "primary": "फसल बीमा mp",
+   "queries": [
+    "फसल बीमा mp",
+    "फसल बीमा मध्य प्रदेश",
+    "फसल बीमा योजना मध्य प्रदेश",
+    "प्रधानमंत्री फसल बीमा मध्य प्रदेश",
+    "फसल बीमा mp 2025",
+    "fasal bima mp",
+    "फसल बीमा मध्य प्रदेश में",
+    "फसल बीमा mp 2024",
+    "fasal bima madhya pradesh"
+   ]
+  }
+ ],
+ "orphans": [
+  "फसल बीमा क्लेम",
+  "फसल बीमा क्लेम mp",
+  "fasal bima claim mp",
+  "फसल बीमा लाइव",
+  "फसल बीमा प्रीमियम दर",
+  "फसल बीमा मौजा",
+  "फसल बीमा पॉलिसी वितरण कार्यक्रम",
+  "fasal bima kitne ka hota hai",
+  "फसल बीमा कंपनी",
+  "फसल बीमा क्लेम 2025",
+  "फसल बीमा क्लेम पोर्टल",
+  "फसल बीमा क्यों नहीं आया",
+  "fasal bima kyon nahin aaya",
+  "fasal bima claim kitna milta hai"
+ ],
+ "dropped": [
+  {
+   "q": "birsa fasal bima kya hai",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा क्लेम कहानी",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा क्लेम आजा",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा क्लेम मूवी",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा क्लेम सॉन्ग",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा क्लेम पर",
+   "reason": "fragment with no clear intent"
+  },
+  {
+   "q": "फसल बीमा लिस्ट जिलेवार सूची rajasthan 2025",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा क्लेम राजस्थान",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा क्लेम में",
+   "reason": "fragment with no clear intent"
+  },
+  {
+   "q": "फसल बीमा क्लेम प्ले",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा लिस्ट जिलेवार सूची rajasthan",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "fasal bima claim kaise kare rajasthan",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "fasal bima claim list rajasthan",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा क्लेम मैच",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा क्लेम से",
+   "reason": "fragment with no clear intent"
+  },
+  {
+   "q": "फसल बीमा क्लेम पिक्चर",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा लिस्ट जिलेवार सूची छत्तीसगढ़",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "fasal bima helpline number karnataka",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा शिकायत नंबर जयपुर राजस्थान",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "राजस्थान में फसल बीमा क्लेम कब मिलेगा",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "fasal bima claim list haryana",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा क्लेम स्टोरी",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा क्लेम प्राइस",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा ऑनलाइन कैसे करें राजस्थान",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "fasal bima helpline number near jaipur rajasthan",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा में",
+   "reason": "fragment with no clear intent"
+  },
+  {
+   "q": "फसल बीमा मर्द से",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा फसल बीमा",
+   "reason": "fragment with no clear intent"
+  },
+  {
+   "q": "प्रधानमंत्री फसल बीमा योजना क्लेम rajasthan",
+   "reason": "other state or scheme (not MP)"
+  },
+  {
+   "q": "फसल बीमा क्लेम स्टार",
+   "reason": "song/film/story or meaningless suffix"
+  },
+  {
+   "q": "फसल बीमा राजस्थान",
+   "reason": "other state or scheme (not MP)"
+  }
+ ],
+ "notes": "Grouped by word-matching rules on the farmer goal (what it is, apply, check status or list, when money comes, how much, claim how/status/when, last date, helpline, news, MP overview); this is a starting point, not a final answer. Spelling variants kept together in one cluster. Other states (Rajasthan, Haryana, Karnataka, Chhattisgarh, Birsa) and song/film/fragment queries dropped. Cluster.py was not available in this run so labels are new and should be matched to its labels. Demand (relative) is from autocomplete rank and Google plus YouTube overlap only; no format recommendation: not enough evidence yet. Orphans need manual review."
+}

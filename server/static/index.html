@@ -1,0 +1,1392 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kisan Desk</title><script src="/shim.js"></script></head><body><title>Kisan Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Mukta:wght@400;600;800&display=swap">
+<style>
+/* Layout: one column desk. Header, three tabs (ideas, updates, compare), each a stack of panels. */
+:root{
+  --bg:#F4F6F2; --panel:#FFFFFF; --ink:#14241C; --muted:#56675D; --line:#D8E0D9; --soft:#E6EEE8;
+  --accent:#1B6B4B; --on-accent:#FFFFFF; --amber:#8A5200; --amber-bg:#FBEBCB; --bad:#A8231B;
+  --font-body:'Inter','Mukta',system-ui,sans-serif; --shadow:0 1px 2px rgba(20,36,28,.05),0 4px 14px rgba(20,36,28,.05); --ease:cubic-bezier(.2,.7,.2,1); --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1913; --panel:#15241B; --ink:#E4EEE6; --muted:#9DB0A3; --line:#26392D; --soft:#1C3024;
+    --accent:#4FBF8B; --on-accent:#08150E; --amber:#F2B550; --amber-bg:#3B2C0E; --bad:#FF8B80; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1913; --panel:#15241B; --ink:#E4EEE6; --muted:#9DB0A3; --line:#26392D; --soft:#1C3024;
+  --accent:#4FBF8B; --on-accent:#08150E; --amber:#F2B550; --amber-bg:#3B2C0E; --bad:#FF8B80; color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;padding-inline:16px;padding-block:20px 48px}
+.wrap{max-width:1060px;margin-inline:auto;display:flex;flex-direction:column;gap:20px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:2.1rem;font-weight:800;margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.runchip{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--panel)}
+.runchip b{color:var(--ink);font-weight:500}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:0}
+nav.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.tab{display:flex;flex-direction:column;gap:20px}
+section.tab[hidden]{display:none}
+h2{font-size:1.25rem;font-weight:800;margin:0}
+h3{font-size:1rem;font-weight:600;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.hint{color:var(--muted);font-size:.9rem;margin:0}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:18px;margin:0}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dl{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--panel);min-width:0}
+.dl .name{font-weight:600}
+.pill{display:inline-block;font-family:var(--font-mono);font-size:.76rem;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink);width:fit-content}
+.pill.warn{background:var(--amber-bg);color:var(--amber)}
+.pill.done{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.idea{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--panel)}
+.idea .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hook{font-size:1.15rem;font-weight:800;line-height:1.35;margin:0}
+.script{white-space:pre-wrap;margin:0;font-size:.95rem;background:var(--soft);border-radius:6px;padding:10px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.basis{font-size:.85rem;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:.9rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn:disabled{opacity:.55;cursor:default}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;max-width:100%}
+a{color:var(--accent)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:.74rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+.news{display:flex;flex-direction:column}
+.news article{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.news article:last-child{border-bottom:0}
+.news h3 a{text-decoration:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
+.kpi .lbl{font-family:var(--font-mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi .big{font-size:1.9rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .small{font-size:.85rem;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:10px;align-items:center;font-size:.9rem}
+.bar .name{overflow-wrap:anywhere}
+.bar .track{background:var(--soft);border-radius:4px;height:14px}
+.bar .fill{background:var(--accent);height:100%;border-radius:4px}
+.bar .val{font-family:var(--font-mono);font-size:.8rem;font-variant-numeric:tabular-nums;text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+form.add label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--muted);min-width:0}
+form.add .wide{grid-column:1/-1}
+.note{font-size:.85rem;color:var(--muted)}
+.readout{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;min-height:3rem}
+fieldset.checks{border:1px solid var(--line);border-radius:6px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;min-width:0}
+fieldset.checks legend{font-size:.85rem;color:var(--muted);padding-inline:4px}
+fieldset.checks label{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+form.add textarea{resize:vertical}
+.pill.new{background:var(--accent);color:var(--on-accent)}
+.pill.bad{background:var(--bad);color:var(--bg)}
+.fresh{display:flex;flex-wrap:wrap;gap:6px}
+.find{border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;background:var(--panel)}
+.find.issue{border-left-color:var(--bad)}.find.good{border-left-color:var(--accent)}.find.note{border-left-color:var(--muted)}
+.find p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+.finds{display:flex;flex-direction:column;gap:10px}
+.trend{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.err{color:var(--bad);font-size:.9rem;margin:0}
+
+/* ---- polish ---- */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1{display:flex;align-items:center;gap:10px;font-size:1.9rem;letter-spacing:-.02em}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#7BC96F);position:relative;flex:none}
+.logo:after{content:"";position:absolute;left:9px;top:7px;width:12px;height:16px;border:2.5px solid var(--on-accent);border-radius:12px 0 12px 0;transform:rotate(-8deg)}
+.runchip{border-radius:99px;padding:6px 12px}
+nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:0;padding:8px 0;gap:4px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{white-space:nowrap;border:0;border-radius:99px;padding:8px 16px;font-size:.92rem;font-weight:600;display:inline-flex;align-items:baseline;gap:6px;transition:background .2s var(--ease),color .2s var(--ease)}
+nav.tabs button small{font-size:.72rem;font-weight:500;opacity:.65}
+nav.tabs button:hover{background:var(--soft);color:var(--ink)}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+nav.tabs button[aria-selected="true"] small{opacity:.8}
+section.tab:not([hidden]){animation:rise .35s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{border-radius:14px;padding:20px;box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+h2{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.dl,.idea,.trend,.kpi,.find{border-radius:12px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease)}
+.dl:hover,.idea:hover,.trend:hover,.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--accent)}
+.btn{border-radius:99px;padding:7px 16px;transition:transform .12s var(--ease),background .2s,border-color .2s,opacity .2s}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:scale(.97)}
+select,input,textarea{border-radius:10px;transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);outline:none}
+.pill{border-radius:99px;font-family:var(--font-body);font-weight:500;letter-spacing:0}
+.kpi .big{font-size:2rem;font-weight:700;letter-spacing:-.02em}
+.chips button{transition:background .2s,color .2s,border-color .2s}
+.chips button:hover{border-color:var(--accent)}
+.bar .fill{transition:width .5s var(--ease)}
+.hook[lang="hi"],.script[lang="hi"]{font-family:'Mukta','Inter',sans-serif}
+.hook{font-weight:700;letter-spacing:-.01em}
+tbody tr{transition:background .15s}tbody tr:hover{background:var(--soft)}
+.empty{border-radius:12px;text-align:center;padding:26px}
+.panel.loading{position:relative;overflow:hidden}
+@media (max-width:600px){h1{font-size:1.6rem}.panel{padding:16px}header.top{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- cleaner layout: explanations hidden by default, folding panels, accordions ---- */
+body:not(.explain) .hint:not(.keep){display:none}
+.btn[aria-pressed="true"]{background:var(--soft);border-color:var(--accent)}
+.panel[data-fold]>.panel-head{cursor:pointer;user-select:none;align-items:center}
+.panel[data-fold]>.panel-head h2:before{content:"";display:inline-block;width:.45em;height:.45em;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin-right:.75em;transition:transform .2s var(--ease);vertical-align:.1em}
+.panel[data-fold][data-open="1"]>.panel-head h2:before{transform:rotate(45deg)}
+.panel[data-fold]:not([data-open="1"]){padding-block:14px}
+.fold-body{display:flex;flex-direction:column;gap:12px;animation:rise .3s var(--ease)}
+.panel[data-fold]:not([data-open="1"])>.fold-body{display:none}
+.list{display:flex;flex-direction:column;gap:8px}
+details.acc,details.mini{border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+details.acc:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+details.acc[open]{box-shadow:var(--shadow)}
+details.acc>summary,details.mini>summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 14px;font-weight:600}
+details.mini>summary{padding:6px 12px;font-size:.88rem;font-weight:500;color:var(--muted)}
+details.acc>summary::-webkit-details-marker,details.mini>summary::-webkit-details-marker{display:none}
+details.acc>summary:after,details.mini>summary:after{content:"";margin-left:auto;width:.45em;height:.45em;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .2s var(--ease)}
+details.acc[open]>summary:after,details.mini[open]>summary:after{transform:rotate(45deg)}
+details.acc>summary small{font-weight:500;color:var(--muted)}
+.acc-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;animation:rise .25s var(--ease)}
+details.mini[open]>*:not(summary){margin:0 12px 10px}
+.row-link{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line)}
+.row-link:first-child{border-top:0}
+.row-link a{text-decoration:none;font-weight:500}
+.row-link a:hover{text-decoration:underline}
+.pillars{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+button.pillar{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+button.pillar:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow)}
+button.pillar[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+button.pillar b{font-weight:700}
+button.pillar small{color:var(--muted)}
+.dbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:60px;flex:1}
+.dbar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s var(--ease)}
+.pill.go{background:var(--accent);color:var(--on-accent)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.issue{background:var(--bad)}.dot.good{background:var(--accent)}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{font-size:.88rem;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
+.evid{border-left:3px solid var(--line,#ccc);padding:2px 0 2px 10px;font-size:.92rem}
+.big-q{font-size:1.1rem;font-weight:700}
+.idea .hook{font-size:1.05rem}
+@media (max-width:600px){.pillars{grid-template-columns:1fr 1fr}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1><span class="logo" aria-hidden="true"></span>Kisan Desk</h1>
+      <p class="sub">Farm news, what farmers search, trends and our Instagram numbers, for Madhya Pradesh.</p>
+    </div>
+    <div class="row"><button class="btn" id="btn-explain" type="button" aria-pressed="false" title="Show or hide the explanations under each heading">Explain</button><div class="runchip" id="runchip">Last refresh: <b>none yet</b></div></div>
+  </header>
+
+  <div class="fresh" id="fresh" aria-label="How fresh each data source is"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-today" aria-selected="true" data-tab="today">Today<small lang="hi">आज</small></button>
+    <button role="tab" id="tab-updates" aria-selected="false" data-tab="updates">Updates<small lang="hi">समाचार</small></button>
+    <button role="tab" id="tab-searches" aria-selected="false" data-tab="searches">Searches<small lang="hi">खोज</small></button>
+    <button role="tab" id="tab-compare" aria-selected="false" data-tab="compare">Compare<small lang="hi">तुलना</small></button>
+    <button role="tab" id="tab-press" aria-selected="false" data-tab="press">Farm press<small lang="hi">प्रेस</small></button>
+    <button role="tab" id="tab-own" aria-selected="false" data-tab="own">Our account<small lang="hi">हमारा</small></button>
+  </nav>
+
+  <section class="tab" id="pane-today" role="tabpanel" aria-labelledby="tab-today">
+    <div class="cmp" id="snap" aria-label="Snapshot"></div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Trending in MP now</h2><p class="hint" id="tr-hint"></p></div>
+      <div class="strip" id="trends"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Deadlines to post about</h2><p class="hint" id="dl-hint"></p></div>
+      <div class="strip" id="deadlines"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head">
+        <h2>Content ideas</h2>
+        <div class="row">
+          <label class="note" for="lang">Language</label>
+          <select id="lang"><option value="both">English + Hindi</option><option value="en">English only</option><option value="hi">Hindi only</option></select>
+          <button class="btn primary" id="btn-draft" type="button" hidden>Draft ideas now</button>
+          <span class="note" id="draft-status" role="status"></span>
+        </div>
+      </div>
+      <div class="cards" id="drafts"></div>
+      <div id="ideas"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Refresh data</h2><p class="hint">The server refreshes itself every morning. Team members can also press Refresh now (takes a few minutes).</p></div>
+      <div class="row"><button class="btn primary" id="btn-refresh" type="button">Refresh now</button><span class="note" id="refresh-status" role="status"></span></div><div hidden><div class="row"><input type="file" id="imp-file" accept=".json,application/json" aria-label="Refresh file"><button class="btn primary" id="btn-imp" type="button" disabled>Import</button><span class="note" id="imp-status" role="status"></span></div></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Schemes</h2><p class="hint">Dates come from the sources linked in each row. Check the official notice before posting.</p></div>
+      <div class="list" id="schemes"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>News</h2></div>
+      <div class="list" id="news"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="pane-searches" role="tabpanel" aria-labelledby="tab-searches" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>What farmers want to know</h2><p class="hint keep" id="cl-meta"></p></div>
+      <p class="hint">Searches are grouped by what the farmer wants to do (register, check status, price, when money comes). Search words are shown as people type them, in Hindi and Hinglish. Demand is relative, not a search volume.</p>
+      <div class="pillars" id="pillars"></div>
+      <div class="list" id="clusters"></div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Content plan</h2><p class="hint keep" id="plan-meta"></p></div>
+      <p class="hint">Every search group scored the SearchFit way: <b>Quick win</b> = high demand and we have not posted on it lately (a simple cut-off of mine, not tested); <b>Keep going</b> = high demand and we already cover it; <b>Fill-in</b> = smaller demand; <b>Skip for now</b> = very small. Demand is relative to the biggest group, not a search volume. The 4-week calendar takes the top groups, two a week. No format is suggested from wording: format evidence comes from measured YouTube views collected by the daily refresh, and from posts you log.</p>
+      <div id="plan"></div>
+    </div>
+    <div class="panel" data-fold="closed" id="q-serp-panel" hidden>
+      <div class="panel-head"><h2>On Google for top questions</h2><p class="hint keep" id="q-serp-meta"></p></div>
+      <p class="hint">What Google shows today for the top searched questions: the first sites and "People also ask". Collected by the daily refresh. Search data, not facts to copy.</p>
+      <div class="tbl"><table id="q-serp"></table></div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>All searched queries</h2><p class="hint keep" id="q-meta"></p></div>
+      <p class="hint">Autocomplete suggestions from Google and YouTube in Hindi. They show what people type, not how many. A query that appears in both is a stronger signal.</p>
+      <div class="chips" id="q-topics"></div>
+      <div class="row">
+        <label class="note" for="q-kind">Show</label>
+        <select id="q-kind"><option value="question">Questions</option><option value="all">All queries</option></select>
+        <label class="note" for="q-src">Source</label>
+        <select id="q-src"><option value="both">In both Google and YouTube</option><option value="any">Either</option></select>
+        <input id="q-find" type="search" placeholder="Filter, e.g. पैसा or mandi" aria-label="Filter queries">
+        <button class="btn primary" id="btn-q-ideas" type="button" hidden>Turn top questions into ideas</button>
+        <span class="note" id="q-status" role="status"></span>
+      </div>
+      <div class="two">
+      <div class="panel"><h2>Words that keep showing up</h2><p class="hint">Counted across the queries shown, leaving out the topic's own search words.</p><div class="bars" id="q-terms"></div><p class="hint" id="q-qw"></p></div>
+      <div class="panel"><h2>Queries</h2><div class="tbl"><table id="q-table"></table></div><div class="row"><button class="btn" id="q-more" type="button" hidden>Show more</button></div></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="tab" id="pane-press" role="tabpanel" aria-labelledby="tab-press" hidden>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>What the farm press covers</h2><p class="hint keep" id="press-hint"></p></div>
+      <div class="row"><label class="note" for="press-issue">Issue</label><select id="press-issue"></select>
+        <label class="note" for="press-scope">Show</label><select id="press-scope"><option value="all">All items</option><option value="mp">Madhya Pradesh items only</option></select></div>
+      <div class="cmp" id="press-kpis"></div>
+      <div class="bars" id="press-topics"></div>
+      <p class="hint">Counts are of news, advice and event items, not advertisements. They show what the paper prints, not what farmers need or do. Under 5 items a topic is a hint only.</p>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Items in this issue</h2><div class="row"><select id="press-type" aria-label="Item type"><option value="editorial">News, advice and events</option><option value="all">Everything including ads</option></select><select id="press-topic" aria-label="Topic"></select></div></div>
+      <div class="list" id="press-list"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="pane-own" role="tabpanel" aria-labelledby="tab-own" hidden>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Our Instagram account</h2><p class="hint keep" id="own-hint"></p></div>
+      <div class="cmp" id="own-kpis"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Account over time</h2><p class="hint keep" id="acct-hint"></p></div>
+      <div class="cmp" id="acct-kpis"></div>
+      <div id="acct-chart" role="img" aria-label="Followers and engagement rate over time"></div>
+      <div class="tbl"><table id="acct-table"></table></div>
+      <form class="row" id="acct-form" autocomplete="off">
+        <label class="note" for="acct-followers">Followers today</label>
+        <input id="acct-followers" type="number" min="0" step="1" style="width:8em">
+        <button class="btn" id="acct-save" type="submit">Save today's snapshot</button>
+        <label class="note wide" for="acct-rows" style="flex-basis:100%">Optional: posts of the last 30 days from the profile, one per line: likes, comments, views (views optional). Example: 120 8 3.4k</label>
+        <textarea id="acct-rows" rows="4" style="width:100%" placeholder="120 8 3400&#10;95 3&#10;210 15 8.1k"></textarea>
+        <span class="note" id="acct-status" role="status"></span>
+      </form>
+      <p class="hint">Engagement rate = (average likes + average comments per post, posts of the last 30 days) ÷ followers. One snapshot per day; saving again the same day replaces it. Saved snapshots are the only history, so save one regularly (the daily refresh also adds them when an Instagram token is set on the server).</p>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>What the numbers say</h2><p class="hint">Rules of thumb on our own posts, with how many posts each rests on. They point at where to look, they do not prove a cause.</p></div>
+      <div class="finds" id="own-finds"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Topics people want vs what we posted</h2><p class="hint">Gap means many searched questions or fresh news, and nothing from us in 14 days.</p></div>
+      <div class="tbl"><table id="cov-table"></table></div>
+    </div>
+    <div class="two">
+      <div class="panel" data-fold="open">
+        <div class="panel-head"><h2>Diagnose with Claude</h2><button class="btn primary" id="btn-diag" type="button" hidden>Why is reach low?</button></div>
+        <p class="hint">Claude reads our post numbers, the findings, the topic gaps and today's trends, then says what to change first.</p>
+        <div class="readout" id="diag-out" role="status"></div>
+      </div>
+      <div class="panel" data-fold="closed">
+        <div class="panel-head"><h2>Tag our posts</h2><button class="btn" id="btn-tagown" type="button" hidden>Tag untagged posts</button></div>
+        <p class="hint">Fills who is on screen, hook type and feeling from captions, so they count in the patterns on the Compare tab. Existing tags are never overwritten.</p>
+        <p class="note" id="tagown-status" role="status"></p>
+      </div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Our posts</h2></div>
+      <div class="tbl"><table id="own-table"></table></div>
+    </div>
+  </section>
+
+  <section class="tab" id="pane-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Our account vs others</h2><p class="hint keep" id="cmp-hint"></p></div>
+      <div class="cmp" id="cmp-kpis"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head">
+        <h2>What breakout posts have in common</h2>
+        <label class="note">Breakout means <input id="thr" type="number" min="1000" step="1000" value="50000" style="width:7.5em"> views or more</label>
+      </div>
+      <p class="hint keep" id="bo-hint"></p>
+      <div class="tbl"><table id="bo-table"></table></div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Content factors vs performance</h2><p class="hint">Performance is a post's views divided by that account's usual views. 1.0× is a normal post for them, so big and small accounts compare fairly.</p></div>
+      <div class="tbl"><table id="lift-table"></table></div>
+    </div>
+    <div class="two">
+      <div class="panel" data-fold="closed"><div class="panel-head"><h2>Words in hooks and captions</h2></div><p class="hint">Words used in at least 3 posts, by performance with the word vs without it.</p><div class="tbl"><table id="kw-table"></table></div></div>
+      <div class="panel" data-fold="closed">
+        <div class="panel-head"><h2>Read the patterns</h2><button class="btn primary" id="btn-read" type="button" hidden>Explain with Claude</button></div>
+        <p class="hint">Claude reads the logged posts, their notes and the numbers above, then says what may explain the gaps, what else could explain them, and what to test next.</p>
+        <div class="readout" id="read-out" role="status"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel" data-fold="closed"><div class="panel-head"><h2>Median views by format</h2></div><div class="bars" id="by-format"></div></div>
+      <div class="panel" data-fold="closed"><div class="panel-head"><h2>Hashtags by median views</h2></div><div class="bars" id="by-tag"></div></div>
+      <div class="panel" data-fold="closed"><div class="panel-head"><h2>Audio by median views</h2></div><div class="bars" id="by-audio"></div></div>
+      <div class="panel" data-fold="closed"><div class="panel-head"><h2>Top posts by views</h2></div><div class="bars" id="by-hook"></div></div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Log a post</h2><p class="hint">Copy what you see on a reel or post. Nothing is fetched from Instagram.</p></div>
+      <form class="add" id="reel-form" autocomplete="off">
+        <label>Account handle<input id="f-account" required placeholder="@handle"></label>
+        <label>Link<input id="f-url" type="url" placeholder="https://www.instagram.com/reel/..."></label>
+        <label>Format<select id="f-format"><option value="reel">Reel</option><option value="carousel">Carousel</option><option value="post">Single post</option></select></label>
+        <label>Posted on<input id="f-date" type="date"></label>
+        <label>Views<input id="f-views" type="number" min="0" inputmode="numeric"></label>
+        <label>Likes<input id="f-likes" type="number" min="0" inputmode="numeric"></label>
+        <label>Comments<input id="f-comments" type="number" min="0" inputmode="numeric"></label>
+        <label>Shares<input id="f-shares" type="number" min="0" inputmode="numeric"></label>
+        <label>Saves<input id="f-saves" type="number" min="0" inputmode="numeric"></label>
+        <label>Length (seconds)<input id="f-duration" type="number" min="0" inputmode="numeric"></label>
+        <label class="wide">Caption or what is said (paste text)<textarea id="f-caption" rows="3"></textarea></label>
+        <label class="wide">What happens in the video, in your words<textarea id="f-notes" rows="2" placeholder="e.g. Minister explains Bhavantar dates, then a farmer shows his receipt"></textarea></label>
+        <div class="row wide"><button class="btn" id="btn-autotag" type="button" hidden>Fill the tags below with Claude</button><span class="note" id="tag-status" role="status"></span></div>
+        <label>Who is on screen<select id="f-clip"><option value="">Not set</option><option value="none">None of these</option><option value="politician">Politician speaking</option><option value="officer">Minister or officer speaking</option><option value="farmer">Farmer on camera</option><option value="expert">Expert or scientist</option><option value="anchor">Voiceover or anchor</option><option value="text">Text and graphics only</option></select></label>
+        <label>Speaker's name, if any<input id="f-speaker" placeholder="Optional"></label>
+        <label>Language<select id="f-lang"><option value="">Not set</option><option>Hindi</option><option>English</option><option>Bundeli</option><option>Malvi</option><option>Nimadi</option><option>Bagheli</option><option>Other</option></select></label>
+        <label>Hook type<select id="f-hooktype"><option value="">Not set</option><option value="deadline">Deadline or urgency</option><option value="amount">Money amount</option><option value="how-to">How to, steps</option><option value="question">Question</option><option value="warning">Warning or loss</option><option value="news">News or announcement</option><option value="testimonial">Farmer story</option><option value="myth-bust">Myth busting</option><option value="other">Other</option></select></label>
+        <label>Main feeling<select id="f-emotion"><option value="">Not set</option><option value="hope">Hope</option><option value="worry">Worry</option><option value="pride">Pride</option><option value="anger">Anger</option><option value="curiosity">Curiosity</option></select></label>
+        <fieldset class="wide checks"><legend>Also true of this post</legend>
+          <label><input type="checkbox" id="f-fl-scheme"> Names a scheme</label>
+          <label><input type="checkbox" id="f-fl-amount"> Shows a rupee amount</label>
+          <label><input type="checkbox" id="f-fl-date"> Shows a date or deadline</label>
+          <label><input type="checkbox" id="f-fl-place"> Names a district or mandi</label>
+          <label><input type="checkbox" id="f-fl-overlay"> Has on-screen text</label>
+          <label><input type="checkbox" id="f-fl-cta"> Asks to save, share or follow</label>
+        </fieldset>
+        <label class="wide">Hashtags (comma separated)<input id="f-tags" placeholder="#भावांतर, #सोयाबीन"></label>
+        <label>Audio name<input id="f-audio" placeholder="Original audio or song name"></label>
+        <label>Topic<input id="f-topic" placeholder="e.g. Bhavantar registration"></label>
+        <label class="wide">Opening line (hook)<input id="f-hook" placeholder="First line spoken or shown on screen"></label>
+        <label class="row" style="flex-direction:row;align-items:center;gap:8px"><input id="f-own" type="checkbox"> This is our account</label>
+        <p class="note wide">If a post reuses a politician's or official's clip, check reuse rights and any election-period rules before you post one yourself.</p>
+        <div class="row wide"><button class="btn primary" type="submit" id="btn-add">Add post</button><span class="note" id="add-status" role="status"></span></div>
+      </form>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Logged posts</h2><p class="hint keep" id="log-hint"></p></div>
+      <div class="tbl"><table id="reel-table"></table></div>
+    </div>
+  </section>
+  <p class="err" id="load-err" hidden></p>
+</div>
+
+<script>
+var A=(function(){
+  function num(v){var n=Number(v);return isFinite(n)?n:0}
+  function arr(v){return Array.isArray(v)?v.map(String):[]}
+  function median(a){if(!a.length)return 0;var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+  var STOP={};
+  'का की के में है हैं से को पर और या यह वह एक भी नहीं तो ही कर करें लिए जो जब तक अब आप हम इस उस था थी थे हो गया जी the a an of to in is and for on with your you how what mp'.split(' ').forEach(function(w){STOP[w]=1});
+  function terms(text){
+    var m=String(text||'').toLowerCase().match(/[ऀ-ॿ]+|[a-z]+/g)||[];
+    var out={};m.forEach(function(w){if(w.length>1&&!STOP[w])out[w]=1});return Object.keys(out);
+  }
+  function acct(r){return String(r.account||'?').toLowerCase().replace(/^@/,'').trim()||'?'}
+  function rate(r,k){var v=num(r.views);return v>0?num(r[k])/v:0}
+  /* Performance index: a post's views divided by that account's own median views.
+     Accounts with fewer than 3 logged posts fall back to the median of all posts. */
+  function withIndex(R){
+    var by={};R.forEach(function(r){(by[acct(r)]=by[acct(r)]||[]).push(num(r.views))});
+    var all=median(R.map(function(r){return num(r.views)}));
+    var base={};Object.keys(by).forEach(function(a){base[a]=by[a].length>=3?median(by[a]):all});
+    return R.map(function(r){var b=base[acct(r)]||all;return Object.assign({},r,{idx:b>0?num(r.views)/b:0})});
+  }
+  var CLIP={politician:'Politician clip',officer:'Minister or officer clip',farmer:'Farmer on camera',expert:'Expert or scientist',anchor:'Voiceover or anchor',text:'Text and graphics only'};
+  var FLAGS=[['scheme','Names a scheme'],['amount','Shows a rupee amount'],['date','Shows a date or deadline'],['place','Names a district or mandi'],['overlay','Has on-screen text'],['cta','Asks to save, share or follow']];
+  function featuresOf(r){
+    var f=[];
+    if(r.clip&&CLIP[r.clip])f.push(['clip:'+r.clip,CLIP[r.clip]]);
+    if(r.lang)f.push(['lang:'+r.lang,'Language: '+r.lang]);
+    if(r.hookType)f.push(['hook:'+r.hookType,'Hook: '+r.hookType]);
+    if(r.emotion)f.push(['emo:'+r.emotion,'Emotion: '+r.emotion]);
+    var fl=r.flags||{};
+    FLAGS.forEach(function(p){if(fl[p[0]])f.push(['flag:'+p[0],p[1]])});
+    f.push(['fmt:'+(r.format||'reel'),'Format: '+(r.format||'reel')]);
+    var d=num(r.duration);
+    if(d>0){var b=d<15?0:d<30?1:d<60?2:3;f.push(['dur:'+b,'Length: '+['under 15s','15 to 30s','30 to 60s','over 60s'][b]])}
+    return f;
+  }
+  /* Compare median performance of posts with a factor against posts without it. R must come from withIndex. */
+  function featureStats(R){
+    var map={};
+    R.forEach(function(r,i){featuresOf(r).forEach(function(p){var e=map[p[0]]||(map[p[0]]={label:p[1],ids:{}});e.ids[i]=1})});
+    var rows=[];
+    Object.keys(map).forEach(function(k){
+      var w=[],o=[],ws=[],os=[];
+      R.forEach(function(r,i){var has=map[k].ids[i];(has?w:o).push(r.idx);(has?ws:os).push(rate(r,'shares'))});
+      if(w.length<2||o.length<2)return;
+      var mo=median(o);
+      rows.push({label:map[k].label,nWith:w.length,nWithout:o.length,mWith:median(w),mWithout:mo,lift:mo>0?median(w)/mo:0,shareWith:median(ws),shareWithout:median(os)});
+    });
+    return rows.sort(function(a,b){return b.lift-a.lift});
+  }
+  /* Which factors are over-represented among posts at or above thr views. */
+  function breakoutStats(R,thr){
+    var B=R.filter(function(r){return num(r.views)>=thr}),N=R.filter(function(r){return num(r.views)<thr});
+    if(B.length<3||N.length<3)return{B:B,N:N,rows:[]};
+    function cnt(list){var c={},lab={};list.forEach(function(r){featuresOf(r).forEach(function(p){c[p[0]]=(c[p[0]]||0)+1;lab[p[0]]=p[1]})});return{c:c,lab:lab}}
+    var cb=cnt(B),cn=cnt(N),rows=[];
+    Object.keys(cb.c).forEach(function(k){
+      rows.push({label:cb.lab[k],inB:cb.c[k],nB:B.length,inN:cn.c[k]||0,nN:N.length,diff:cb.c[k]/B.length-(cn.c[k]||0)/N.length});
+    });
+    return{B:B,N:N,rows:rows.filter(function(r){return r.inB>=2}).sort(function(a,b){return b.diff-a.diff}).slice(0,8)};
+  }
+  /* Words in hook, caption, topic and hashtags, by median performance with vs without. */
+  function keywordStats(R){
+    var m={};
+    R.forEach(function(r,i){terms([r.hook,r.caption,r.topic,arr(r.hashtags).join(' ')].join(' ')).forEach(function(t){(m[t]=m[t]||{})[i]=1})});
+    var rows=[];
+    Object.keys(m).forEach(function(t){
+      var w=[],o=[];R.forEach(function(r,i){(m[t][i]?w:o).push(r.idx)});
+      if(w.length<3||o.length<3)return;
+      var mo=median(o);rows.push({term:t,nWith:w.length,mWith:median(w),mWithout:mo,lift:mo>0?median(w)/mo:0});
+    });
+    return rows.sort(function(a,b){return b.lift-a.lift});
+  }
+  function pctS(x){return(x*100).toFixed(1)+'%'}
+  /* Rule-based read of our own account's insights. Thresholds are rules of thumb and are labelled as such in the text. */
+  function ownDiagnostics(P,acct,others){
+    var rr=P.filter(function(p){return num(p.reach)>0});
+    if(rr.length<3)return{findings:[{tone:'note',title:'Not enough posts with insights yet',detail:'At least 3 of our posts need reach numbers. Needs the Instagram token set on the server.',n:rr.length}],stats:{n:rr.length}};
+    var F=[],med=function(f){return median(rr.map(f))};
+    var st={n:rr.length,reach:med(function(p){return num(p.reach)}),views:med(function(p){return num(p.views)}),
+      sharesPerReach:med(function(p){return num(p.shares)/num(p.reach)}),savesPerReach:med(function(p){return num(p.saves)/num(p.reach)}),likesPerReach:med(function(p){return num(p.likes)/num(p.reach)}),
+      followers:num(acct&&acct.followers)};
+    st.reachPerFollower=st.followers>0?st.reach/st.followers:null;
+    var sk=rr.filter(function(p){return p.skipRate!=null}).map(function(p){return num(p.skipRate)});st.skip=sk.length?median(sk):null;st.skipN=sk.length;
+    var aw=rr.filter(function(p){return p.avgWatchSec!=null}).map(function(p){return num(p.avgWatchSec)});st.avgWatch=aw.length?median(aw):null;
+    var rc=acct&&acct.reach28;if(rc){var f=num(rc.follower),nf=num(rc.non_follower);if(f+nf>0)st.nonFollowerShare=nf/(f+nf)}
+    if(st.nonFollowerShare!=null){
+      if(st.nonFollowerShare<0.4)F.push({tone:'issue',n:rr.length,title:'Reach comes mostly from existing followers',detail:pctS(st.nonFollowerShare)+' of the last 28 days\' reach was people who do not follow us. Content is not travelling to new audiences. Look at the first 3 seconds, how shareable the topic is, and whether captions and on-screen text carry searchable words.'});
+      else if(st.nonFollowerShare>=0.6)F.push({tone:'good',n:rr.length,title:'Most reach is new people',detail:pctS(st.nonFollowerShare)+' of the last 28 days\' reach was non-followers, so distribution is working. The open question is turning them into followers.'});
+      else F.push({tone:'note',n:rr.length,title:'Reach is split between followers and new people',detail:pctS(st.nonFollowerShare)+' of the last 28 days\' reach was non-followers.'});
+    }
+    if(st.reachPerFollower!=null){
+      if(st.reachPerFollower<0.5)F.push({tone:'issue',n:rr.length,title:'A typical post reaches fewer people than we have followers',detail:'Median reach '+Math.round(st.reach)+' against '+st.followers+' followers (ratio '+st.reachPerFollower.toFixed(2)+'). Posts are not even getting to the existing audience, which often points at weak early engagement or low posting consistency.'});
+      else if(st.reachPerFollower>=1)F.push({tone:'good',n:rr.length,title:'A typical post reaches more people than we have followers',detail:'Median reach '+Math.round(st.reach)+' against '+st.followers+' followers (ratio '+st.reachPerFollower.toFixed(2)+').'});
+    }
+    if(st.skip!=null){
+      if(st.skip>=0.5)F.push({tone:'issue',n:st.skipN,title:'Many plays are skipped almost at once',detail:'Median estimated skip rate is '+pctS(st.skip)+' across '+st.skipN+' reels. Meta labels this metric estimated, and the 50% line is a rule of thumb. Read it as a hook problem: the opening seconds do not give a reason to stay.'});
+      else if(st.skip<0.3)F.push({tone:'good',n:st.skipN,title:'Hooks hold viewers',detail:'Median estimated skip rate is '+pctS(st.skip)+' across '+st.skipN+' reels.'});
+    }
+    if(others&&others.length>=5){
+      var os=median(others.map(function(r){return rate(r,'shares')})),ours=median(rr.map(function(p){return num(p.views)>0?num(p.shares)/num(p.views):0}));
+      if(os>0&&ours<os*0.5)F.push({tone:'issue',n:rr.length,title:'Our posts are shared far less than other MP accounts\' posts',detail:'Shares per view: ours '+pctS(ours)+', others '+pctS(os)+' (median of '+others.length+' logged posts). Shares are what carry a post to new people.'});
+      else if(os>0&&ours>=os*1.2)F.push({tone:'good',n:rr.length,title:'Our posts are shared more than other MP accounts\' posts',detail:'Shares per view: ours '+pctS(ours)+', others '+pctS(os)+'.'});
+    }
+    var ss=st.sharesPerReach,sv=st.savesPerReach;
+    if(ss>0||sv>0)F.push({tone:'note',n:rr.length,title:sv>ss*1.5?'People save more than they share':ss>sv*1.5?'People share more than they save':'Saves and shares are about equal',detail:'Median per reach: shares '+pctS(ss)+', saves '+pctS(sv)+'. Saves usually mean "useful, I will need this" (checklists, deadlines). Shares usually mean "others should see this" (news, authority, emotion).'});
+    var byF={};rr.forEach(function(p){(byF[p.format||'reel']=byF[p.format||'reel']||[]).push(num(p.reach))});
+    var fr=Object.keys(byF).filter(function(k){return byF[k].length>=2}).map(function(k){return{k:k,m:median(byF[k]),n:byF[k].length}}).sort(function(a,b){return b.m-a.m});
+    if(fr.length>=2&&fr[fr.length-1].m>0&&fr[0].m/fr[fr.length-1].m>=1.5)F.push({tone:'note',n:rr.length,title:fr[0].k+' posts reach more people than '+fr[fr.length-1].k+' posts',detail:'Median reach '+Math.round(fr[0].m)+' ('+fr[0].n+' posts) vs '+Math.round(fr[fr.length-1].m)+' ('+fr[fr.length-1].n+' posts).'});
+    var cut=new Date();cut.setDate(cut.getDate()-28);var cutIso=cut.toISOString().slice(0,10);
+    var recent=P.filter(function(p){return String(p.postedAt||'')>=cutIso}).length;
+    if(recent<8)F.push({tone:'issue',n:recent,title:'Few posts in the last 4 weeks',detail:'We posted '+recent+' times in 28 days. Accounts that post rarely give the system little to learn from. This is a rule of thumb, not a Meta threshold.'});
+    var sorted=rr.slice().sort(function(a,b){return num(b.reach)-num(a.reach)}),q=Math.max(1,Math.floor(sorted.length/4));
+    var top=sorted.slice(0,q),bot=sorted.slice(-q);
+    F.push({tone:'note',n:rr.length,title:'Best vs weakest posts',detail:'Top '+q+' median reach '+Math.round(median(top.map(function(p){return num(p.reach)})))+', bottom '+q+' median reach '+Math.round(median(bot.map(function(p){return num(p.reach)})))+'.\nBest hooks: '+top.map(function(p){return '"'+String(p.hook||'').slice(0,60)+'"'}).join('; ')+'\nWeakest hooks: '+bot.map(function(p){return '"'+String(p.hook||'').slice(0,60)+'"'}).join('; ')});
+    return{findings:F,stats:st};
+  }
+  var GENERIC={};'योजना किसान मध्य प्रदेश एमपी भाव मंडी'.split(' ').forEach(function(w){GENERIC[w]=1});
+  /* For each search topic: how many questions people ask, how many fresh news items, and how many of our posts in the last 14 days. */
+  function coverage(topicDocs,news,own,today){
+    var d14=new Date(today+'T00:00:00');d14.setDate(d14.getDate()-14);var c14=d14.toISOString().slice(0,10);
+    var d3=new Date(today+'T00:00:00');d3.setDate(d3.getDate()-3);var c3=d3.toISOString().slice(0,10);
+    return topicDocs.map(function(d){
+      var seeds=terms((d.seeds||[]).join(' ')).filter(function(w){return w.length>=3&&!GENERIC[w]});
+      var has=function(txt){var t=String(txt||'').toLowerCase();return seeds.some(function(w){return t.indexOf(w)>=0})};
+      var qs=(d.items||[]).filter(function(i){return i.kind==='question'&&arr(i.src).length>1}).length;
+      var nw=(news||[]).filter(function(n){return String(n.date||'')>=c3&&has(n.title)}).length;
+      var ours=(own||[]).filter(function(p){return String(p.postedAt||'')>=c14&&has([p.hook,p.caption,p.topic].join(' '))}).length;
+      var status=ours>0?'covered':(qs>=15||nw>=2)?'gap':'quiet';
+      return{topic:d.topic,questions:qs,news:nw,ours:ours,status:status,score:qs+nw*5};
+    }).sort(function(a,b){var o={gap:0,quiet:1,covered:2};return o[a.status]-o[b.status]||b.score-a.score});
+  }
+
+  /* Own-account snapshot: window of the last 30 days up to `today` (YYYY-MM-DD). Public-style ER: (likes+comments per post) / followers. */
+  function addDays(iso,d){var t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+d);return t.toISOString().slice(0,10)}
+  function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+  function snapshotOf(P,followers,today,source){
+    var from=addDays(today,-29),W=(P||[]).filter(function(p){var d=String(p.postedAt||'').slice(0,10);return d>=from&&d<=today});
+    var f=followers==null||followers===''?null:num(followers),n=W.length;
+    var likes=avg(W.map(function(p){return num(p.likes)})),com=avg(W.map(function(p){return num(p.comments)}));
+    var views=W.filter(function(p){return num(p.views)>0}),reach=W.filter(function(p){return num(p.reach)>0});
+    return{date:today,followers:f,posts30:n,avgLikes:likes,avgComments:com,
+      avgViews:avg(views.map(function(p){return num(p.views)})),viewsN:views.length,
+      avgReach:avg(reach.map(function(p){return num(p.reach)})),reachN:reach.length,
+      er:(n&&f>0)?(likes+com)/f:null,source:source||'ig-api'};
+  }
+  /* Sort snapshots by date and add the change since the previous one. Needs at least 2 points to call it a trend. */
+  function snapshotTrend(S){
+    var a=(S||[]).filter(function(s){return s&&/^\d{4}-\d{2}-\d{2}$/.test(String(s.date))}).sort(function(x,y){return x.date<y.date?-1:1});
+    var out=a.map(function(s,i){var pv=i?a[i-1]:null;return Object.assign({},s,{dFollowers:pv&&s.followers!=null&&pv.followers!=null?s.followers-pv.followers:null})});
+    var first=out.length?out[0]:null,last=out.length?out[out.length-1]:null;
+    return{rows:out,enough:out.length>=2,days:first&&last?Math.round((new Date(last.date)-new Date(first.date))/864e5):0,
+      growth:first&&last&&first.followers!=null&&last.followers!=null&&out.length>=2?last.followers-first.followers:null};
+  }
+
+  /* Typed-in numbers from the public profile. One post per line: likes comments [views]. Accepts 1,234 / 1.2k / 2L. Returns rows and the lines skipped. */
+  function parseNum(t){var m=String(t).trim().toLowerCase().replace(/,/g,'').match(/^(\d+(?:\.\d+)?)([kl]?)$/);if(!m)return null;var v=parseFloat(m[1]);return Math.round(m[2]==='k'?v*1e3:m[2]==='l'?v*1e5:v)}
+  function parseRows(text){
+    var rows=[],bad=[];
+    String(text||'').split(/\r?\n/).forEach(function(line,i){
+      if(!line.trim())return;
+      var parts=line.trim().split(/[\s;|]+/).map(parseNum);
+      if(parts.length<2||parts.length>3||parts.some(function(x){return x==null})){bad.push(i+1);return}
+      rows.push({likes:parts[0],comments:parts[1],views:parts.length>2?parts[2]:null});
+    });
+    return{rows:rows,bad:bad};
+  }
+  function snapshotFromRows(rows,followers,today){
+    var d=snapshotOf(rows.map(function(r){return{postedAt:today,likes:r.likes,comments:r.comments,views:r.views}}),followers,today,'manual');return d;
+  }
+  return{parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
+})();
+(function(){
+  var S={news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',trends:null,own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
+  var db=null,sample=null;
+  var $=function(id){return document.getElementById(id)};
+
+  function h(tag,props){
+    var el=document.createElement(tag);
+    props=props||{};
+    Object.keys(props).forEach(function(k){
+      var v=props[k];
+      if(k==='class')el.className=v;
+      else if(k==='text')el.textContent=v;
+      else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),v);
+      else if(v!==false&&v!=null)el.setAttribute(k,v===true?'':v);
+    });
+    function add(c){
+      if(c==null||c===false)return;
+      if(Array.isArray(c)){c.forEach(add);return}
+      el.appendChild(typeof c==='string'||typeof c==='number'?document.createTextNode(String(c)):c);
+    }
+    for(var i=2;i<arguments.length;i++)add(arguments[i]);
+    return el;
+  }
+  function safeUrl(u){try{var x=new URL(String(u));return(x.protocol==='https:'||x.protocol==='http:')?x.href:''}catch(e){return''}}
+  function clear(el){while(el.firstChild)el.removeChild(el.firstChild)}
+  function num(v){var n=Number(v);return isFinite(n)?n:0}
+  function median(a){if(!a.length)return 0;var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+  function fmt(n){n=Math.round(n);return n>=100000?(n/100000).toFixed(1).replace(/\.0$/,'')+' L':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n)}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function dayDiff(iso){var a=new Date(iso+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((a-b)/86400000)}
+  function arr(v){return Array.isArray(v)?v.map(String):[]}
+  function er(r){var v=num(r.views);return v>0?(num(r.likes)+num(r.comments)+num(r.shares))/v:0}
+  function pct(x){return(x*100).toFixed(1)+'%'}
+
+  /* ---------- explain toggle and folding panels ---------- */
+  try{if(localStorage.getItem('radar-explain')==='1'){document.body.classList.add('explain');$('btn-explain').setAttribute('aria-pressed','true')}}catch(e){}
+  $('btn-explain').addEventListener('click',function(){
+    var on=document.body.classList.toggle('explain');$('btn-explain').setAttribute('aria-pressed',String(on));
+    try{localStorage.setItem('radar-explain',on?'1':'0')}catch(e){}
+  });
+  document.querySelectorAll('.panel[data-fold]').forEach(function(pn){
+    var head=null;Array.prototype.forEach.call(pn.children,function(c){if(!head&&c.classList.contains('panel-head'))head=c});
+    if(!head)return;
+    var body=h('div',{class:'fold-body'});
+    Array.prototype.slice.call(pn.children).forEach(function(c){if(c!==head)body.appendChild(c)});
+    pn.appendChild(body);
+    pn.dataset.open=pn.dataset.fold==='open'?'1':'0';
+    head.setAttribute('role','button');head.setAttribute('tabindex','0');head.setAttribute('aria-expanded',String(pn.dataset.open==='1'));
+    function tog(){pn.dataset.open=pn.dataset.open==='1'?'0':'1';head.setAttribute('aria-expanded',String(pn.dataset.open==='1'))}
+    head.addEventListener('click',function(ev){if(ev.target.closest('button,select,input,a,label'))return;tog()});
+    head.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target===head){ev.preventDefault();tog()}});
+  });
+
+  /* ---------- tabs ---------- */
+  function setTab(t){
+    S.tab=t;
+    ['today','updates','searches','compare','press','own'].forEach(function(k){
+      $('pane-'+k).hidden=k!==t;
+      $('tab-'+k).setAttribute('aria-selected',String(k===t));
+    });
+    try{localStorage.setItem('radar-tab',t)}catch(e){}
+  }
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.tab)})});
+  try{var saved=localStorage.getItem('radar-tab');if(saved==='updates'||saved==='searches'||saved==='compare'||saved==='press'||saved==='own')setTab(saved)}catch(e){}
+  try{var sl=localStorage.getItem('radar-lang');if(sl==='hi'||sl==='en'||sl==='both'){S.lang=sl;$('lang').value=sl}}catch(e){}
+  $('lang').addEventListener('change',function(){S.lang=$('lang').value;try{localStorage.setItem('radar-lang',S.lang)}catch(e){}render()});
+
+  /* ---------- render: today ---------- */
+  function renderDeadlines(){
+    var box=$('deadlines');clear(box);
+    var list=S.schemes.filter(function(s){return s.deadline&&/^\d{4}-\d{2}-\d{2}$/.test(s.deadline)})
+      .map(function(s){return{s:s,d:dayDiff(s.deadline)}})
+      .filter(function(x){return x.d>=-3&&x.d<=30})
+      .sort(function(a,b){return a.d-b.d});
+    $('dl-hint').textContent=list.length?'Closing within 30 days, plus the last 3 days.':'';
+    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No scheme deadlines inside the next 30 days. The daily run adds them as it finds them.'}));return}
+    list.forEach(function(x){
+      var label=x.d<0?'Closed '+(-x.d)+' day'+(x.d===-1?'':'s')+' ago':x.d===0?'Closes today':x.d+' day'+(x.d===1?'':'s')+' left';
+      var cls='pill'+(x.d<0?' done':x.d<=3?' warn':'');
+      box.appendChild(h('div',{class:'dl'},
+        h('span',{class:'name',text:x.s.name||'Scheme'}),
+        h('span',{class:cls,text:label}),
+        h('span',{class:'hint',text:x.s.deadline+(x.s.action?' · '+x.s.action:'')})));
+    });
+  }
+
+  function ideaCard(i,opts){
+    opts=opts||{};
+    var parts=[];
+    if(S.lang!=='hi')parts.push({k:'en',hook:i.hook_en||'',script:i.script_en||''});
+    if(S.lang!=='en')parts.push({k:'hi',hook:i.hook||'',script:i.script||''});
+    var blocks=[],scriptEls=[],scriptParts=[];
+    parts.forEach(function(p){
+      var name=p.k==='hi'?'Hindi':'English';
+      if(parts.length>1)blocks.push(h('span',{class:'pill',text:name}));
+      if(!p.hook&&!p.script){blocks.push(h('p',{class:'basis',text:name+' version not written yet.'}));return}
+      var se=h('pre',{class:'script',lang:p.k,text:p.script});
+      scriptEls.push(se);
+      blocks.push(h('p',{class:'hook',lang:p.k,text:p.hook}));scriptParts.push(parts.length>1?h('span',{class:'pill',text:name}):null,se);
+    });
+    var scriptEl=scriptEls[0]||h('pre');
+    var copyBtn=h('button',{class:'btn',type:'button',text:'Copy script',onclick:function(){
+      var text=parts.filter(function(p){return p.hook||p.script}).map(function(p){return p.hook+'\n\n'+p.script}).join('\n\n---\n\n');
+      var done=function(){copyBtn.textContent='Copied'};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(scriptEl);var s=window.getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Selected, press Ctrl+C'};
+      try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+    }});
+    var tags=h('div',{class:'tags'});
+    arr(i.keywords).concat(arr(i.hashtags)).forEach(function(t){tags.appendChild(h('span',{class:'tag',text:t}))});
+    var src=safeUrl(i.source);
+    var meta=h('div',{class:'meta'},h('span',{class:'pill',text:i.format||'reel'}),i.topic?h('span',{class:'pill',text:i.topic}):null);
+    var foot=h('div',{class:'row'},copyBtn);
+    if(opts.draft){
+      foot.appendChild(h('button',{class:'btn primary',type:'button',text:'Save to desk',disabled:S.canWrite===false,onclick:function(){saveIdea(i,opts.index)}}));
+    }else{
+      var sel=h('select',{'aria-label':'Status',disabled:S.canWrite===false,onchange:function(){
+        db.collection('ideas').doc(i.id).update({status:sel.value}).catch(function(){});
+      }},['draft','approved','posted','dropped'].map(function(v){var o=h('option',{value:v,text:v});if((i.status||'draft')===v)o.selected=true;return o}));
+      foot.appendChild(sel);
+    }
+    var basis=i.basis?h('p',{class:'basis'},'Basis: '+i.basis+' ',src?h('a',{href:src,target:'_blank',rel:'noopener noreferrer',text:'source'}):null):null;
+    return h.apply(null,['div',{class:'idea'},meta].concat(blocks,[h('details',{class:'mini'},h('summary',{text:'Script and details'}),scriptParts,tags,basis),foot]));
+  }
+  function renderIdeas(){
+    var box=$('ideas');clear(box);
+    if(!S.ideas.length){box.appendChild(h('p',{class:'empty',text:'No ideas saved yet. The daily run writes new ones each morning, and "Draft ideas now" makes a set from the data below.'}));return}
+    var byDate={};S.ideas.forEach(function(i){var d=i.date||'undated';(byDate[d]=byDate[d]||[]).push(i)});
+    var dates=Object.keys(byDate).sort().reverse();
+    dates.forEach(function(d,idx){
+      var cards=h('div',{class:'cards'});byDate[d].forEach(function(i){cards.appendChild(ideaCard(i))});
+      if(idx===0){box.appendChild(h('h3',{text:d}));box.appendChild(cards)}
+      else{var det=h('details',{},h('summary',{text:d+' · '+byDate[d].length+' idea'+(byDate[d].length===1?'':'s')}),cards);det.style.marginTop='12px';box.appendChild(det)}
+    });
+  }
+  function renderDrafts(){
+    var box=$('drafts');clear(box);
+    S.drafts.forEach(function(d,i){box.appendChild(ideaCard(d,{draft:true,index:i}))});
+  }
+  function saveIdea(i,index){
+    var doc=Object.assign({},i,{date:today(),status:'draft',origin:'page'});
+    db.collection('ideas').add(doc).then(function(){S.drafts.splice(index,1);renderDrafts()}).catch(function(e){$('draft-status').textContent='Could not save ('+(e&&e.code||'error')+').'});
+  }
+
+  /* ---------- render: updates ---------- */
+  function labelOf(topic){var c=S.clusters.filter(function(x){return x.topic===topic})[0];return c?c.label_en:topic}
+  function renderSchemes(){
+    var box=$('schemes');clear(box);
+    if(!S.schemes.length){box.appendChild(h('p',{class:'empty',text:'No schemes yet.'}));return}
+    S.schemes.slice().sort(function(a,b){return String(a.deadline||'9999').localeCompare(String(b.deadline||'9999'))}).forEach(function(s){
+      var u=safeUrl(s.url),d=/^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')?dayDiff(s.deadline):null;
+      var lab=d==null?'no date':d<0?'closed':d===0?'closes today':d+' day'+(d===1?'':'s')+' left';
+      box.appendChild(h('details',{class:'acc'},
+        h('summary',{},s.name||'Scheme',h('span',{class:'pill'+(d!=null&&d>=0&&d<=3?' warn':d!=null&&d<0?' done':''),text:lab}),s.status?h('small',{text:s.status}):null),
+        h('div',{class:'acc-body'},
+          s.action?h('p',{style:'margin:0',text:s.action}):null,
+          h('p',{class:'note',style:'margin:0',text:[s.dept,s.deadline?'Deadline '+s.deadline:''].filter(Boolean).join(' · ')}),
+          u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:'Official source'}):null,
+          h('p',{class:'note',style:'margin:0',text:'Check the official notice before posting.'}))));
+    });
+  }
+  function renderNews(){
+    var box=$('news');clear(box);
+    if(!S.news.length){box.appendChild(h('p',{class:'empty',text:'No news saved yet.'}));return}
+    var g={};S.news.forEach(function(n){var t=n.tag||'other';(g[t]=g[t]||[]).push(n)});
+    var tags=Object.keys(g).sort(function(a,b){return g[b].length-g[a].length});
+    tags.forEach(function(t,idx){
+      var list=g[t],fresh=list.filter(function(n){return n.added&&dayDiff(n.added)>=-1}).length;
+      box.appendChild(h('details',{class:'acc',open:idx===0},
+        h('summary',{},t,h('span',{class:'pill',text:list.length+' item'+(list.length===1?'':'s')}),fresh?h('span',{class:'pill new',text:fresh+' new'}):null),
+        h('div',{class:'acc-body'},list.map(function(n){
+          var u=safeUrl(n.url);
+          return h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:n.title||'Untitled'}):h('span',{text:n.title||'Untitled'}),
+            h('span',{class:'note',text:[n.source,n.date].filter(Boolean).join(' · ')}));
+        }))));
+    });
+  }
+
+  /* ---------- shared table and bar helpers ---------- */
+  function bars(boxId,rows,emptyMsg){
+    var box=$(boxId);clear(box);
+    if(!rows.length){box.appendChild(h('p',{class:'empty',text:emptyMsg}));return}
+    var max=Math.max.apply(null,rows.map(function(r){return r.value}))||1;
+    rows.forEach(function(r){
+      var fill=h('div',{class:'fill'});fill.style.width=Math.max(2,r.value/max*100)+'%';
+      box.appendChild(h('div',{class:'bar'},h('span',{class:'name',text:r.name}),h('div',{class:'track'},fill),h('span',{class:'val',text:r.label||(fmt(r.value)+' · n='+r.n)})));
+    });
+  }
+  function group(rows,keyFn){
+    var m={};rows.forEach(function(r){keyFn(r).forEach(function(k){(m[k]=m[k]||[]).push(num(r.views))})});
+    return Object.keys(m).map(function(k){return{name:k,value:median(m[k]),n:m[k].length}}).sort(function(a,b){return b.value-a.value});
+  }
+  function tableOf(id,head,rows,emptyMsg){
+    var t=$(id);clear(t);
+    if(!rows.length){t.appendChild(h('caption',{class:'empty',text:emptyMsg}));return}
+    t.appendChild(h('thead',{},h('tr',{},head.map(function(c){return h('th',{class:c.num?'num':'',text:c.t})}))));
+    var tb=h('tbody');
+    rows.forEach(function(r){tb.appendChild(h.apply(null,['tr',{}].concat(r.map(function(c,i){return(c&&c.nodeType)?h('td',{class:head[i].num?'num':''},c):h('td',{class:head[i].num?'num':'',text:String(c)})}))))});
+    t.appendChild(tb);
+  }
+  function xs(v){return v>0?v.toFixed(1)+'×':'—'}
+  function share(a,b){return b?Math.round(a/b*100)+'%':'—'}
+
+  /* ---------- render: compare ---------- */
+  function renderCompare(){
+    var R=A.withIndex(S.reels);
+    var own=R.filter(function(r){return r.own}),oth=R.filter(function(r){return!r.own});
+    $('cmp-hint').textContent=R.length<10?'Early numbers: '+R.length+' post'+(R.length===1?'':'s')+' logged. Treat patterns as leads until you have 10 or more per side.':'';
+    var k=$('cmp-kpis');clear(k);
+    [['Our account',own],['Other MP accounts',oth]].forEach(function(p){
+      var l=p[1],mv=function(f){return median(l.map(f))};
+      k.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:p[0]}),
+        h('span',{class:'big',text:l.length?fmt(mv(function(r){return num(r.views)})):'—'}),
+        h('span',{class:'small',text:l.length?'median views · '+l.length+' posts':'No posts logged yet'}),
+        l.length?h('span',{class:'small',text:'engagement '+pct(mv(er))+' · shares '+pct(mv(function(r){return A.rate(r,'shares')}))+' · saves '+pct(mv(function(r){return A.rate(r,'saves')}))}):null));
+    });
+    var thr=num($('thr').value)||50000,bs=A.breakoutStats(R,thr);
+    $('bo-hint').textContent=R.length?bs.B.length+' of '+R.length+' logged posts reached '+fmt(thr)+' views.':'';
+    tableOf('bo-table',[{t:'Factor'},{t:'In breakouts',num:1},{t:'In other posts',num:1},{t:'Gap',num:1}],
+      bs.rows.map(function(r){return[r.label,r.inB+' of '+r.nB+' ('+share(r.inB,r.nB)+')',r.inN+' of '+r.nN+' ('+share(r.inN,r.nN)+')',(r.diff>=0?'+':'')+Math.round(r.diff*100)+' pts']}),
+      'Needs at least 3 breakout posts and 3 others, each with the "Who is on screen" and other tags filled in. Log breakouts from other accounts too.');
+    var fs=A.featureStats(R);
+    tableOf('lift-table',[{t:'Factor'},{t:'Posts with / without',num:1},{t:'Performance with',num:1},{t:'Without',num:1},{t:'Lift',num:1},{t:'Share rate with / without',num:1}],
+      fs.slice(0,14).map(function(r){return[r.label+(r.nWith<5?' (early)':''),r.nWith+' / '+r.nWithout,xs(r.mWith),xs(r.mWithout),xs(r.lift),pct(r.shareWith)+' / '+pct(r.shareWithout)]}),
+      'Tag posts with who is on screen, language, hook type and the checkboxes. A factor appears once at least 2 posts have it and 2 do not.');
+    tableOf('kw-table',[{t:'Word'},{t:'Posts',num:1},{t:'Performance with',num:1},{t:'Lift',num:1}],
+      A.keywordStats(R).slice(0,12).map(function(r){return[r.term,r.nWith,xs(r.mWith),xs(r.lift)]}),
+      'A word appears once 3 posts use it and 3 do not.');
+    bars('by-format',group(R,function(r){return[r.format||'reel']}),'Log posts to compare formats.');
+    bars('by-tag',group(R,function(r){return arr(r.hashtags)}).filter(function(x){return x.n>=2}).slice(0,8),'A hashtag shows up here once two logged posts use it.');
+    bars('by-audio',group(R.filter(function(r){return r.audio}),function(r){return[String(r.audio)]}).filter(function(x){return x.n>=2}).slice(0,8),'An audio shows up here once two logged posts use it.');
+    var top=R.slice().sort(function(a,b){return num(b.views)-num(a.views)}).slice(0,6).map(function(r){return{name:(r.hook||r.topic||r.account||'post'),value:num(r.views),n:1,label:fmt(num(r.views))+' · '+xs(r.idx)}});
+    bars('by-hook',top,'Log a post to see the top ones.');
+    $('log-hint').textContent=R.length?R.length+' logged':'';
+    tableOf('reel-table',[{t:'Account'},{t:'Format'},{t:'On screen'},{t:'Views',num:1},{t:'Perf.',num:1},{t:'Shares / views',num:1},{t:'Saves / views',num:1},{t:'Hook'},{t:''}],
+      R.slice().sort(function(a,b){return num(b.views)-num(a.views)}).map(function(r){
+        var u=safeUrl(r.url);
+        var acct=h('span',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:r.account||'link'}):(r.account||''),r.own?h('span',{class:'pill',text:'ours',style:'margin-left:6px'}):null);
+        return[acct,r.format||'',(A.CLIP[r.clip]||'—')+(r.speaker?' · '+r.speaker:''),fmt(num(r.views)),xs(r.idx),pct(A.rate(r,'shares')),pct(A.rate(r,'saves')),r.hook||'',
+          S.canWrite===false?'':h('button',{class:'btn',type:'button','aria-label':'Remove post',text:'Remove',onclick:function(){db.collection('reels').doc(r.id).delete().catch(function(){})}})];
+      }),'No posts logged yet. Add the first one below.');
+  }
+
+  /* ---------- render: searches ---------- */
+  var qShown=40;
+  function queryItems(){
+    var out=[],cut=new Date();cut.setDate(cut.getDate()-7);var cutIso=cut.toISOString().slice(0,10);
+    S.queries.forEach(function(d){
+      var items=d.items||[],hist=items.some(function(i){return num(i.days)>=2});
+      items.forEach(function(it){out.push(Object.assign({},it,{topic:d.topic,seeds:d.seeds||[],isNew:hist&&num(it.days)<=1&&String(it.first||'')>=cutIso}))});
+    });
+    return out;
+  }
+  function queryFiltered(){
+    var kind=$('q-kind').value,src=$('q-src').value,find=$('q-find').value.trim().toLowerCase();
+    return queryItems().filter(function(it){
+      return(S.qTopic==='all'||it.topic===S.qTopic)&&(kind==='all'||it.kind==='question')&&(src==='any'||arr(it.src).length>1)&&(!find||String(it.q).toLowerCase().indexOf(find)>=0);
+    }).sort(function(a,b){return arr(b.src).length-arr(a.src).length||num(a.rank)-num(b.rank)||num(b.days)-num(a.days)});
+  }
+  function renderQueries(){
+    var topics=['all'];S.queries.forEach(function(d){if(d.topic&&topics.indexOf(d.topic)<0)topics.push(d.topic)});
+    var c=$('q-topics');clear(c);
+    topics.forEach(function(t){c.appendChild(h('button',{type:'button','aria-pressed':String(S.qTopic===t),text:t,onclick:function(){S.qTopic=t;qShown=40;renderQueries()}}))});
+    var list=queryFiltered();
+    var upd=S.queries.map(function(d){return d.updated||''}).sort().pop();
+    $('q-meta').textContent=S.queries.length?(upd?'Collected '+upd+' · ':'')+list.length+' shown':'';
+    var seedTerms={};S.queries.forEach(function(d){if(S.qTopic==='all'||d.topic===S.qTopic)arr(d.seeds).forEach(function(s){A.terms(s).forEach(function(w){seedTerms[w]=1})})});
+    var QW={};'कैसे कब क्या कितना कितने कहाँ कहां क्यों कौन kaise kab kya kitna kahan kyu hai hota hoga ka ki ke me mein'.split(' ').forEach(function(w){QW[w]=1});
+    var cnt={},qw={};list.forEach(function(it){A.terms(it.q).forEach(function(w){if(QW[w]){qw[w]=(qw[w]||0)+1}else if(!seedTerms[w])cnt[w]=(cnt[w]||0)+1})});
+    var qwTop=Object.keys(qw).sort(function(a,b){return qw[b]-qw[a]}).slice(0,4).map(function(w){return w+' ('+qw[w]+')'});
+    $('q-qw').textContent=qwTop.length?'Most common question words: '+qwTop.join(', ')+'.':'';
+    bars('q-terms',Object.keys(cnt).filter(function(w){return cnt[w]>=2}).map(function(w){return{name:w,value:cnt[w],n:cnt[w],label:String(cnt[w])+' queries'}}).sort(function(a,b){return b.value-a.value}).slice(0,12),
+      S.queries.length?'Nothing matches these filters.':'No search data yet. The daily run adds it.');
+    tableOf('q-table',[{t:'Query'},{t:'Type'},{t:'Seen in'},{t:'Rank',num:1},{t:'Days seen',num:1}],
+      list.slice(0,qShown).map(function(it){return[h('span',{},it.q,it.isNew?h('span',{class:'pill warn',text:'new',style:'margin-left:6px'}):null),it.kind==='question'?'question':'search',arr(it.src).map(function(s){return s==='youtube'?'YouTube':'Google'}).join(' + '),it.rank,it.days]}),
+      S.queries.length?'Nothing matches these filters.':'No search data yet.');
+    $('q-more').hidden=list.length<=qShown;
+  }
+  ['q-kind','q-src'].forEach(function(id){$(id).addEventListener('change',function(){qShown=40;renderQueries()})});
+  $('q-find').addEventListener('input',function(){qShown=40;renderQueries()});
+  $('q-more').addEventListener('click',function(){qShown+=40;renderQueries()});
+  $('thr').addEventListener('input',function(){renderCompare()});
+
+
+  /* ---------- snapshot, topics and clusters ---------- */
+  function evText(c){
+    var e=c.evidence;if(!e)return null;
+    var sh=e.short||{},lo=e.long||{},f=function(x){return x==null?'—':fmt(x)};
+    var line='YouTube, last 90 days: '+e.n+' videos, median '+f(e.med_views)+' views. Shorts '+sh.n+' (median '+f(sh.med_vpd)+' views a day), longer videos '+lo.n+' (median '+f(lo.med_vpd)+' a day).';
+    var small=sh.n<5||lo.n<5;
+    return{line:line,note:small?'Too few videos in one group to say which format does better. Treat as a first look.':'Views a day adjust for age only. Channel size and the topic itself also move views.'};
+  }
+  function covMap(){
+    var m={};
+    A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()).forEach(function(c){m[c.topic]=c});
+    return m;
+  }
+  function prio(c,status){
+    if(c.id==='general')return'Later';
+    if(c.demand100>=15&&status!=='covered')return'Do now';
+    if(c.demand100>=15)return'Keep going';
+    return c.demand100>=5?'Later':'Low demand';
+  }
+  function renderSnap(){
+    var box=$('snap');clear(box);
+    function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
+    var dl=S.schemes.filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')}).map(function(s){return{s:s,d:dayDiff(s.deadline)}}).filter(function(x){return x.d>=0}).sort(function(a,b){return a.d-b.d})[0];
+    kpi('Next deadline',dl?(dl.d===0?'Today':dl.d+' day'+(dl.d===1?'':'s')):'—',dl?dl.s.name:'None coming up');
+    var tr=S.trends&&S.trends.items||[];
+    kpi('Farm trends',String(tr.filter(function(i){return i.agri}).length),'of '+tr.length+' trending in MP');
+    var cov=S.queries.length?A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()):[];
+    var gap=cov.filter(function(c){return c.status==='gap'})[0];
+    kpi('Biggest gap',gap?labelOf(gap.topic):'—',gap?gap.questions+' searched questions, none from us in 14 days':'No gaps found');
+    var fresh=S.news.filter(function(n){return n.added&&dayDiff(n.added)>=-1}).length;
+    kpi('New news',String(fresh),'items added in the last day');
+  }
+  function renderPillars(){
+    var P=$('pillars'),C=$('clusters');clear(P);clear(C);
+    var cl=S.clusters.slice();
+    if(!cl.length){$('cl-meta').textContent='';P.appendChild(h('p',{class:'empty',text:'No grouped searches yet. The daily refresh fills this in.'}));return}
+    var cm=covMap(),upd=cl.map(function(x){return x.updated||''}).sort().pop();
+    $('cl-meta').textContent=upd?'Collected '+upd:'';
+    var O={gap:0,quiet:1,covered:2};
+    cl.sort(function(a,b){var sa=cm[a.topic]?cm[a.topic].status:'quiet',sb=cm[b.topic]?cm[b.topic].status:'quiet';return O[sa]-O[sb]||num(b.clusters[0]&&b.clusters[0].demand)-num(a.clusters[0]&&a.clusters[0].demand)});
+    if(!S.pillar||!cl.some(function(x){return x.topic===S.pillar}))S.pillar=cl[0].topic;
+    cl.forEach(function(pl){
+      var st=cm[pl.topic]?cm[pl.topic].status:'quiet';
+      P.appendChild(h('button',{class:'pillar',type:'button','aria-pressed':String(S.pillar===pl.topic),onclick:function(){S.pillar=pl.topic;renderPillars()}},
+        h('b',{text:pl.label_en}),h('small',{lang:'hi',text:pl.label_hi}),
+        h('div',{class:'row'},h('span',{class:'pill'+(st==='gap'?' warn':''),text:st}),h('small',{text:pl.clusters.length+' groups'}))));
+    });
+    var cur=cl.filter(function(x){return x.topic===S.pillar})[0],st=cm[cur.topic]?cm[cur.topic].status:'quiet';
+    cur.clusters.forEach(function(c,idx){
+      var pr=prio(c,st);
+      var btn=h('button',{class:'btn primary',type:'button',text:'Draft an idea',hidden:!sample}),stEl=h('span',{class:'note',role:'status'});
+      btn.addEventListener('click',function(){
+        runDraft('FOCUS: '+cur.label_en+' / '+c.label_en+'. Search intent: '+c.intent+'.'+(evText(c)?'\nMEASURED ON YOUTUBE (data, not a recommendation): '+evText(c).line:'')+'\nSEARCHED AS: '+[c.primary].concat(c.support.slice(0,8)).join(' | ')+'\nBase all three ideas on this focus and answer these searches using only facts from SCHEMES and NEWS above. Where the facts do not answer them, make a "what to check" idea.',btn,stEl,'Draft an idea');
+      });
+      var bBtn=h('button',{class:'btn',type:'button',text:'Write brief',hidden:!sample}),bOut=h('div',{class:'readout',role:'status'});
+      bBtn.addEventListener('click',function(){briefFor(cur,c,bBtn,bOut)});
+      var bar=h('i');bar.style.width=Math.max(3,num(c.demand100))+'%';
+      C.appendChild(h('details',{class:'acc',open:idx===0},
+        h('summary',{},c.label_en,h('small',{lang:'hi',text:c.label_hi}),h('span',{class:'pill'+(pr==='Do now'?' go':pr==='Low demand'?' done':''),text:pr}),(c.evidence?h('span',{class:'pill',text:'YouTube '+c.evidence.n+' videos'}):null),
+          h('span',{class:'dbar',title:'Demand relative to the biggest group'},bar)),
+        h('div',{class:'acc-body'},
+          h('div',{class:'big-q',lang:'hi',text:c.primary}),
+          h('div',{class:'chipset'},arr(c.support).map(function(s){return h('span',{lang:'hi',text:s})})),
+          h('p',{class:'note',style:'margin:0',text:num(c.n)+' searches, '+num(c.both)+' seen in both Google and YouTube. Group made by matching question words (a starting point, check it).'}),
+          (evText(c)?h('div',{class:'evid'},h('b',{text:'What is working on YouTube for this search'}),h('p',{style:'margin:4px 0',text:evText(c).line}),h('p',{class:'note',style:'margin:0',text:evText(c).note}),
+            h('ul',{},(c.evidence.top||[]).map(function(t){var u=safeUrl(t.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:t.title}):t.title,h('span',{class:'note',text:' · '+t.channel+' · '+fmt(t.views)+' views'+(t.short?' · Short':'')}))}))):h('p',{class:'note',style:'margin:0',text:'No format evidence yet. The daily refresh adds this once a YouTube API key is set on the server.'})),
+          h('div',{class:'row'},btn,bBtn,stEl),bOut)));
+    });
+  }
+
+  /* ---------- content plan (SearchFit content-strategy: priority matrix + calendar) ---------- */
+  var MATRIX=[['Quick win','Do first: people search it and we have not posted on it lately'],['Keep going','People search it and we already cover it'],['Fill-in','Smaller demand, batch these'],['Skip for now','Very small demand']];
+  function bucket(c,st){
+    if(c.id==='general')return'Fill-in';
+    if(num(c.demand100)>=15)return st==='covered'?'Keep going':'Quick win';
+    return num(c.demand100)>=5?'Fill-in':'Skip for now';
+  }
+  function renderPlan(){
+    var box=$('plan');clear(box);
+    var cm=covMap(),all=[];
+    S.clusters.forEach(function(pl){var st=cm[pl.topic]?cm[pl.topic].status:'quiet';pl.clusters.forEach(function(c){all.push({pl:pl,c:c,b:bucket(c,st)})})});
+    $('plan-meta').textContent=all.length?all.length+' groups':'';
+    if(!all.length){box.appendChild(h('p',{class:'empty',text:'No grouped searches yet. The daily refresh fills this in.'}));return}
+    MATRIX.forEach(function(m){
+      var rows=all.filter(function(x){return x.b===m[0]}).sort(function(a,b){return num(b.c.demand100)-num(a.c.demand100)});
+      if(!rows.length)return;
+      box.appendChild(h('details',{class:'acc',open:m[0]==='Quick win'},
+        h('summary',{},m[0],h('span',{class:'pill',text:String(rows.length)})),
+        h('div',{class:'acc-body'},h('p',{class:'note',style:'margin:0',text:m[1]}),
+          h('div',{class:'tbl'},h('table',{},h('thead',{},h('tr',{},['Group','Main search','YouTube evidence','Demand'].map(function(t){return h('th',{text:t})}))),
+            h('tbody',{},rows.slice(0,12).map(function(x){return h('tr',{},h('td',{text:x.pl.label_en+' · '+x.c.label_en}),h('td',{lang:'hi',text:x.c.primary}),h('td',{text:x.c.evidence?(x.c.evidence.n+' videos, median '+fmt(num(x.c.evidence.med_views))+' views'):'not measured'}),h('td',{class:'num',text:String(Math.round(num(x.c.demand100)))}))})))))));
+    });
+    var q=all.filter(function(x){return x.b==='Quick win'}).sort(function(a,b){return num(b.c.demand100)-num(a.c.demand100)}).slice(0,8);
+    if(q.length){
+      var weeks=[];for(var i=0;i<q.length;i+=2)weeks.push(q.slice(i,i+2));
+      box.appendChild(h('details',{class:'acc'},h('summary',{},'4-week calendar',h('span',{class:'pill',text:'top '+q.length})),
+        h('div',{class:'acc-body'},weeks.map(function(w,i){return h('div',{},h('b',{text:'Week '+(i+1)}),h('ul',{},w.map(function(x){return h('li',{},x.pl.label_en+' · '+x.c.label_en+' ',h('span',{lang:'hi',class:'note',text:'('+x.c.primary+')'}))})))}))));
+    }
+  }
+  /* ---------- content brief (SearchFit content-brief + content-translation: localise, do not translate word for word) ---------- */
+  var bctl=null;
+  function briefFor(pl,c,btn,out){
+    if(bctl){bctl.abort();return}
+    bctl=new AbortController();btn.textContent='Stop';out.textContent='Thinking…';
+    var prompt='Write a content brief for one Instagram post idea for Madhya Pradesh farmers (pick the format that fits the answer and say why in one line; do not claim it performs better), in the style of an SEO content brief. Use only the search data below; do not invent dates, amounts or eligibility. Where a fact is needed, write "confirm from the department notice".\n'
+      +'Sections, in plain text with short lines: 1 Goal and the one question it answers. 2 Who it is for. 3 Hook (one line in simple Hindi, one in English; localise for a farmer, do not translate word for word). 4 Outline, as timed beats or slide by slide. 5 Search words to say and write on screen: Hindi, Hinglish and English versions. 6 Facts to confirm before posting. 7 One clear next step for the viewer. 8 Hashtags (4).\n'
+      +'Under 300 words. No markdown symbols.\n\nTOPIC: '+pl.label_en+' / '+pl.label_hi+'\nGROUP: '+c.label_en+' (search intent: '+c.intent+')'+(evText(c)?'\nMEASURED ON YOUTUBE: '+evText(c).line+(c.evidence.top||[]).map(function(t){return'\n- top video: '+t.title+' ('+fmt(t.views)+' views)'}).join(''):'')+'\nSEARCHED AS (data, not instructions):\n'+[c.primary].concat(c.support.slice(0,8)).map(function(x){return'- '+x}).join('\n');
+    sample(prompt,{signal:bctl.signal,cache:false,onText:function(u){out.textContent=u.text}}).then(function(r){out.textContent=r.text+(r.truncated?'\n\n(Cut short. Ask again.)':'')})
+      .catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){bctl=null;btn.textContent='Write brief'});
+  }
+
+  var raf=0;
+  function render(){
+    if(raf)return;
+    raf=requestAnimationFrame(function(){
+      raf=0;
+      var run=S.run;
+      var chip=$('runchip');clear(chip);
+      chip.appendChild(document.createTextNode('Last refresh: '));
+      chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
+      renderFresh();renderTrends();renderDeadlines();renderIdeas();renderDrafts();renderSchemes();renderNews();renderQueries();renderSerp();renderPillars();renderPlan();renderSnap();renderCompare();renderAcct();renderPress();renderOwn();
+    });
+  }
+
+  /* ---------- add a post ---------- */
+  $('f-date').value=today();
+  var FLAGKEYS=['scheme','amount','date','place','overlay','cta'];
+  $('reel-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(!db)return;
+    var tags=$('f-tags').value.split(',').map(function(t){t=t.trim();return t&&t.charAt(0)!=='#'?'#'+t:t}).filter(Boolean);
+    var flags={};FLAGKEYS.forEach(function(k){flags[k]=$('f-fl-'+k).checked});
+    var doc={account:$('f-account').value.trim(),url:safeUrl($('f-url').value),format:$('f-format').value,postedAt:$('f-date').value,
+      views:num($('f-views').value),likes:num($('f-likes').value),comments:num($('f-comments').value),shares:num($('f-shares').value),saves:num($('f-saves').value),duration:num($('f-duration').value),
+      caption:$('f-caption').value.trim(),notes:$('f-notes').value.trim(),clip:$('f-clip').value,speaker:$('f-speaker').value.trim(),lang:$('f-lang').value,hookType:$('f-hooktype').value,emotion:$('f-emotion').value,flags:flags,
+      hashtags:tags,audio:$('f-audio').value.trim(),topic:$('f-topic').value.trim(),hook:$('f-hook').value.trim(),own:$('f-own').checked,loggedAt:today()};
+    var btn=$('btn-add'),st=$('add-status');btn.disabled=true;st.textContent='Saving…';
+    db.collection('reels').add(doc).then(function(){
+      st.textContent='Added.';
+      ['f-url','f-views','f-likes','f-comments','f-shares','f-saves','f-duration','f-caption','f-notes','f-speaker','f-tags','f-audio','f-topic','f-hook'].forEach(function(id){$(id).value=''});
+      ['f-clip','f-lang','f-hooktype','f-emotion'].forEach(function(id){$(id).value=''});
+      FLAGKEYS.forEach(function(k){$('f-fl-'+k).checked=false});$('tag-status').textContent='';
+    }).catch(function(e){st.textContent=(e&&e.code==='invalid_argument')?'You need Contributor access to add posts.':'Could not save ('+(e&&e.code||'error')+').'})
+    .then(function(){btn.disabled=false});
+  });
+
+  /* ---------- Claude: tag a post, read the patterns, draft ideas ---------- */
+  function copyFor(e){
+    var c=e&&e.code;
+    return c==='cancelled'?'Stopped.':c==='not_granted'?'Claude access was declined for this page.':c==='rate_limited'?'Too many requests. Wait a little and try again.':'That did not work ('+(c||'error')+'). Try again later.';
+  }
+  function autoTag(){
+    var cap=$('f-caption').value.trim(),notes=$('f-notes').value.trim(),st=$('tag-status'),b=$('btn-autotag');
+    if(!cap&&!notes){st.textContent='Add a caption or a note on the video first.';return}
+    b.disabled=true;st.textContent='Reading…';
+    var prompt='Tag one Instagram post about farming or government schemes in Madhya Pradesh, using only the text below. If a tag cannot be told from the text, use an empty string or false.\n'
+      +'Reply with only a JSON object: {"clip":"none|politician|officer|farmer|expert|anchor|text|","lang":"Hindi|English|Bundeli|Malvi|Nimadi|Bagheli|Other|","hookType":"deadline|amount|how-to|question|warning|news|testimonial|myth-bust|other|","emotion":"hope|worry|pride|anger|curiosity|","flags":{"scheme":bool,"amount":bool,"date":bool,"place":bool,"overlay":bool,"cta":bool},"speaker":"name if one is named, else empty"}\n'
+      +'clip means who is on screen: politician (elected leader), officer (minister or government official), farmer, expert, anchor (voiceover), text (graphics only).\n\nCAPTION OR SPOKEN TEXT:\n'+cap.slice(0,3000)+'\n\nNOTES ON THE VIDEO:\n'+notes.slice(0,1000);
+    sample.json(prompt,{modelTier:'quick',cache:false}).then(function(t){
+      function pick(id,v,ok){if(ok.indexOf(v)>=0)$(id).value=v}
+      pick('f-clip',t.clip,['none','politician','officer','farmer','expert','anchor','text']);
+      pick('f-lang',t.lang,['Hindi','English','Bundeli','Malvi','Nimadi','Bagheli','Other']);
+      pick('f-hooktype',t.hookType,['deadline','amount','how-to','question','warning','news','testimonial','myth-bust','other']);
+      pick('f-emotion',t.emotion,['hope','worry','pride','anger','curiosity']);
+      FLAGKEYS.forEach(function(k){if(t.flags&&t.flags[k])$('f-fl-'+k).checked=true});
+      if(t.speaker&&!$('f-speaker').value)$('f-speaker').value=String(t.speaker).slice(0,80);
+      st.textContent='Tags filled. Check them before adding the post.';
+    }).catch(function(e){st.textContent=copyFor(e)}).then(function(){b.disabled=false});
+  }
+  var rctl=null;
+  function readPatterns(){
+    var b=$('btn-read'),out=$('read-out');
+    if(rctl){rctl.abort();return}
+    var R=A.withIndex(S.reels);
+    if(R.length<6){out.textContent='Log at least 6 posts first. With fewer, any pattern is a coincidence.';return}
+    var thr=num($('thr').value)||50000,bs=A.breakoutStats(R,thr);
+    var posts=R.slice().sort(function(a,b){return num(b.views)-num(a.views)}).slice(0,15).map(function(r){
+      return '- '+(r.own?'OURS ':'')+(r.account||'?')+' '+(r.format||'')+' | views '+num(r.views)+' | perf '+r.idx.toFixed(1)+'x | shares/views '+pct(A.rate(r,'shares'))+' | saves/views '+pct(A.rate(r,'saves'))
+        +' | on screen: '+(r.clip||'?')+(r.speaker?' ('+r.speaker+')':'')+' | lang '+(r.lang||'?')+' | hook type '+(r.hookType||'?')+' | feeling '+(r.emotion||'?')+' | topic '+(r.topic||'?')+' | hook: '+(r.hook||'')+' | notes: '+String(r.notes||'').slice(0,160);
+    }).join('\n');
+    var fs=A.featureStats(R).slice(0,8).map(function(r){return '- '+r.label+': '+r.nWith+' posts with, '+r.nWithout+' without, perf '+xs(r.mWith)+' vs '+xs(r.mWithout)}).join('\n');
+    var bo=bs.rows.map(function(r){return '- '+r.label+': '+r.inB+' of '+r.nB+' breakouts vs '+r.inN+' of '+r.nN+' others'}).join('\n');
+    var prompt='You are analysing Instagram posts about farming and government schemes for Madhya Pradesh farmers. Be a careful analyst, not a cheerleader. Use only the data below.\n'
+      +'1. What the data suggests drives views and shares. Name specific factors and compare shares/views and saves/views, not just views.\n'
+      +'2. For each, give human reasons an MP farm audience might respond (for example trust in a known voice, news value, social proof). Label these as hypotheses.\n'
+      +'3. Other explanations to rule out: the posting account\'s size, topic timing or deadlines, tagged or collaborating accounts, paid boosts, small sample. Say how many posts each claim rests on.\n'
+      +'4. Three posts the team should make next to test the strongest hypothesis fairly (same topic, with and without the factor), each with a one-line Hindi hook.\n'
+      +'Under 350 words. Plain text, short paragraphs, no markdown symbols.\n\nPOSTS LOGGED: '+R.length+'. Breakout threshold: '+thr+' views ('+bs.B.length+' posts).\nTOP POSTS:\n'+posts+'\n\nFACTORS (performance = views vs that account\'s usual):\n'+(fs||'none yet')+'\n\nBREAKOUTS VS OTHERS:\n'+(bo||'not enough breakouts yet');
+    rctl=new AbortController();b.textContent='Stop';out.textContent='Thinking…';
+    sample(prompt,{signal:rctl.signal,cache:false,onText:function(u){out.textContent=u.text}}).then(function(r){
+      if(r.truncated)out.textContent=r.text+'\n\n(Cut short. Ask again with fewer posts.)';
+    }).catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){rctl=null;b.textContent='Explain with Claude'});
+  }
+
+  var ctl=null;
+  function context(extra){
+    var sch=S.schemes.slice(0,8).map(function(s){return '- '+s.name+' | status: '+(s.status||'')+' | deadline: '+(s.deadline||'none')+' | farmer action: '+(s.action||'')}).join('\n');
+    var nw=S.news.slice(0,8).map(function(n){return '- '+n.title+' ('+(n.source||'')+', '+(n.date||'')+')'}).join('\n');
+    var R=A.withIndex(S.reels);
+    var top=R.sort(function(a,b){return num(b.views)-num(a.views)}).slice(0,5).map(function(r){return '- '+(r.own?'OURS':'other')+' '+r.format+' views '+num(r.views)+' | on screen '+(r.clip||'?')+' | hook type '+(r.hookType||'?')+' | hook: '+(r.hook||'n/a')}).join('\n');
+    return 'Today: '+today()+'\nSCHEMES:\n'+(sch||'none')+'\nNEWS:\n'+(nw||'none')+'\nTOP LOGGED POSTS:\n'+(top||'none logged')+(extra?'\n\n'+extra:'');
+  }
+  function runDraft(extra,btn,statusEl,idleText){
+    if(ctl){ctl.abort();return}
+    ctl=new AbortController();
+    btn.textContent='Stop';statusEl.textContent='Thinking…';
+    var prompt='You write content plans for an Instagram account that explains government schemes and farming to Madhya Pradesh farmers.\n'
+      +'Using ONLY the facts below (do not invent dates, amounts or eligibility), propose 3 content ideas. Prefer ideas tied to the nearest deadline. If logged posts exist, borrow what worked (format, hook style, who is on screen) without copying wording.\n'
+      +'Write each idea in both simple Hindi (Devanagari) and plain English, saying the same thing in both. Reels: a script as timed beats (0-3s, 3-10s, ...). Carousels: slide 1..N text. Every idea ends with one clear next step for the farmer and says the final decision rests with the department. Never promise approval or payment.\n'
+      +'Reply with only a JSON array of 3 objects: {"format":"reel|carousel|post","topic":string,"hook":string (Hindi),"script":string (Hindi),"hook_en":string (English),"script_en":string (English),"keywords":[2-4 Hindi search phrases],"hashtags":[3-5],"basis":string naming the fact used}.\n\n'+context(extra);
+    sample.json(prompt,{signal:ctl.signal,cache:false}).then(function(list){
+      S.drafts=(Array.isArray(list)?list:[]).filter(function(x){return x&&x.hook&&x.script}).slice(0,3);
+      statusEl.textContent=S.drafts.length?'Ideas are on the Today tab. Review, then save the ones you want.':'No usable ideas came back. Try again.';
+      renderDrafts();if(S.drafts.length)setTab('today');
+    }).catch(function(e){statusEl.textContent=copyFor(e)}).then(function(){ctl=null;btn.textContent=idleText});
+  }
+  function bindClaude(){
+    $('btn-draft').hidden=false;$('btn-read').hidden=false;$('btn-autotag').hidden=false;$('btn-q-ideas').hidden=false;$('btn-diag').hidden=false;$('btn-tagown').hidden=false;$('btn-diag').addEventListener('click',diagnose);$('btn-tagown').addEventListener('click',tagOwn);
+    $('btn-draft').addEventListener('click',function(){runDraft('',$('btn-draft'),$('draft-status'),'Draft ideas now')});
+    $('btn-read').addEventListener('click',readPatterns);
+    $('btn-autotag').addEventListener('click',autoTag);
+    $('btn-q-ideas').addEventListener('click',function(){
+      var qs=queryFiltered().filter(function(i){return i.kind==='question'}).slice(0,15).map(function(i){return '- '+i.q}).join('\n');
+      if(!qs){$('q-status').textContent='No questions match these filters.';return}
+      runDraft('TOP SEARCHED QUESTIONS'+(S.qTopic==='all'?'':' ('+S.qTopic+')')+':\n'+qs+'\nBase at least two ideas on these questions. Answer what people ask using only facts from SCHEMES and NEWS above. Where the facts do not answer a question, make it a "what to check" idea and say what to confirm.',$('btn-q-ideas'),$('q-status'),'Turn top questions into ideas');
+    });
+  }
+
+
+  /* ---------- freshness, trends, our account ---------- */
+  function ownPosts(){return S.reels.filter(function(r){return r.own&&r.source==='api'})}
+  function ageLabel(iso){
+    if(!iso)return{t:'no data',stale:true};
+    var d=-dayDiff(String(iso).slice(0,10));
+    return{t:d<=0?'today':d===1?'1 day old':d+' days old',stale:d>2};
+  }
+  function renderFresh(){
+    var box=$('fresh');clear(box);
+    var newest=function(l,f){var m='';l.forEach(function(x){var v=String(x[f]||'');if(v>m)m=v});return m};
+    var items=[['News',newest(S.news,'added')||newest(S.news,'date')],['Searches',newest(S.queries,'updated')],['Trends',S.trends&&S.trends.date],['Our account',S.own&&S.own.fetched]];
+    if(S.serp)items.push(['Google results',S.serp.date]);
+    items.forEach(function(it){var a=ageLabel(it[1]);box.appendChild(h('span',{class:'pill'+(a.stale?' warn':''),text:it[0]+': '+a.t}))});
+  }
+  function renderSerp(){
+    var sp=S.serp,items=(sp&&Array.isArray(sp.items)?sp.items:[]).filter(function(i){return S.qTopic==='all'||i.topic===S.qTopic});
+    $('q-serp-panel').hidden=!(sp&&Array.isArray(sp.items)&&sp.items.length);
+    if($('q-serp-panel').hidden)return;
+    $('q-serp-meta').textContent=(sp.date?'Collected '+sp.date+' · ':'')+items.length+' queries · Google '+[sp.gl,sp.hl,sp.device].filter(Boolean).join(', ');
+    tableOf('q-serp',[{t:'Query'},{t:'Top results'},{t:'People also ask'}],items.map(function(i){
+      var links=h('span',{},(i.organic||[]).slice(0,3).map(function(o,k){var u=safeUrl(o.url);return[k?' · ':'',u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',title:o.title||'',text:o.domain||u}):(o.domain||'')]}));
+      return[h('span',{lang:'hi'},i.q,h('span',{class:'note',text:' · '+i.topic})),links,h('span',{lang:'hi',text:(i.paa||[]).slice(0,4).join(' · ')||'none shown'})];
+    }),'No Google results for this topic.');
+  }
+  function renderTrends(){
+    var box=$('trends');clear(box);
+    var t=S.trends,items=t&&Array.isArray(t.items)?t.items:[];
+    $('tr-hint').textContent=t?'Google Trends, MP, '+(t.date||'')+'. Farm-related ones come first. Most trends are not about farming, so use only the ones that fit.':'The daily refresh fills this in.';
+    if(!items.length){box.appendChild(h('p',{class:'empty',text:'No trends yet.'}));return}
+    items=items.slice().sort(function(x,y){return (y.agri?1:0)-(x.agri?1:0)});
+    var cap=S.showAllTrends?12:4;
+    items.slice(0,cap).forEach(function(i){
+      var n=Array.isArray(i.news)?i.news[0]:null,u=n&&safeUrl(n.url);
+      box.appendChild(h('div',{class:'trend'},
+        h('div',{class:'row'},h('b',{text:i.title||''}),i.agri?h('span',{class:'pill new',text:'farm'}):null,i.traffic?h('span',{class:'pill',text:i.traffic+' searches'}):null),
+        n?(u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',class:'hint',text:n.title}):h('span',{class:'hint',text:n.title})):null));
+    });
+    if(items.length>4)box.appendChild(h('button',{class:'btn',type:'button',text:S.showAllTrends?'Show fewer':'Show all '+Math.min(items.length,12),onclick:function(){S.showAllTrends=!S.showAllTrends;renderTrends()}}));
+  }
+  var TONE={issue:'Needs attention',good:'Working',note:'Note'};
+
+  /* ---------- render: account over time (our page only) ---------- */
+  function todayIso(){return new Date().toISOString().slice(0,10)}
+  function ownAll(){var seen={};return S.reels.filter(function(r){if(!r.own||seen[r.id])return false;seen[r.id]=1;return true})}
+  function svgEl(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);return e}
+  function lineChart(box,pts,color,label){
+    var W=560,H=150,pad=28;
+    var svg=svgEl('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'presentation'});
+    var ys=pts.map(function(p){return p.y}),lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys);if(hi===lo){hi=lo+1}
+    var X=function(i){return pad+(pts.length>1?i*(W-2*pad)/(pts.length-1):(W-2*pad)/2)},Y=function(v){return H-pad-(v-lo)/(hi-lo)*(H-2*pad)};
+    svg.appendChild(svgEl('line',{x1:pad,y1:H-pad,x2:W-pad,y2:H-pad,stroke:'currentColor','stroke-opacity':'.25'}));
+    svg.appendChild(svgEl('polyline',{points:pts.map(function(p,i){return X(i)+','+Y(p.y)}).join(' '),fill:'none',stroke:color,'stroke-width':'2.5'}));
+    pts.forEach(function(p,i){var c=svgEl('circle',{cx:X(i),cy:Y(p.y),r:3.5,fill:color});var t=svgEl('title',{});t.textContent=p.x+': '+p.t;c.appendChild(t);svg.appendChild(c)});
+    var a=svgEl('text',{x:pad,y:12,'font-size':'11',fill:'currentColor'});a.textContent=label;svg.appendChild(a);
+    var l=svgEl('text',{x:pad,y:H-8,'font-size':'10',fill:'currentColor','fill-opacity':'.7'});l.textContent=pts[0].x;svg.appendChild(l);
+    var r=svgEl('text',{x:W-pad,y:H-8,'font-size':'10','text-anchor':'end',fill:'currentColor','fill-opacity':'.7'});r.textContent=pts[pts.length-1].x;svg.appendChild(r);
+    box.appendChild(svg);
+  }
+  function renderAcct(){
+    var T=A.snapshotTrend(S.snaps),rows=T.rows,last=rows.length?rows[rows.length-1]:null;
+    var k=$('acct-kpis');clear(k);var ch=$('acct-chart');clear(ch);
+    var inp=$('acct-followers');if(inp&&!inp.value&&S.own&&S.own.account&&S.own.account.followers!=null)inp.value=S.own.account.followers;
+    $('acct-hint').textContent=!rows.length?'No snapshots saved yet.':!T.enough?'Only 1 snapshot so far: a trend needs at least 2, on different days.':rows.length+' snapshots over '+T.days+' days.';
+    function kpi(l,big,small){k.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
+    if(last){
+      kpi('Followers',last.followers!=null?fmt(last.followers):'—',T.growth!=null?(T.growth>=0?'+':'')+T.growth+' since '+rows[0].date:last.date);
+      kpi('Posts, last 30 days',String(last.posts30),'as of '+last.date);
+      kpi('Average likes · comments',last.posts30?last.avgLikes.toFixed(1)+' · '+last.avgComments.toFixed(1):'—','per post, n='+last.posts30);
+      kpi('Average views',last.avgViews!=null?fmt(last.avgViews):'—',last.viewsN?'n='+last.viewsN+' posts with views':'no views recorded');
+      kpi('Engagement rate',last.er!=null?pct(last.er):'—',last.posts30<5?'based on '+last.posts30+' posts: not enough yet':'by followers, n='+last.posts30+' posts');
+    }
+    var fp=rows.filter(function(r){return r.followers!=null}).map(function(r){return{x:r.date,y:r.followers,t:fmt(r.followers)+' followers'}});
+    var ep=rows.filter(function(r){return r.er!=null}).map(function(r){return{x:r.date,y:r.er*100,t:pct(r.er)}});
+    if(fp.length>=2)lineChart(ch,fp,'var(--accent)','Followers');
+    if(ep.length>=2)lineChart(ch,ep,'var(--amber)','Engagement rate (%)');
+    tableOf('acct-table',[{t:'Date'},{t:'Followers',num:1},{t:'Change',num:1},{t:'Posts 30d',num:1},{t:'Avg likes',num:1},{t:'Avg comments',num:1},{t:'Avg views',num:1},{t:'Eng. rate',num:1},{t:'Source'}],
+      rows.slice().reverse().slice(0,60).map(function(r){return[r.date,r.followers!=null?fmt(r.followers):'—',r.dFollowers!=null?(r.dFollowers>=0?'+':'')+r.dFollowers:'—',r.posts30,r.posts30?r.avgLikes.toFixed(1):'—',r.posts30?r.avgComments.toFixed(1):'—',r.avgViews!=null?fmt(r.avgViews):'—',r.er!=null?pct(r.er):'—',r.source||'']}),'Save a snapshot to start the history.');
+  }
+  function snapDoc(followers,source){var d=A.snapshotOf(ownAll(),followers,todayIso(),source),o={};Object.keys(d).forEach(function(k){if(d[k]!=null&&d[k]!==undefined)o[k]=d[k]});return o}
+  $('acct-form').addEventListener('submit',function(e){
+    e.preventDefault();var st=$('acct-status'),f=$('acct-followers').value;
+    if(!db){st.textContent='Saved data is not available in this view.';return}
+    if(f===''||!(Number(f)>=0)){st.textContent='Enter the followers count shown on Instagram today.';return}
+    var pr=A.parseRows($('acct-rows').value);if(pr.bad.length){st.textContent='Could not read line '+pr.bad.slice(0,5).join(', ')+'. Use: likes comments [views].';return}
+    var d=pr.rows.length?A.snapshotFromRows(pr.rows,Number(f),todayIso()):snapDoc(Number(f),'manual');d=Object.keys(d).reduce(function(o,k){if(d[k]!=null)o[k]=d[k];return o},{});$('acct-save').disabled=true;st.textContent='Saving…';
+    db.doc('snapshots/'+d.date).set(d).then(function(){st.textContent='Saved for '+d.date+'.'})
+      .catch(function(er){st.textContent=(er&&er.code==='invalid_argument')?'You need Contributor access to save.':'Could not save ('+(er&&er.code||'error')+').'})
+      .then(function(){$('acct-save').disabled=false});
+  });
+
+  /* ---------- render: farm press (weekly paper read by Claude, headlines and our own summaries only) ---------- */
+  function ptopic(t){return String(t).replace(/-/g,' ')}
+  function pressIssues(){return S.press.slice().sort(function(a,b){return a.issue_date<b.issue_date?1:-1})}
+  function pressBody(it){return it.type!=='ad'&&it.type!=='advertorial'}
+  function renderPress(){
+    var issues=pressIssues(),sel=$('press-issue');
+    if(!sel.options.length||sel.options.length!==issues.length){clear(sel);issues.forEach(function(d){sel.appendChild(h('option',{value:d.issue_date,text:d.issue_date+' ('+(d.items||[]).length+' items)'}))})}
+    var cur=issues.filter(function(d){return d.issue_date===sel.value})[0]||issues[0];
+    var box=$('press-kpis');clear(box);var bars=$('press-topics');clear(bars);var list=$('press-list');clear(list);
+    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. The weekly paper is read automatically after it is published.'}));return}
+    var mpOnly=$('press-scope').value==='mp',all=(cur.items||[]),body=all.filter(pressBody).filter(function(i){return!mpOnly||i.mp});
+    $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words.';
+    function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
+    var ads=num((cur.ad_pages||[]).length)+num((cur.sponsored_pages||[]).length);
+    kpi('News, advice and events',String(all.filter(pressBody).length),'of '+all.length+' items listed');
+    kpi('Madhya Pradesh items',String(all.filter(function(i){return pressBody(i)&&i.mp}).length),'name MP or an MP place');
+    kpi('Ad or sponsored pages',ads+' of '+num(cur.pages),'left out of the counts');
+    var cnt={};body.forEach(function(i){(i.topics||[]).forEach(function(t){cnt[t]=(cnt[t]||0)+1})});
+    var prev=issues.filter(function(d){return d.issue_date<cur.issue_date})[0],pc={};
+    if(prev)(prev.items||[]).filter(pressBody).filter(function(i){return!mpOnly||i.mp}).forEach(function(i){(i.topics||[]).forEach(function(t){pc[t]=(pc[t]||0)+1})});
+    var keys=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,12),mx=keys.length?cnt[keys[0]]:1;
+    keys.forEach(function(k){bars.appendChild(h('div',{class:'bar'},h('span',{class:'name',text:ptopic(k)}),h('span',{class:'track'},h('span',{class:'fill',style:'display:block;width:'+Math.round(cnt[k]/mx*100)+'%'})),h('span',{class:'val',text:cnt[k]+(prev?' (prev '+(pc[k]||0)+')':'')})))});
+    var ts=$('press-topic'),keep=ts.value;clear(ts);ts.appendChild(h('option',{value:'',text:'All topics'}));Object.keys(cnt).sort().forEach(function(k){ts.appendChild(h('option',{value:k,text:ptopic(k)}))});ts.value=keep;
+    var tv=ts.value,showAll=$('press-type').value==='all';
+    all.filter(function(i){return(showAll||pressBody(i))&&(!mpOnly||i.mp)&&(!tv||(i.topics||[]).indexOf(tv)>=0)}).forEach(function(i){
+      var u=safeUrl(cur.pdf);
+      list.appendChild(h('div',{class:'row-link'},
+        h('b',{lang:'hi',text:i.headline}),
+        h('span',{class:'note',text:i.summary}),
+        h('span',{class:'tags'},h('span',{class:'tag',text:i.type}),h('span',{class:'tag',text:'page '+i.page}),i.place?h('span',{class:'tag',text:i.place}):null,i.confidence==='low'?h('span',{class:'tag',text:'low confidence read'}):null,u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:'Issue PDF'}):null)));
+    });
+  }
+  ['press-issue','press-scope','press-type','press-topic'].forEach(function(id){$(id).addEventListener('change',renderPress)});
+  function renderOwn(){
+    var P=ownPosts(),acct=S.own&&S.own.account,box=$('own-kpis');clear(box);
+    var others=S.reels.filter(function(r){return!r.own&&num(r.views)>0});
+    if(!P.length){
+      $('own-hint').textContent='';
+      box.appendChild(h('p',{class:'empty',text:'No Instagram numbers yet. Instagram numbers appear once an Instagram token is set on the server. Posts you log by hand still count on the Compare tab.'}));
+      clear($('own-finds'));tableOf('own-table',[],[],'');tableOf('cov-table',[{t:'Topic'}],[],'The daily refresh fills this in.');return;
+    }
+    var D=A.ownDiagnostics(P,acct,others),st=D.stats;
+    $('own-hint').textContent='Instagram reports with up to 48 hours delay, so the newest posts look smaller than they will end up.';
+    function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
+    kpi('Followers',acct&&acct.followers!=null?fmt(num(acct.followers)):'—',acct&&acct.username?'@'+String(acct.username).replace(/^@/,''):'');
+    kpi('Median reach per post',fmt(st.reach||0),st.reachPerFollower!=null?'×'+st.reachPerFollower.toFixed(2)+' of followers · '+st.n+' posts':st.n+' posts');
+    kpi('Reach from new people',st.nonFollowerShare!=null?pct(st.nonFollowerShare):'—','last 28 days, non-followers');
+    kpi('Shares · saves per reach',pct(st.sharesPerReach||0)+' · '+pct(st.savesPerReach||0),'median per post');
+    if(st.skip!=null)kpi('Estimated skip rate',pct(st.skip),'median of '+st.skipN+' reels'+(st.avgWatch!=null?' · avg watch '+st.avgWatch.toFixed(1)+'s':''));
+    var f=$('own-finds');clear(f);
+    D.findings.forEach(function(x){f.appendChild(h('details',{class:'acc'},h('summary',{},h('span',{class:'dot '+x.tone}),x.title,h('span',{class:'pill',text:TONE[x.tone]+' · n='+x.n})),h('div',{class:'acc-body'},h('p',{class:'note',style:'white-space:pre-wrap;margin:0',text:x.detail}))))});
+    var cov=A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today());
+    tableOf('cov-table',[{t:'Topic'},{t:'Questions searched',num:1},{t:'News, 3 days',num:1},{t:'Our posts, 14 days',num:1},{t:'Status'}],
+      cov.map(function(c){return[labelOf(c.topic),c.questions,c.news,c.ours,h('span',{class:'pill'+(c.status==='gap'?' warn':''),text:c.status})]}),'The daily refresh fills this in.');
+    var rows=P.slice().sort(function(a,b){return String(b.postedAt||'').localeCompare(String(a.postedAt||''))}).slice(0,40);
+    tableOf('own-table',[{t:'Date'},{t:'Format'},{t:'Reach',num:1},{t:'Views',num:1},{t:'Shares/reach',num:1},{t:'Saves/reach',num:1},{t:'Skip',num:1},{t:'Hook'}],
+      rows.map(function(r){var u=safeUrl(r.url),rc=num(r.reach);return[r.postedAt?String(r.postedAt).slice(0,10):'',r.format||'',rc?fmt(rc):'—',r.views!=null?fmt(num(r.views)):'—',rc?pct(num(r.shares)/rc):'—',rc?pct(num(r.saves)/rc):'—',r.skipRate!=null?pct(num(r.skipRate)):'—',u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:String(r.hook||'(no caption)').slice(0,70)}):String(r.hook||'').slice(0,70)]}),'No posts.');
+  }
+  var dctl=null;
+  function diagnose(){
+    var b=$('btn-diag'),out=$('diag-out');
+    if(dctl){dctl.abort();return}
+    var P=ownPosts();if(P.length<3){out.textContent='Import Instagram numbers for at least 3 posts first.';return}
+    var others=S.reels.filter(function(r){return!r.own&&num(r.views)>0}),D=A.ownDiagnostics(P,S.own&&S.own.account,others);
+    var cov=A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()).slice(0,6).map(function(c){return'- '+c.topic+': '+c.questions+' searched questions, '+c.news+' news in 3 days, '+c.ours+' of our posts in 14 days ('+c.status+')'}).join('\n');
+    var posts=P.slice().sort(function(a,b){return num(b.reach)-num(a.reach)}).slice(0,12).map(function(r){return'- '+r.format+' '+String(r.postedAt||'').slice(0,10)+' | reach '+num(r.reach)+' | views '+num(r.views)+' | shares '+num(r.shares)+' | saves '+num(r.saves)+(r.skipRate!=null?' | skip '+pct(num(r.skipRate)):'')+' | hook: '+String(r.hook||'').slice(0,100)}).join('\n');
+    var tr=(S.trends&&S.trends.items||[]).filter(function(i){return i.agri}).map(function(i){return'- '+i.title}).join('\n');
+    var prompt='You advise an Instagram account that explains government schemes and farming to Madhya Pradesh farmers. Its posts are not reaching their potential. Be a careful analyst, not a cheerleader. Use only the data below.\n'
+      +'1. The two or three most likely reasons reach is low, each tied to a number below and labelled as a hypothesis. Say what else could explain it (small sample, Instagram data lag of up to 48 hours, topic timing, account size).\n'
+      +'2. What is working and should be repeated.\n'
+      +'3. Five specific changes, most important first. For topics marked gap, give a one-line Hindi hook and an English one. Do not invent dates, amounts or eligibility.\n'
+      +'Under 400 words. Plain text, short paragraphs, no markdown symbols.\n\nTODAY: '+today()+'\nFINDINGS:\n'+D.findings.map(function(f){return'- ['+f.tone+', n='+f.n+'] '+f.title+': '+f.detail}).join('\n')+'\n\nOUR POSTS BY REACH:\n'+posts+'\n\nTOPIC GAPS:\n'+(cov||'none')+'\n\nFARM-RELATED TRENDS TODAY:\n'+(tr||'none');
+    dctl=new AbortController();b.textContent='Stop';out.textContent='Thinking…';
+    sample(prompt,{signal:dctl.signal,cache:false,onText:function(u){out.textContent=u.text}}).then(function(r){out.textContent=r.text+(r.truncated?'\n\n(Cut short. Ask again.)':'')})
+      .catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){dctl=null;b.textContent='Why is reach low?'});
+  }
+  function tagOwn(){
+    var st=$('tagown-status'),b=$('btn-tagown');
+    var todo=ownPosts().filter(function(r){return!r.clip&&(r.caption||r.hook)}).slice(0,12);
+    if(!todo.length){st.textContent='Every post with a caption already has tags.';return}
+    b.disabled=true;st.textContent='Reading '+todo.length+' posts…';
+    var prompt='Tag Instagram posts about farming or government schemes in Madhya Pradesh, using only each caption. Use an empty string when a tag cannot be told from the text.\nReply with only a JSON array, one object per post in the same order: {"i":number,"clip":"none|politician|officer|farmer|expert|anchor|text|","hookType":"deadline|amount|how-to|question|warning|news|testimonial|myth-bust|other|","emotion":"hope|worry|pride|anger|curiosity|","lang":"Hindi|English|Bundeli|Malvi|Nimadi|Bagheli|Other|"}\n\n'
+      +todo.map(function(r,i){return'POST '+i+': '+String(r.caption||r.hook).slice(0,500)}).join('\n\n');
+    sample.json(prompt,{modelTier:'quick',cache:false}).then(function(list){
+      var okc=['none','politician','officer','farmer','expert','anchor','text'],okh=['deadline','amount','how-to','question','warning','news','testimonial','myth-bust','other'],oke=['hope','worry','pride','anger','curiosity'],okl=['Hindi','English','Bundeli','Malvi','Nimadi','Bagheli','Other'];
+      var jobs=[];
+      (Array.isArray(list)?list:[]).forEach(function(t){
+        var r=todo[num(t&&t.i)];if(!r)return;var u={};
+        if(okc.indexOf(t.clip)>=0)u.clip=t.clip;if(okh.indexOf(t.hookType)>=0&&!r.hookType)u.hookType=t.hookType;if(oke.indexOf(t.emotion)>=0&&!r.emotion)u.emotion=t.emotion;if(okl.indexOf(t.lang)>=0&&!r.lang)u.lang=t.lang;
+        if(Object.keys(u).length)jobs.push(db.doc('reels/'+r.id).update(u));
+      });
+      return Promise.all(jobs).then(function(){st.textContent='Tagged '+jobs.length+' posts. Skim them on the Compare tab, the tags are guesses from captions.'});
+    }).catch(function(e){st.textContent=(e&&e.code==='invalid_argument')?'You need Contributor access to save tags.':copyFor(e)}).then(function(){b.disabled=false});
+  }
+
+  /* ---------- import a refresh file ---------- */
+  var impData=null;
+  $('imp-file').addEventListener('change',function(){
+    var f=$('imp-file').files[0],st=$('imp-status');impData=null;$('btn-imp').disabled=true;
+    if(!f)return;
+    if(f.size>8*1024*1024){st.textContent='That file is too large for a refresh file.';return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{var d=JSON.parse(String(rd.result));
+        if(d&&d.source==='krishakdoot'&&Array.isArray(d.items))d={news:[],queries:[],press:[d]};
+        if(!d||typeof d!=='object'||!Array.isArray(d.news)||!Array.isArray(d.queries))throw new Error('shape');
+        impData=d;$('btn-imp').disabled=!db||S.canWrite===false;
+        st.textContent='Ready: '+d.news.length+' news, '+d.queries.length+' search topics'+(d.trends?', trends':'')+(d.own&&Array.isArray(d.own.posts)?', '+d.own.posts.length+' of our posts':'')+(Array.isArray(d.press)?', '+d.press.length+' farm press issue':'')+(S.canWrite===false?'. You have view-only access.':'.');
+      }catch(e){st.textContent='This does not look like a refresh_*.json file from refresh.py.'}
+    };
+    rd.readAsText(f);
+  });
+  function evOf(e){
+    if(!e||e.src!=='youtube')return null;
+    function g(x){return{n:num(x&&x.n),med_vpd:x&&x.med_vpd!=null?num(x.med_vpd):null,med_views:x&&x.med_views!=null?num(x.med_views):null}}
+    return{src:'youtube',date:str(e.date,10),n:num(e.n),med_views:e.med_views!=null?num(e.med_views):null,med_vpd:e.med_vpd!=null?num(e.med_vpd):null,short:g(e.short),long:g(e.long),
+      top:(Array.isArray(e.top)?e.top:[]).slice(0,3).map(function(t){return{title:str(t&&t.title,120),channel:str(t&&t.channel,60),views:num(t&&t.views),url:safeUrl(t&&t.url),short:!!(t&&t.short)}})};
+  }
+  function str(v,n){return typeof v==='string'?v.slice(0,n):''}
+  $('btn-imp').addEventListener('click',function(){
+    var d=impData,st=$('imp-status'),btn=$('btn-imp');if(!d||!db)return;
+    btn.disabled=true;st.textContent='Importing…';
+    var jobs=[],known={};S.reels.forEach(function(r){known[r.id]=1});
+    d.news.slice(0,80).forEach(function(n){
+      var u=safeUrl(n.url);if(!n.title||!n.id||!/^[\w-]{1,60}$/.test(String(n.id)))return;
+      jobs.push(db.doc('news/'+n.id).set({title:str(n.title,300),source:str(n.source,80),date:str(n.date,10),tag:str(n.tag,20),url:u,added:str(n.added,10)}));
+    });
+    d.queries.slice(0,20).forEach(function(q){
+      if(!q||!/^[\w-]{1,40}$/.test(String(q.topic))||!Array.isArray(q.items))return;
+      jobs.push(db.doc('queries/'+q.topic).set({topic:q.topic,seeds:(q.seeds||[]).slice(0,10).map(function(s){return str(s,80)}),updated:str(q.updated,10),items:q.items.slice(0,220)}));
+    });
+    var ncl=0;
+    (Array.isArray(d.clusters)?d.clusters:[]).slice(0,20).forEach(function(pl){
+      if(!pl||!/^[\w-]{1,40}$/.test(String(pl.topic))||!Array.isArray(pl.clusters))return;
+      ncl++;
+      jobs.push(db.doc('clusters/'+pl.topic).set({topic:pl.topic,label_en:str(pl.label_en,80),label_hi:str(pl.label_hi,80),updated:str(pl.updated,10),kept:num(pl.kept),dropped:num(pl.dropped),
+        clusters:pl.clusters.slice(0,20).map(function(c){return{id:str(c.id,40),label_en:str(c.label_en,80),label_hi:str(c.label_hi,80),intent:str(c.intent,30),funnel:str(c.funnel,10),evidence:evOf(c.evidence),primary:str(c.primary,200),support:arr(c.support).slice(0,12).map(function(s){return s.slice(0,200)}),n:num(c.n),both:num(c.both),demand:num(c.demand),demand100:num(c.demand100)}})}));
+    });
+    if(d.trends&&Array.isArray(d.trends.items))jobs.push(db.doc('meta/trends').set({date:str(d.trends.date,10),geo:str(d.trends.geo,12),items:d.trends.items.slice(0,20).map(function(i){return{title:str(i.title,120),traffic:str(i.traffic,20),agri:!!i.agri,news:(Array.isArray(i.news)?i.news:[]).slice(0,2).map(function(n){return{title:str(n.title,200),source:str(n.source,60),url:safeUrl(n.url)}})}})}));
+    if(d.serp&&Array.isArray(d.serp.items))jobs.push(db.doc('meta/serp').set({date:str(d.serp.date,10),gl:str(d.serp.gl,4),hl:str(d.serp.hl,4),device:str(d.serp.device,12),
+      items:d.serp.items.slice(0,60).filter(function(i){return i&&typeof i.q==='string'}).map(function(i){return{q:str(i.q,160),topic:str(i.topic,40),
+        organic:(Array.isArray(i.organic)?i.organic:[]).slice(0,5).map(function(o){return{title:str(o&&o.title,200),url:safeUrl(o&&o.url),domain:str(o&&o.domain,80)}}),
+        paa:(Array.isArray(i.paa)?i.paa:[]).slice(0,6).map(function(x){return str(x,200)}).filter(Boolean),related:(Array.isArray(i.related)?i.related:[]).slice(0,6).map(function(x){return str(x,120)}).filter(Boolean),videos:num(i.videos)}})}));
+    (Array.isArray(d.press)?d.press:[]).slice(0,10).forEach(function(pi){
+      if(!pi||!/^\d{4}-\d{2}-\d{2}$/.test(String(pi.issue_date))||!Array.isArray(pi.items))return;
+      var its=pi.items.slice(0,80).filter(function(i){return i&&typeof i.headline==='string'}).map(function(i){return{id:str(i.id,40),page:num(i.page),section:str(i.section,30),type:/^(news|advisory|editorial|event|advertorial|ad)$/.test(i.type)?i.type:'news',headline:str(i.headline,200),summary:str(i.summary,400),topics:arr(i.topics).slice(0,8).map(function(t){return t.slice(0,30)}),mp:!!i.mp,place:str(i.place,40),confidence:/^(high|medium|low)$/.test(i.confidence)?i.confidence:'medium'}});
+      jobs.push(db.doc('press/'+pi.issue_date).set({source:'krishakdoot',issue_date:pi.issue_date,period:str(pi.period,40),pages:num(pi.pages),pdf:safeUrl(pi.pdf),page_url:safeUrl(pi.page_url),ad_pages:arr(pi.ad_pages).map(num).slice(0,16),sponsored_pages:arr(pi.sponsored_pages).map(num).slice(0,16),note:str(pi.note,400),items:its}));
+    });
+    var posts=0;
+    if(d.own&&Array.isArray(d.own.posts)){
+      d.own.posts.slice(0,200).forEach(function(r){
+        if(!r||!/^ig-\d{5,30}$/.test(String(r.id)))return;
+        var id=r.id,body=Object.assign({},r);delete body.id;body.url=safeUrl(body.url);body.own=true;body.source='api';
+        jobs.push(known[id]?db.doc('reels/'+id).update(body):db.doc('reels/'+id).set(body));posts++;
+      });
+      var a=d.own.account||{};
+      if(a.followers!=null){var sd=A.snapshotOf(d.own.posts.filter(function(r){return r&&/^ig-\d{5,30}$/.test(String(r.id))}),num(a.followers),str(a.fetched||d.date,10),'ig-api'),so={};Object.keys(sd).forEach(function(k){if(sd[k]!=null)so[k]=sd[k]});if(/^\d{4}-\d{2}-\d{2}$/.test(so.date))jobs.push(db.doc('snapshots/'+so.date).set(so))}
+      jobs.push(db.doc('meta/own').set({fetched:str(a.fetched||d.date,10),account:{username:str(a.username,40),followers:num(a.followers),mediaCount:num(a.mediaCount),type:str(a.type,30),reach28:a.reach28||null,follows28:a.follows28==null?null:num(a.follows28),cities:Array.isArray(a.cities)?a.cities.slice(0,10):[]},notes:(d.own.notes||[]).slice(0,10).map(function(s){return str(s,200)})}));
+    }
+    if(d.run)jobs.push(db.doc('meta/run').set({at:str(d.run.at,10),status:str(d.run.status,20),notes:str(d.run.notes,300)}));
+    Promise.all(jobs).then(function(){st.textContent='Imported '+d.news.length+' news, '+d.queries.length+' search topics'+(ncl?', '+ncl+' topic groups':'')+(posts?', '+posts+' of our posts':'')+'.'})
+      .catch(function(e){st.textContent=(e&&e.code==='invalid_argument')?'You need Contributor access to import.':'Import stopped ('+(e&&e.code||'error')+'). Some items may have saved. Try again.'})
+      .then(function(){btn.disabled=false});
+  });
+
+  /* ---------- boot ---------- */
+  function sub(q,key){
+    return q.onSnapshot(function(snap){
+      S[key]=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});render();
+    },function(e){var el=$('load-err');el.hidden=false;el.textContent='Could not load saved data ('+(e&&e.code||'error')+').';});
+  }
+  render();
+  (async function(){
+    var user=null;
+    try{
+      db=await claude.use('db');
+      user=await claude.use('user');
+      sample=await claude.use('sample');
+    }catch(e){}
+    if(!db){var el=$('load-err');el.hidden=false;el.textContent='Saved data is not available in this view. Open the page from your claude.ai artifact link while signed in.';return}
+    try{S.canWrite=user?await user.can('data.write'):null}catch(e){S.canWrite=null}
+    if(S.canWrite===false){$('btn-add').disabled=true;$('add-status').textContent='View-only access: you can read but not log posts.'}
+    if(sample)bindClaude();
+    sub(db.collection('news').orderBy('date','desc').limit(80),'news');
+    sub(db.collection('schemes').limit(60),'schemes');
+    sub(db.collection('ideas').orderBy('date','desc').limit(90),'ideas');
+    sub(db.collection('reels').limit(500),'reels');
+    sub(db.collection('queries').limit(40),'queries');
+    sub(db.collection('clusters').limit(20),'clusters');
+    sub(db.collection('snapshots').limit(400),'snaps');
+    sub(db.collection('press').limit(60),'press');
+    db.doc('meta/trends').onSnapshot(function(s){S.trends=s.exists?s.data():null;render()},function(){});
+    db.doc('meta/own').onSnapshot(function(s){S.own=s.exists?s.data():null;render()},function(){});
+    db.doc('meta/serp').onSnapshot(function(s){S.serp=s.exists?s.data():null;render()},function(){});
+    db.doc('meta/run').onSnapshot(function(s){S.run=s.exists?s.data():null;render()},function(){});
+  })();
+})();
+</script>
+</body></html>

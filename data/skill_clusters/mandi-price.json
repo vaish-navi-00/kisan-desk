@@ -1,0 +1,491 @@
+{
+ "topic": "mandi-price",
+ "clusters": [
+  {
+   "label_en": "Soybean mandi bhav today (general / MP)",
+   "label_hi": "सोयाबीन मंडी भाव आज का",
+   "intent": "informational: check today's price",
+   "primary": "सोयाबीन मंडी भाव आज का",
+   "queries": [
+    "सोयाबीन मंडी भाव आज का",
+    "सोयाबीन मंडी भाव",
+    "सोयाबीन मंडी में क्या भाव है",
+    "सोयाबीन का भाव मंडी में",
+    "soybean mandi bhav aaj ka",
+    "सोयाबीन मंडी भाव मध्य प्रदेश",
+    "सोयाबीन मंडी भाव क्या है",
+    "सोयाबीन मंडी का भाव",
+    "soyabean mandi bhav mp",
+    "मध्य प्रदेश मंडी भाव सोयाबीन",
+    "सोयाबीन मंडी भाव आज",
+    "आज का सोयाबीन मंडी भाव क्या है",
+    "soyabean mandi bhav today mp",
+    "soybean mandi bhav madhya pradesh",
+    "मध्य प्रदेश सोयाबीन मंडी भाव",
+    "सोयाबीन मंडी भाव टुडे",
+    "सोयाबीन मंडी का भाव आज का",
+    "soybean ka mandi bhav kya hai"
+   ]
+  },
+  {
+   "label_en": "Soybean bhav in a named MP mandi",
+   "label_hi": "सोयाबीन भाव - अपनी मंडी में",
+   "intent": "informational: price at a specific mandi",
+   "primary": "सोयाबीन मंडी भाव मंदसौर",
+   "queries": [
+    "सोयाबीन मंडी भाव मंदसौर",
+    "उज्जैन सोयाबीन मंडी का भाव",
+    "महू मंडी सोयाबीन भाव",
+    "मंदसौर मंडी सोयाबीन भाव टुडे",
+    "उज्जैन मंडी में सोयाबीन का भाव क्या है",
+    "सोयाबीन मंडी भाव सागर",
+    "सीहोर मंडी सोयाबीन भाव",
+    "सोयाबीन मंडी भाव आज का dhar",
+    "सोयाबीन मंडी भाव उज्जैन",
+    "आगर मंडी में सोयाबीन का भाव क्या है",
+    "बदनावर सोयाबीन मंडी का भाव",
+    "सागर मंडी सोयाबीन भाव",
+    "पचोर मंडी सोयाबीन भाव",
+    "सोयाबीन मंडी भाव आज का इंदौर",
+    "सोयाबीन मंडी भाव बदनावर",
+    "सोयाबीन मंडी भाव रतलाम",
+    "रतलाम मंडी में सोयाबीन का क्या भाव है",
+    "देवास मंडी सोयाबीन भाव आज",
+    "soyabean mandi bhav sagar mp",
+    "खंडवा मंडी सोयाबीन का भाव",
+    "सीहोर सोयाबीन मंडी भाव",
+    "सोयाबीन का भाव सीहोर मंडी",
+    "सोयाबीन पथरिया मंडी भाव",
+    "सोयाबीन मंडी भाव बैतूल",
+    "देवास मंडी में सोयाबीन का भाव क्या है",
+    "सोयाबीन मंडी भाव आज का dewas",
+    "उज्जैन सोयाबीन मंडी भाव आज का",
+    "देवास मंडी सोयाबीन का भाव आज का",
+    "सागर मंडी सोयाबीन भाव आज का",
+    "सोयाबीन भाव पचोर मंडी"
+   ]
+  },
+  {
+   "label_en": "Wheat mandi bhav today (general / MP)",
+   "label_hi": "गेहूं मंडी भाव आज का",
+   "intent": "informational: check today's price",
+   "primary": "गेहूं मंडी भाव आज का",
+   "queries": [
+    "गेहूं मंडी भाव",
+    "गेहूं मंडी भाव आज का",
+    "गेहूं मंडी का भाव",
+    "gehu mandi bhav aaj ka",
+    "गेहूं का भाव मंडी में",
+    "गेहूं का मंडी भाव क्या है",
+    "गेहूं का मंडी भाव कितना है",
+    "गेहूं मंडी भाव mp",
+    "madhya pradesh gehu mandi bhav",
+    "गेहूं मंडी भाव क्या है",
+    "gehu mandi bhav kya hai",
+    "गेहूं का क्या भाव है मंडी में",
+    "गेहूं का भाव मंडी में कितना है",
+    "गेहूं मंडी रेट",
+    "gehu mandi bhav mp today",
+    "गेहूं का भाव मध्य प्रदेश मंडी",
+    "गेहूं का मंडी भाव",
+    "gehun ka mandi bhav kya hai aaj ka",
+    "गेहूं का भाव क्या है मंडी में",
+    "gehun mandi bhav aaj ka rate",
+    "mp gehu mandi bhav",
+    "गेहूं का भाव मंडी में आज का",
+    "मध्य प्रदेश गेहूं मंडी भाव"
+   ]
+  },
+  {
+   "label_en": "Wheat bhav in a named MP mandi",
+   "label_hi": "गेहूं भाव - अपनी मंडी में",
+   "intent": "informational: price at a specific mandi",
+   "primary": "मंदसौर मंडी गेहूं भाव आज का",
+   "queries": [
+    "नीमच मंडी में गेहूं क्या भाव है",
+    "मंदसौर मंडी गेहूं भाव आज का",
+    "उज्जैन मंडी गेहूं भाव आज का",
+    "मंदसौर मंडी गेहूं भाव",
+    "मंदसौर मंडी में गेहूं क्या भाव है",
+    "इंदौर मंडी गेहूं का भाव",
+    "गेहूं मंडी भाव सीधी",
+    "सीहोर मंडी गेहूं भाव",
+    "देवास मंडी गेहूं का भाव आज का",
+    "आष्टा मंडी गेहूं का भाव",
+    "गेहूं मंडी भाव मुरैना",
+    "गेहूं का भाव मंदसौर मंडी",
+    "गेहूं मंडी भाव सागर",
+    "गेहूं मंडी भाव छिंदवाड़ा",
+    "नीमच गेहूं मंडी भाव आज",
+    "gehu mandi bhav sagar mp",
+    "गेहूं मंडी भाव कटनी",
+    "देवास मंडी गेहूं का भाव",
+    "सागर मंडी भाव गेहूं",
+    "मंदसौर मंडी में गेहूं का भाव क्या है",
+    "इंदौर मंडी गेहूं का भाव आज का",
+    "सतना गेहूं मंडी भाव"
+   ]
+  },
+  {
+   "label_en": "Gram (chana) mandi bhav today (general / MP)",
+   "label_hi": "चना मंडी भाव आज का",
+   "intent": "informational: check today's price",
+   "primary": "चना मंडी भाव आज का",
+   "queries": [
+    "चना मंडी भाव",
+    "चना मंडी भाव आज का",
+    "चना मंडी भाव मध्य प्रदेश",
+    "चना का मंडी भाव क्या है",
+    "चना मंडी भाव कितना है",
+    "chana mandi bhav mp",
+    "चना मंडी भाव क्या है",
+    "chana ka mandi bhav kya hai",
+    "chana mandi bhav aaj",
+    "chana mandi bhav mp today",
+    "chana mandi bhav madhya pradesh",
+    "चना मंडी का भाव",
+    "चना का भाव मंडी में",
+    "चने का मंडी भाव",
+    "चना मंडी भाव टुडे"
+   ]
+  },
+  {
+   "label_en": "Gram (chana) bhav in a named MP mandi",
+   "label_hi": "चना भाव - अपनी मंडी में",
+   "intent": "informational: price at a specific mandi",
+   "primary": "मंदसौर मंडी चना भाव",
+   "queries": [
+    "चना मंडी भाव सागर",
+    "मंदसौर मंडी चना भाव",
+    "नीमच मंडी में चना का क्या भाव है",
+    "दमोह मंडी चना का भाव",
+    "नीमच मंडी चना का भाव आज का",
+    "मंदसौर मंडी चना का भाव",
+    "चना भाव पिपरिया मंडी",
+    "बड़नगर मंडी चना भाव",
+    "इंदौर चना मंडी भाव आज का",
+    "मंदसौर मंडी चना का भाव आज का",
+    "जावरा मंडी चना का भाव",
+    "नीमच मंडी चना का भाव क्या है"
+   ]
+  },
+  {
+   "label_en": "MP mandi bhav, all crops / any mandi",
+   "label_hi": "मध्य प्रदेश मंडी भाव",
+   "intent": "informational: overall MP price check",
+   "primary": "मध्य प्रदेश मंडी भाव",
+   "queries": [
+    "मध्य प्रदेश मंडी भाव",
+    "मध्य प्रदेश मंडी भाव आज का",
+    "मध्य प्रदेश मंडी का भाव",
+    "madhya pradesh mandi bhav",
+    "मध्य प्रदेश मंडी",
+    "मंडी भाव मंदसौर मध्य प्रदेश",
+    "मध्य प्रदेश सागर मंडी भाव",
+    "mp mandi bhav today",
+    "मध्य प्रदेश में मंडी का भाव",
+    "भोपाल मंडी का भाव"
+   ]
+  },
+  {
+   "label_en": "MP mandi bhav for other crops (maize, cotton, onion, vegetables)",
+   "label_hi": "मध्य प्रदेश में मक्का, कपास, प्याज के भाव",
+   "intent": "informational: other-crop prices",
+   "primary": "मध्य प्रदेश मंडी भाव मक्का",
+   "queries": [
+    "मध्य प्रदेश मंडी भाव मक्का",
+    "दमोह मध्य प्रदेश मंडी भाव सब्जी",
+    "मध्य प्रदेश प्याज मंडी भाव",
+    "मध्य प्रदेश मंडी भाव प्याज",
+    "मध्य प्रदेश कपास मंडी भाव",
+    "madhya pradesh makka mandi bhav"
+   ]
+  },
+  {
+   "label_en": "Will the price rise? Price trend / outlook",
+   "label_hi": "भाव कब बढ़ेगा - भाव का रुझान",
+   "intent": "informational: price direction",
+   "primary": "गेहूं का भाव कब बढ़ेगा",
+   "queries": [
+    "सोयाबीन मंडी भाव में बदलाव",
+    "सोयाबीन का भाव क्या रहेगा",
+    "गेहूं का भाव कब बढ़ेगा"
+   ]
+  }
+ ],
+ "orphans": [
+  "गेहूं मंडी भाव कब है",
+  "चना मंडी भाव कब है",
+  "चना मंडी भाव क्यों है",
+  "मध्य प्रदेश मंडी भाव कहा",
+  "सोयाबीन मंडी भाव कब है",
+  "सोयाबीन मंडी भाव कहां",
+  "मंडी भाव सोयाबीन सरसों",
+  "गेहूं मंडी भाव कहां",
+  "चना मंडी भाव कहां है",
+  "गेहूं मंडी भाव कब आए",
+  "गेहूं सरसों मंडी भाव",
+  "चना मंडी भाव कब आएगा",
+  "चना मंडी भाव समाचार",
+  "चना मंडी भाव प्याज",
+  "मध्य प्रदेश पशु मंडी",
+  "सोयाबीन मंडी भाव कहा",
+  "गेहूं मंडी भाव प्याज",
+  "चना मंडी भाव कब आएगी"
+ ],
+ "dropped": [
+  {
+   "q": "सीतापुर गेहूं मंडी का भाव",
+   "reason": "other state/region (सीतापुर), outside MP"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव कोटा",
+   "reason": "other state/region (कोटा), outside MP"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव कबड्डी",
+   "reason": "autocomplete noise (कबड्ड): not a price question"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव कहान",
+   "reason": "autocomplete noise (कहान): not a price question"
+  },
+  {
+   "q": "प्रतापगढ़ मंडी सोयाबीन भाव",
+   "reason": "other state/region (प्रतापगढ़), outside MP"
+  },
+  {
+   "q": "गेहूं मंडी भाव उत्तर प्रदेश",
+   "reason": "other state/region (उत्तर प्रदेश), outside MP"
+  },
+  {
+   "q": "गेहूं मंडी भाव मैनपुरी",
+   "reason": "other state/region (मैनपुरी), outside MP"
+  },
+  {
+   "q": "गेहूं मंडी भाव कैसेट",
+   "reason": "autocomplete noise (कैसेट): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव कहानी",
+   "reason": "autocomplete noise (कहान): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव आवेदना",
+   "reason": "autocomplete noise (आवेदना): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव नंबर 1",
+   "reason": "autocomplete noise (नंबर): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव अंतिम तारीख का",
+   "reason": "autocomplete noise (अंतिम तारीख): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव mp3",
+   "reason": "autocomplete noise (mp3): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव पूजा",
+   "reason": "autocomplete noise (पूजा): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव कैसे करे",
+   "reason": "autocomplete noise (कैसे करे): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव कहानी",
+   "reason": "autocomplete noise (कहान): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव आवेदनाथ",
+   "reason": "autocomplete noise (आवेदना): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव नंबर वन",
+   "reason": "autocomplete noise (नंबर): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव mp3",
+   "reason": "autocomplete noise (mp3): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव स्टेटस",
+   "reason": "autocomplete noise (स्टेटस): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव प्रार्थना",
+   "reason": "autocomplete noise (प्रार्थना): not a price question"
+  },
+  {
+   "q": "मध्य प्रदेश मंडी भाव अंतिम तारीख का समाचार",
+   "reason": "autocomplete noise (अंतिम तारीख): not a price question"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव अंतिम तारीख का",
+   "reason": "autocomplete noise (अंतिम तारीख): not a price question"
+  },
+  {
+   "q": "प्रतापगढ़ सोयाबीन मंडी भाव",
+   "reason": "other state/region (प्रतापगढ़), outside MP"
+  },
+  {
+   "q": "गेहूं मंडी भाव कबड्डी",
+   "reason": "autocomplete noise (कबड्ड): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव नंबर 2",
+   "reason": "autocomplete noise (नंबर): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव अंतिम तारीख का समाचार",
+   "reason": "autocomplete noise (अंतिम तारीख): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव mpya",
+   "reason": "autocomplete noise (mpya): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव कानपुर",
+   "reason": "other state/region (कानपुर), outside MP"
+  },
+  {
+   "q": "प्रयागराज गेहूं मंडी भाव",
+   "reason": "other state/region (प्रयागराज), outside MP"
+  },
+  {
+   "q": "गेहूं मंडी भाव पाठ",
+   "reason": "autocomplete noise (पाठ): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव कैसेट",
+   "reason": "autocomplete noise (कैसेट): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव कबड्डी",
+   "reason": "autocomplete noise (कबड्ड): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव क्यों हो",
+   "reason": "autocomplete noise (क्यों हो): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव नंबर 1",
+   "reason": "autocomplete noise (नंबर): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव mpya",
+   "reason": "autocomplete noise (mpya): not a price question"
+  },
+  {
+   "q": "चना भाव सीकर मंडी",
+   "reason": "other state/region (सीकर), outside MP"
+  },
+  {
+   "q": "चना मंडी भाव सोंग",
+   "reason": "autocomplete noise (सोंग): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव पाहिजे",
+   "reason": "autocomplete noise (पाहिजे): not a price question"
+  },
+  {
+   "q": "मध्य प्रदेश मंडी भाव अंतिम तारीख का",
+   "reason": "autocomplete noise (अंतिम तारीख): not a price question"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव अंतिम तारीख का समाचार",
+   "reason": "autocomplete noise (अंतिम तारीख): not a price question"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव कबड्ड",
+   "reason": "autocomplete noise (कबड्ड): not a price question"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव कहानी",
+   "reason": "autocomplete noise (कहान): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव कहाणी",
+   "reason": "autocomplete noise (कहाणी): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव mpsc",
+   "reason": "autocomplete noise (mpsc): not a price question"
+  },
+  {
+   "q": "पीलीभीत गेहूं मंडी भाव",
+   "reason": "other state/region (पीलीभीत), outside MP"
+  },
+  {
+   "q": "गेहूं मंडी भाव पाहिजे",
+   "reason": "autocomplete noise (पाहिजे): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव दिल्ली",
+   "reason": "other state/region (दिल्ली), outside MP"
+  },
+  {
+   "q": "सुमेरपुर मंडी चना क्या भाव है",
+   "reason": "other state/region (सुमेरपुर), outside MP"
+  },
+  {
+   "q": "चना मंडी भाव कैसे बना",
+   "reason": "autocomplete noise (कैसे बना): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव कहानियां",
+   "reason": "autocomplete noise (कहान): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव क्यों पराई",
+   "reason": "autocomplete noise (क्यों पराई): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव mpsc",
+   "reason": "autocomplete noise (mpsc): not a price question"
+  },
+  {
+   "q": "चना भाव मेड़ता मंडी",
+   "reason": "other state/region (मेड़ता), outside MP"
+  },
+  {
+   "q": "चना भाव सुमेरपुर मंडी",
+   "reason": "other state/region (सुमेरपुर), outside MP"
+  },
+  {
+   "q": "पाली मंडी चना भाव",
+   "reason": "other state/region (पाली), outside MP"
+  },
+  {
+   "q": "सोयाबीन मंडी भाव कबूतर",
+   "reason": "autocomplete noise (कबूतर): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव कबूतर",
+   "reason": "autocomplete noise (कबूतर): not a price question"
+  },
+  {
+   "q": "गेहूं मंडी भाव mp4",
+   "reason": "autocomplete noise (mp4): not a price question"
+  },
+  {
+   "q": "निंबाहेड़ा मंडी गेहूं का भाव",
+   "reason": "other state/region (निंबाहेड़ा), outside MP"
+  },
+  {
+   "q": "डालर चना मंडी भाव",
+   "reason": "autocomplete noise (डालर): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव कहाणी",
+   "reason": "autocomplete noise (कहाणी): not a price question"
+  },
+  {
+   "q": "चना मंडी भाव क्यों होत",
+   "reason": "autocomplete noise (क्यों होत): not a price question"
+  }
+ ],
+ "notes": "Word-matching starting point, not final. Dropped autocomplete noise (songs, stories, mp3, exam names, last-date and similar fragments that are not price questions) and other-state queries (UP, Rajasthan, Delhi). Split by crop (soybean, wheat, gram) and, within each crop, general 'today' price versus a named MP mandi; added one MP all-crops cluster, one other-crops cluster and one price-outlook cluster. Vague fragments (when, where, why, news, cross-crop pairs, cattle mandi) are orphans for manual review. Demand is relative only (autocomplete rank and Google+YouTube overlap); no format recommended, not enough evidence yet. Mandi clusters are large because each mandi name is a variant of one 'check my mandi' idea. Near-duplicate spellings kept inside the same cluster."
+}

@@ -1,0 +1,611 @@
+{
+ "topic": "irrigation-subsidy",
+ "clusters": [
+  {
+   "label_en": "Broad searches - farm machinery (krishi yantra)",
+   "label_hi": "सामान्य खोज - कृषि यंत्र",
+   "intent": "navigational",
+   "primary": "कृषि यंत्र अनुदान मध्यप्रदेश",
+   "queries": [
+    "कृषि यंत्र अनुदान मध्यप्रदेश",
+    "कृषि यंत्र अनुदान योजना",
+    "पावर वीडर कृषि यंत्र अनुदान",
+    "krishi yantra anudan madhya pradesh",
+    "कृषि यंत्र अनुदान सब्सिडी",
+    "krishi yantra anudan yojana",
+    "कृषि यंत्र योजना",
+    "कृषि यंत्र सब्सिडी",
+    "कृषि यंत्र पर सब्सिडी",
+    "कृषि यंत्र अनुदान भोपाल मध्य प्रदेश",
+    "कृषि यंत्र पर अनुदान",
+    "krishi yantra anudan",
+    "ई कृषि यंत्र अनुदान मध्य प्रदेश",
+    "सहायक कृषि यंत्र अनुदान",
+    "कृषि यंत्र अनुदान उज्जैन मध्य प्रदेश",
+    "e कृषि यंत्र अनुदान मध्यप्रदेश",
+    "कृषि यंत्र अनुदान दमोह मध्य प्रदेश",
+    "किसान कृषि यंत्र अनुदान",
+    "कृषि अनुदान योजना"
+   ]
+  },
+  {
+   "label_en": "Register or apply - farm machinery (krishi yantra)",
+   "label_hi": "पंजीयन या आवेदन - कृषि यंत्र",
+   "intent": "transactional",
+   "primary": "krishi yantra anudan form kaise bhare",
+   "queries": [
+    "krishi yantra anudan form kaise bhare",
+    "कृषि यंत्र अनुदान पोर्टल",
+    "कृषि यंत्र अनुदान आवेदन",
+    "krishi yantra anudan apply online",
+    "कृषि यंत्र अनुदान कहां",
+    "krishi yantra anudan aavedan",
+    "कृषि यंत्र पर सब्सिडी कैसे पाएं",
+    "krishi yantra anudan portal apply online",
+    "कृषि यंत्र अनुदान ऑनलाइन बिहार",
+    "krishi yantra anudan yojana apply online",
+    "ई कृषि यंत्र अनुदान पोर्टल",
+    "कृषि यंत्र अनुदान ऑनलाइन बुकिंग",
+    "ई कृषि यंत्र अनुदान पोर्टल 2025",
+    "krishi yantra anudan portal madhya pradesh",
+    "ई कृषि यंत्र अनुदान पोर्टल mp 2026",
+    "कृषि यंत्र अनुदान ऑनलाइन",
+    "e krishi yantra anudan mp online application",
+    "ई कृषि यंत्र अनुदान पोर्टल 2025 26"
+   ]
+  },
+  {
+   "label_en": "What it is and benefits - farm machinery (krishi yantra)",
+   "label_hi": "क्या है और फायदे - कृषि यंत्र",
+   "intent": "informational",
+   "primary": "krishi yantra anudan yojana kya hai",
+   "queries": [
+    "krishi yantra anudan yojana kya hai",
+    "कृषि यंत्र अनुदान क्या है",
+    "krishi yantra anudan kya hai",
+    "कृषि यंत्र अनुदान योजना क्या है",
+    "कृषि यंत्र अनुदान योजना किस लिए है",
+    "कृषि यंत्र अनुदान योजना किसके लिए है"
+   ]
+  },
+  {
+   "label_en": "Broad searches - tractor",
+   "label_hi": "सामान्य खोज - ट्रैक्टर",
+   "intent": "navigational",
+   "primary": "किसान को ट्रैक्टर पर सब्सिडी",
+   "queries": [
+    "किसान को ट्रैक्टर पर सब्सिडी",
+    "किसान ट्रैक्टर सब्सिडी",
+    "pm kisan tractor subsidy yojana",
+    "kisan tractor subsidy yojana",
+    "पीएम किसान ट्रैक्टर योजना सब्सिडी",
+    "किसान ट्रैक्टर योजना",
+    "महिला किसान ट्रैक्टर सब्सिडी",
+    "कृषि यंत्र अनुदान ट्रैक्टर सब्सिडी",
+    "किसान ट्रैक्टर सब्सिडी योजना",
+    "किसान ट्रैक्टर सब्सिडी स्कीम",
+    "kisan tractor subsidy"
+   ]
+  },
+  {
+   "label_en": "Broad searches - drip irrigation",
+   "label_hi": "सामान्य खोज - ड्रिप सिंचाई",
+   "intent": "navigational",
+   "primary": "ड्रिप सिंचाई सब्सिडी mp",
+   "queries": [
+    "ड्रिप सिंचाई सब्सिडी mp",
+    "drip irrigation subsidy in mp",
+    "drip irrigation subsidy in madhya pradesh",
+    "drip irrigation subsidy madhya pradesh",
+    "ड्रिप सिंचाई प्रणाली सरकारी सब्सिडी",
+    "ड्रिप सिंचाई सब्सिडी उत्तर प्रदेश",
+    "ड्रिप सब्सिडी",
+    "drip irrigation subsidy mp",
+    "यूपी में ड्रिप सिंचाई सब्सिडी"
+   ]
+  },
+  {
+   "label_en": "Register or apply - drip irrigation",
+   "label_hi": "पंजीयन या आवेदन - ड्रिप सिंचाई",
+   "intent": "transactional",
+   "primary": "ड्रिप सिंचाई सब्सिडी ऑनलाइन आवेदन करें",
+   "queries": [
+    "ड्रिप सिंचाई सब्सिडी ऑनलाइन आवेदन करें",
+    "drip irrigation subsidy apply online",
+    "ड्रिप सिंचाई सब्सिडी कहां",
+    "ड्रिप सिंचाई सब्सिडी आवेदना"
+   ]
+  },
+  {
+   "label_en": "What it is and benefits - drip irrigation",
+   "label_hi": "क्या है और फायदे - ड्रिप सिंचाई",
+   "intent": "informational",
+   "primary": "ड्रिप सिंचाई क्या है",
+   "queries": [
+    "ड्रिप सिंचाई क्या है",
+    "ड्रिप सिंचाई सब्सिडी कितना है",
+    "ड्रिप सिंचाई पर सब्सिडी कितनी है",
+    "ड्रिप सिस्टम की जानकारी",
+    "ड्रिप सिंचाई सब्सिडी कैलकुलेटर"
+   ]
+  },
+  {
+   "label_en": "Check status or list - farm machinery (krishi yantra)",
+   "label_hi": "स्टेटस या लिस्ट देखें - कृषि यंत्र",
+   "intent": "transactional",
+   "primary": "कृषि यंत्र अनुदान लिस्ट",
+   "queries": [
+    "कृषि यंत्र अनुदान लिस्ट",
+    "कृषि यंत्र अनुदान सूची",
+    "कृषि यंत्र अनुदान योजना लाभार्थी सूची",
+    "कृषि यंत्र अनुदान लिस्ट 2025",
+    "e krishi yantra anudan list",
+    "krishi yantra anudan list"
+   ]
+  },
+  {
+   "label_en": "Register or apply - tractor",
+   "label_hi": "पंजीयन या आवेदन - ट्रैक्टर",
+   "intent": "transactional",
+   "primary": "kisan tractor subsidy yojana apply online",
+   "queries": [
+    "kisan tractor subsidy yojana apply online",
+    "किसान ट्रैक्टर सब्सिडी कैसे बनाएं",
+    "किसान ट्रैक्टर सब्सिडी कहां है",
+    "किसान ट्रैक्टर सब्सिडी आवेदना",
+    "किसान ट्रैक्टर सब्सिडी कैसे बनाते हैं",
+    "किसान ट्रैक्टर सब्सिडी कहां पर है",
+    "ट्रैक्टर पर सब्सिडी कैसे प्राप्त करें",
+    "ट्रैक्टर पर सब्सिडी कैसे मिलती है",
+    "किसान ट्रैक्टर सब्सिडी कैसे बनाये",
+    "subsidy per tractor kaise le"
+   ]
+  },
+  {
+   "label_en": "Broad searches, with year - farm machinery (krishi yantra)",
+   "label_hi": "सामान्य खोज, साल के साथ - कृषि यंत्र",
+   "intent": "navigational",
+   "primary": "krishi yantra anudan mp 2026",
+   "queries": [
+    "krishi yantra anudan mp 2026",
+    "कृषि यंत्र अनुदान मध्यप्रदेश 2026",
+    "कृषि यंत्र अनुदान मध्यप्रदेश 2025",
+    "कृषि यंत्र अनुदान मध्यप्रदेश 2024",
+    "e कृषि यंत्र अनुदान मध्यप्रदेश 2026",
+    "krishi yantra anudan 2025",
+    "कृषि यंत्र अनुदान योजना mp 2026",
+    "e krishi yantra anudan mp 2025",
+    "e krishi yantra anudan mp 2026",
+    "krishi yantra anudan yojana mp 2025"
+   ]
+  },
+  {
+   "label_en": "Broad searches, with year - tractor",
+   "label_hi": "सामान्य खोज, साल के साथ - ट्रैक्टर",
+   "intent": "navigational",
+   "primary": "किसान ट्रैक्टर सब्सिडी योजना 2026",
+   "queries": [
+    "किसान ट्रैक्टर सब्सिडी योजना 2026",
+    "kisan tractor subsidy yojana 2025",
+    "प्रधानमंत्री किसान ट्रैक्टर योजना 2023",
+    "पीएम किसान ट्रैक्टर सब्सिडी योजना 2025",
+    "किसान ट्रैक्टर सब्सिडी योजना 2025",
+    "kisan tractor subsidy yojana 2026"
+   ]
+  }
+ ],
+ "orphans": [
+  "ड्रिप सिस्टम प्रोजेक्ट",
+  "ड्रिप सिंचाई कैसे लगाएं",
+  "कृषि यंत्र अनुदान पंजीयन कब खुलेगा",
+  "किसान ट्रैक्टर सब्सिडी कितना है",
+  "किसान को ट्रैक्टर पर कितनी सब्सिडी मिलती है",
+  "kisan tractor subsidy list",
+  "pm kisan tractor subsidy list",
+  "ड्रिप सिंचाई सब्सिडी अंतिम तारीख का",
+  "ड्रिप सिंचाई सब्सिडी कंप्लेंट"
+ ],
+ "dropped": [
+  {
+   "q": "drip irrigation subsidy in rajasthan",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान मध्यप्रदेश\""
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी राजस्थान",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in gujarat 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी कबूतर",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी आजा",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी अंतिम तारीख का समाचार",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी का",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "राजस्थान में ड्रिप सिंचाई सब्सिडी",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी मध्यप्रदेश",
+   "reason": "near-duplicate of \"ड्रिप सिंचाई सब्सिडी mp\""
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी सी",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी पर",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान कबी",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान कहा",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान आजा",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान अंतिम तारीख का समाचार",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान mp",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान मध्यप्रदेश\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान mpsc",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान मध्य प्रदेश",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान मध्यप्रदेश\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान मध्य मध्यप्रदेश",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान मध्यप्रदेश\""
+  },
+  {
+   "q": "krishi yantra anudan ka form kaise bhare",
+   "reason": "near-duplicate of \"krishi yantra anudan form kaise bhare\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान महारा",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान से",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी नंबर वन",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी आजा",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी mp3",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी मूवी",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी सॉन्ग",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर पर सब्सिडी",
+   "reason": "near-duplicate of \"किसान को ट्रैक्टर पर सब्सिडी\""
+  },
+  {
+   "q": "ड्रिप सिंचाई सब्सिडी",
+   "reason": "near-duplicate of \"ड्रिप सिंचाई सब्सिडी mp\""
+  },
+  {
+   "q": "drip irrigation subsidy apply online mp",
+   "reason": "near-duplicate of \"drip irrigation subsidy apply online\""
+  },
+  {
+   "q": "mp में ड्रिप सिंचाई सब्सिडी",
+   "reason": "near-duplicate of \"ड्रिप सिंचाई सब्सिडी mp\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान लिस्ट up",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान last date",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान कबड्ड",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान कहान",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान आजम",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान पोर्टल mp",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान पोर्टल\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान mp3",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान मूवी",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान सर",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "पीएम किसान ट्रैक्टर सब्सिडी योजना",
+   "reason": "near-duplicate of \"पीएम किसान ट्रैक्टर योजना सब्सिडी\""
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी नंबर 1",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "kisan tractor subsidy yojana mp",
+   "reason": "near-duplicate of \"kisan tractor subsidy yojana\""
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी मध्यप्रदेश",
+   "reason": "near-duplicate of \"किसान ट्रैक्टर सब्सिडी\""
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी सोंग",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "drip irrigation system subsidy in rajasthan",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "छत्तीसगढ़ में ड्रिप सिंचाई सब्सिडी",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान 2026",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान लिस्ट mp",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान लिस्ट\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान आजकी",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान योजना mp",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान योजना\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान योजना मध्य प्रदेश",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान योजना\""
+  },
+  {
+   "q": "कृषि यंत्र अनुदान में",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी नंबरी",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी सी",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "drip irrigation subsidy in karnataka 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy apply online karnataka",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "haryana drip irrigation subsidy apply online",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान last date 2026",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान लिस्ट rajasthan",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान महा",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी नंबर 3",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "किसान ट्रैक्टर सब्सिडी सा",
+   "reason": "truncated or garbled autocomplete"
+  },
+  {
+   "q": "drip irrigation subsidy in tamilnadu",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy apply online odisha",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip system subsidy in rajasthan",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान लिस्ट bihar",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र पर सब्सिडी कैसे पाएं राजस्थान",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान मंत्र",
+   "reason": "song, film, news or unrelated autocomplete noise"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान योजना up",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy",
+   "reason": "near-duplicate of \"drip irrigation subsidy mp\""
+  },
+  {
+   "q": "drip irrigation subsidy apply online maharashtra",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "krishi yantra ka anudan",
+   "reason": "near-duplicate of \"krishi yantra anudan\""
+  },
+  {
+   "q": "ई कृषि यंत्र अनुदान पोर्टल mp",
+   "reason": "near-duplicate of \"ई कृषि यंत्र अनुदान पोर्टल\""
+  },
+  {
+   "q": "kisan tractor subsidy yojana in up",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in karnataka",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in maharashtra 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy apply online karnataka last date",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "ई कृषि यंत्र अनुदान पोर्टल up",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in odisha 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy apply online tamilnadu",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान last date 2024",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "ई कृषि यंत्र अनुदान पोर्टल मध्य प्रदेश",
+   "reason": "near-duplicate of \"ई कृषि यंत्र अनुदान पोर्टल\""
+  },
+  {
+   "q": "kisan tractor subsidy yojana rajasthan",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in maharashtra",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in telangana 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान योजना 2026",
+   "reason": "near-duplicate of \"कृषि यंत्र अनुदान योजना mp 2026\""
+  },
+  {
+   "q": "krishi yantra anudan yojana rajasthan",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान ऑनलाइन राजस्थान last date 2025",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "कृषि यंत्र अनुदान योजना महाराष्ट्र",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "kisan tractor subsidy yojana bihar",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in odisha",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in andhra pradesh",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "ap drip irrigation subsidy apply online",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in uttar pradesh",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in chhattisgarh",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  },
+  {
+   "q": "drip irrigation subsidy in haryana",
+   "reason": "other state (or truncated Maharashtra/exam term), not MP"
+  }
+ ],
+ "notes": "Started from the Kisan Desk cluster.py rules and labels, then split by scheme (drip irrigation, farm machinery, tractor) crossed with what the farmer wants (apply or portal, list, deadline, what it is and amount, broad). Cleaned: songs, films, news and garbled autocomplete dropped; other states dropped; spelling and MP-suffix variants merged into the stronger query (Google plus YouTube overlap, better rank). Clusters under 3 queries are orphans. Wording-based, so a starting point only; demand is relative (autocomplete rank and Google plus YouTube overlap), no volumes, and no format is recommended (not enough evidence yet)."
+}

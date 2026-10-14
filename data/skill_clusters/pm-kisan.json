@@ -1,0 +1,394 @@
+{
+ "topic": "pm-kisan",
+ "clusters": [
+  {
+   "label_en": "PM Kisan Maandhan pension scheme",
+   "label_hi": "पीएम किसान मानधन पेंशन योजना",
+   "intent": "informational",
+   "primary": "पीएम किसान मानधन योजना",
+   "queries": [
+    "पीएम किसान मानधन योजना",
+    "पीएम किसान पेंशन",
+    "पीएम किसान मानधन योजना क्या है"
+   ]
+  },
+  {
+   "label_en": "Money or installment not received - why",
+   "label_hi": "पीएम किसान का पैसा क्यों नहीं आया",
+   "intent": "troubleshooting",
+   "primary": "पीएम किसान क्यों नहीं आ रहा है",
+   "queries": [
+    "पीएम किसान क्यों नहीं आ रहा है",
+    "पीएम किसान का पैसा क्यों नहीं आया",
+    "पीएम किसान क्यों नहीं आया",
+    "पीएम किसान की किस्त क्यों नहीं आ रही",
+    "पीएम किसान की किस्त क्यों नहीं आई",
+    "पीएम किसान किस्त क्यों नहीं आई",
+    "पीएम किसान का मैसेज क्यों नहीं आया",
+    "पीएम किसान निधि क्यों नहीं आई",
+    "pm kisan kyon nahin aaya"
+   ]
+  },
+  {
+   "label_en": "e-KYC last date and problems",
+   "label_hi": "ई-केवाईसी अंतिम तारीख और समस्या",
+   "intent": "informational / troubleshooting",
+   "primary": "pm kisan kyc antim tarikh",
+   "queries": [
+    "pm kisan kyc antim tarikh",
+    "pm kisan e kyc kitne din me update hota hai",
+    "पीएम किसान ई केवाईसी अंतिम तारीख का समाचार",
+    "pm kisan e kyc karne ke liye morpho setting",
+    "pm kisan mein i kyc ka option nahin a raha"
+   ]
+  },
+  {
+   "label_en": "e-KYC status and pending list",
+   "label_hi": "ई-केवाईसी स्टेटस और पेंडिंग लिस्ट",
+   "intent": "status check",
+   "primary": "पीएम किसान ई केवाईसी कहां",
+   "queries": [
+    "पीएम किसान ई केवाईसी कहां",
+    "pm kisan e kyc pending list village wise",
+    "पीएम किसान ई केवाईसी पोर्टल",
+    "pm kisan e kyc pending list",
+    "पीएम किसान e kyc स्थिति जांचने की प्रक्रिया",
+    "पीएम किसान ई केवाईसी कैसे चेक करें",
+    "pm kisan e kyc list",
+    "पीएम किसान केवाईसी पोर्टल",
+    "पीएम किसान ई केवाईसी आधार सीडिंग",
+    "pm kisan ekyc mandatory list",
+    "पीएम किसान pm kisan e kyc स्थिति",
+    "pm kisan e kyc kaise check kare"
+   ]
+  },
+  {
+   "label_en": "What is e-KYC",
+   "label_hi": "ई-केवाईसी क्या है",
+   "intent": "informational",
+   "primary": "pm kisan e kyc kya hai",
+   "queries": [
+    "pm kisan e kyc kya hai",
+    "pm kisan kyc kya hai",
+    "pm kisan e kyc kya hai in hindi",
+    "pm kisan e kyc ka matlab kya hota hai"
+   ]
+  },
+  {
+   "label_en": "How to do e-KYC (mobile, CSC, online)",
+   "label_hi": "ई-केवाईसी कैसे करें (मोबाइल, सीएससी, ऑनलाइन)",
+   "intent": "how-to",
+   "primary": "पीएम किसान केवाईसी",
+   "queries": [
+    "पीएम किसान केवाईसी",
+    "पीएम किसान केवाईसी कैसे करें",
+    "पीएम किसान ई केवाईसी कैसे करें मोबाइल से",
+    "पीएम किसान ई केवाईसी",
+    "पीएम किसान ई केवाईसी कैसे करें",
+    "पीएम किसान ई केवाईसी मोबाइल से कैसे करें",
+    "पीएम किसान ई केवाईसी ऑनलाइन मोबाइल नंबर",
+    "पीएम किसान ई केवाईसी सीएससी",
+    "पीएम किसान का केवाईसी कैसे करें",
+    "pm kisan e kyc online apply",
+    "पीएम किसान ई केवाईसी प्रक्रिया",
+    "पीएम किसान ई केवाईसी आवेदना",
+    "पीएम किसान ई केवाईसी मोबाइल",
+    "पीएम किसान ई केवाईसी ऑनलाइन",
+    "pm kisan e kyc kaise kare csc se",
+    "पीएम किसान ekyc कैसे करें",
+    "pm kisan e kyc mobile number",
+    "pm किसान ई केवाईसी प्रक्रिया",
+    "pm kisan wala e kyc kaise kare",
+    "पीएम किसान ई केवाईसी ऑनलाइन 2026",
+    "पीएम किसान में केवाईसी कैसे करें",
+    "pm kisan ka kyc kaise kare mobile se",
+    "pm kisan e kyc कैसे करें",
+    "पीएम किसान ई केवाईसी ऑनलाइन 2025",
+    "पीएम किसान पर ई केवाईसी कैसे करें",
+    "पीएम किसान ऑनलाइन केवाईसी",
+    "pm kisan kyc kaise kare online",
+    "pm kisan i kyc kaise karen",
+    "pm kisan e kyc कैसे करे",
+    "pm kisan ka e kyc kaise karen",
+    "पीएम किसान ई केवाईसी ऑनलाइन अप्लाई",
+    "पीएम किसान में ई केवाईसी कैसे करें"
+   ]
+  },
+  {
+   "label_en": "Change or update mobile number",
+   "label_hi": "मोबाइल नंबर बदलें या अपडेट करें",
+   "intent": "how-to",
+   "primary": "पीएम किसान में मोबाइल नंबर कैसे चेंज करें",
+   "queries": [
+    "पीएम किसान में मोबाइल नंबर कैसे चेंज करें",
+    "पीएम किसान में मोबाइल नंबर अपडेट कैसे करें",
+    "pm kisan number update",
+    "पीएम किसान में मोबाइल नंबर कैसे जोड़े",
+    "pm kisan number change",
+    "pm kisan number change kaise kare",
+    "पीएम किसान मोबाइल नंबर अपडेट"
+   ]
+  },
+  {
+   "label_en": "Helpline and complaint number",
+   "label_hi": "हेल्पलाइन और शिकायत नंबर",
+   "intent": "contact",
+   "primary": "पीएम किसान हेल्पलाइन नंबर",
+   "queries": [
+    "पीएम किसान हेल्पलाइन नंबर",
+    "पीएम किसान नंबर",
+    "पीएम किसान शिकायत नंबर",
+    "पीएम किसान हेल्पलाइन",
+    "pm kisan number",
+    "पीएम किसान हेल्पलाइन नंबर भोपाल मध्य प्रदेश",
+    "pm kisan helpline number se kaise baat kare",
+    "pm kisan helpline number 2025",
+    "pm kisan number check"
+   ]
+  },
+  {
+   "label_en": "PM Kisan app, portal and MPIN",
+   "label_hi": "पीएम किसान ऐप, पोर्टल और एमपिन",
+   "intent": "how-to",
+   "primary": "पीएम किसान पोर्टल",
+   "queries": [
+    "पीएम किसान पोर्टल",
+    "pm kisan app mpin kaise banaye",
+    "पीएम किसान मोबाइल ऐप",
+    "pm kisan mp gov in",
+    "pm kisan app kya hai",
+    "pm kisan mpin number",
+    "pm kisan me mpin kya hota hai",
+    "पीएम किसान पोर्टल योजना",
+    "mpin pm kisan",
+    "pm kisan mpin forgot"
+   ]
+  },
+  {
+   "label_en": "How to apply or register",
+   "label_hi": "आवेदन / रजिस्ट्रेशन कैसे करें",
+   "intent": "how-to",
+   "primary": "पीएम किसान ऑनलाइन कैसे करें",
+   "queries": [
+    "पीएम किसान ऑनलाइन कैसे करें",
+    "पीएम किसान आवेदन कैसे करें",
+    "पीएम किसान ऑनलाइन रजिस्ट्रेशन",
+    "पीएम किसान ऑनलाइन",
+    "पीएम किसान आवेदन",
+    "pm kisan apply kaise karen",
+    "पीएम किसान कैसे ऑनलाइन करें",
+    "पीएम किसान ऑनलाइन फॉर्म कैसे भरें",
+    "pm kisan aavedan",
+    "पीएम किसान कैसे बनाएं",
+    "पीएम किसान ऑनलाइन आवेदन",
+    "pm kisan registration mp",
+    "pm kisan online form kaise bhare",
+    "पीएम किसान आवेदन फॉर्म",
+    "pm kisan apply kaise kare",
+    "पीएम किसान रजिस्ट्रेशन नंबर कैसे निकाले",
+    "पीएम किसान कैसे अप्लाई करें",
+    "pm kisan आवेदन"
+   ]
+  },
+  {
+   "label_en": "How much money per year",
+   "label_hi": "कितना पैसा मिलता है",
+   "intent": "informational",
+   "primary": "पीएम किसान कितना मिलेगा",
+   "queries": [
+    "पीएम किसान कितना मिलेगा",
+    "pm kisan kitna paisa milta hai",
+    "पीएम किसान कितना पैसा मिलेगा"
+   ]
+  },
+  {
+   "label_en": "When will the installment come",
+   "label_hi": "किस्त कब आएगी",
+   "intent": "informational",
+   "primary": "पीएम किसान का पैसा कब आएगा",
+   "queries": [
+    "पीएम किसान का पैसा कब आएगा",
+    "पीएम किसान पैसा कब आएगा",
+    "पीएम किसान कब आएगी",
+    "पीएम किसान कितना तारीख को मिलेगा",
+    "पीएम किसान सम्मान निधि 24वीं किस्त",
+    "pm kisan kab milega",
+    "पीएम किसान आज कितने बजे आएगी",
+    "पीएम किसान की किस्त कब आएगी",
+    "पीएम किसान कब डालेगी",
+    "पीएम किसान सम्मन निधि कब आएगी",
+    "पीएम किसान कब आएगा",
+    "पीएम किसान कितना तारीख को आएगा",
+    "पीएम किसान कितना तारीख को डालेगा",
+    "पीएम किसान संबंधी कब आएगी",
+    "पीएम किसान कब तक मिलेगा",
+    "पीएम किसान का पैसा कब मिलेगा",
+    "पीएम किसान कब मिलेगा",
+    "pm kisan kitna tarikh ko hai",
+    "पीएम किसान योजना कब तक आएगा",
+    "पीएम किसान पैसा कब मिलेगा",
+    "पीएम किसान कब मिलेगी",
+    "पीएम किसान सम्मान निधि 23वीं किस्त",
+    "पीएम किसान का पैसा कब तक आएगा",
+    "पीएम किसान कब डालेगा",
+    "पीएम किसान कितना बजे आएगी",
+    "pm kisan kitna tarikh ko dega",
+    "पीएम किसान योजना कब मिलेगी",
+    "पीएम किसान सम्मान निधि कब आएगी",
+    "पीएम किसान कब तक आएगा",
+    "पीएम किसान सम्मान निधि किस्त",
+    "पीएम किसान कब पैसा आएगा",
+    "पीएम किसान की 24वीं किस्त",
+    "pm kisan kitna tarikh ko aaega"
+   ]
+  },
+  {
+   "label_en": "Beneficiary list and status check",
+   "label_hi": "लाभार्थी लिस्ट और स्टेटस चेक",
+   "intent": "status check",
+   "primary": "पीएम किसान कैसे चेक करें",
+   "queries": [
+    "पीएम किसान कैसे चेक करें",
+    "पीएम किसान लिस्ट",
+    "pm kisan kahan se check kare",
+    "पीएम किसान कैसे देखें",
+    "पीएम किसान लिस्ट कैसे चेक करें",
+    "पीएम किसान कैसे चेक करें स्टेटस",
+    "pm kisan kahan se check karen",
+    "पीएम किसान लिस्ट 2026",
+    "पीएम किसान लिस्ट कैसे देखें",
+    "pm kisan kahan se check hota hai",
+    "पीएम किसान लिस्ट चेक",
+    "पीएम किसान स्टेटस कैसे चेक करें",
+    "पीएम किसान आवेदन की स्थिति",
+    "पीएम किसान सम्मान निधि चेक मोबाइल नंबर",
+    "पीएम किसान पोर्टल लिस्ट",
+    "pm kisan list kaise check karen",
+    "पीएम किसान पैसा कैसे चेक करें",
+    "pm kisan kaise dekhe",
+    "पीएम किसान लिस्ट में नाम चेक",
+    "pm kisan list mein naam kaise check karen",
+    "pm kisan aavedan status kaise check kare",
+    "पीएम किसान स्टेटस",
+    "pm kisan list"
+   ]
+  },
+  {
+   "label_en": "Today's news and updates",
+   "label_hi": "आज की खबर और अपडेट",
+   "intent": "news",
+   "primary": "पीएम किसान आज की न्यूज़",
+   "queries": [
+    "पीएम किसान आज की न्यूज़",
+    "पीएम किसान अपडेट",
+    "पीएम किसान आज का न्यूज़",
+    "पीएम किसान आज की ताजा खबर",
+    "पीएम किसान आज का ताजा खबर",
+    "पीएम किसान आज तक",
+    "pm किसान आज का अपडेट",
+    "पीएम किसान आज का समाचार",
+    "पीएम किसान लाइव न्यूज़",
+    "aaj tak pm kisan",
+    "पीएम किसान आज की खबर"
+   ]
+  },
+  {
+   "label_en": "PM Kisan in Madhya Pradesh",
+   "label_hi": "मध्य प्रदेश में पीएम किसान",
+   "intent": "informational",
+   "primary": "पीएम किसान मध्य प्रदेश",
+   "queries": [
+    "पीएम किसान मध्य प्रदेश",
+    "पीएम किसान mp",
+    "pm kisan mp",
+    "पीएम किसान मंदसौर मध्य प्रदेश",
+    "pm kisan madhya pradesh",
+    "पीएम किसान निधि मध्य प्रदेश",
+    "पीएम किसान योजना मध्य प्रदेश",
+    "पीएम किसान कल्याण मध्य प्रदेश",
+    "pm kisan yojana madhya pradesh"
+   ]
+  },
+  {
+   "label_en": "What is PM Kisan scheme",
+   "label_hi": "पीएम किसान योजना क्या है",
+   "intent": "informational",
+   "primary": "पीएम किसान",
+   "queries": [
+    "पीएम किसान",
+    "पीएम किसान सम्मान निधि",
+    "पीएम किसान क्या है",
+    "पीएम किसान योजना",
+    "pm kisan क्या है",
+    "pm kisan kya hai in hindi",
+    "पीएम किसान सम्मान निधि योजना",
+    "पीएम किसान योजना क्या है",
+    "pm kisan kaha se suru hua",
+    "पीएम किसान जानकारी",
+    "पीएम किसान सम्मान योजना",
+    "पीएम किसान योजना क्या है इन हिंदी",
+    "pm kisan kya hota hai",
+    "पीएम किसान निधि"
+   ]
+  }
+ ],
+ "orphans": [
+  "पीएम किसान मोदी",
+  "पीएम किसान ऑनलाइन सुझाव",
+  "पीएम किसान कब तक चलेगा",
+  "पीएम किसान पैसा",
+  "pm kisan kahan hai",
+  "pm kisan kahan milega"
+ ],
+ "dropped": [
+  {
+   "q": "पीएम किसान पीएम किसान",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "पीएम किसान ई केवाईसी mp3",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "पीएम किसान हेल्पलाइन नंबर उत्तर प्रदेश",
+   "reason": "other state"
+  },
+  {
+   "q": "पीएम किसान ई केवाईसी mpsc",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "pm kisan label kya hai",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "pm kisan q",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "पीएम किसान में",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "पीएम किसान हेल्पलाइन नंबर राजस्थान",
+   "reason": "other state"
+  },
+  {
+   "q": "pm kisan. गवर्नर ई केवाईसी में",
+   "reason": "noise or garbled autocomplete"
+  },
+  {
+   "q": "पीएम किसान हेल्पलाइन नंबर लखनऊ उत्तर प्रदेश",
+   "reason": "other state"
+  },
+  {
+   "q": "pm kisan helpline number odisha",
+   "reason": "other state"
+  },
+  {
+   "q": "pm kisan e kyc कशी करावी",
+   "reason": "Marathi, not Hindi/Hinglish"
+  }
+ ],
+ "notes": "Word-matching starting point, not a final plan; checked by eye. Rules applied in priority order: Maandhan pension split out, then not-received, e-KYC (last date/problems, status/pending list, what is, how-to), mobile number change, helpline, app/portal/MPIN, apply/register, amount, when-will-it-come, list/status check, news, MP-specific, general what-is. Hindi, Hinglish and spelling variants (kyc/ekyc/i kyc, kab/कब) were kept in the same cluster. Dropped other-state helplines, a Marathi query and garbled or noise autocomplete. Primary = best autocomplete rank, preferring Google+YouTube overlap; demand is relative only, no volume data. Format recommendation: not enough evidence yet. Orphans need manual review. Bare brand queries were put in the what-is cluster. Large e-KYC how-to and when clusters may need splitting by sub-intent."
+}
