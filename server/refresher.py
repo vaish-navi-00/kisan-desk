@@ -38,6 +38,27 @@ def _summary(stdout):
     keys = ("news:", "searches:", "trends:", "clusters:", "youtube", "instagram:")
     return "; ".join(l.strip()[:90] for l in stdout.splitlines() if l.strip().startswith(keys))[:400]
 
+def _press(tmp):
+    """Reads this week's Krishak Doot PDF with Claude, only when it is a PDF we have not read before (the job checks its fingerprint)."""
+    _set(message="Reading the weekly Krishak Doot paper (a few minutes)")
+    try:
+        seen = os.path.join(tmp, "seen.json")
+        json.dump({"press": [{"pdf_sha": d["data"].get("pdf_sha", "")} for d in store.all_docs("press")]}, open(seen, "w", encoding="utf-8"))
+        env = dict(_env(), ANTHROPIC_API_KEY=os.environ["ANTHROPIC_API_KEY"])  # only this child gets the key
+        if os.environ.get("PRESS_MODEL"):
+            env["PRESS_MODEL"] = os.environ["PRESS_MODEL"]
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "jobs", "press_krishakdoot.py"), "--out", tmp, "--seen", seen],
+                           capture_output=True, text=True, timeout=900, env=env, cwd=ROOT)
+        files = sorted(glob.glob(os.path.join(tmp, "krishakdoot_*.json")))
+        if files:
+            importer.import_data(json.load(open(files[-1], encoding="utf-8")))
+            return "; new Krishak Doot issue added"
+        if "already read" in p.stdout:
+            return "; Krishak Doot unchanged"
+        return "; Krishak Doot could not be read this time"
+    except Exception:
+        return "; Krishak Doot skipped"
+
 def _run():
     try:
         tmp = tempfile.mkdtemp(prefix="kd_")
@@ -67,6 +88,8 @@ def _run():
                 note += "; Krishak Jagat headlines added"
         except Exception:
             note += "; Krishak Jagat skipped"
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            note += _press(tmp)
         if note.startswith("news: 0") and "trends: unavailable" in note:
             _set(state="error", finished=_now(), message="the news and trends sources could not be reached from the server, so nothing new was added")
             return
