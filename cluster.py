@@ -6,7 +6,10 @@ Input : the per-topic query documents from refresh.py ({topic, seeds, items:[{q,
 Output: one document per pillar: {topic, label_en, label_hi, clusters:[{id, label_en, label_hi, intent, funnel,
         format, primary, support, n, demand}], kept, dropped}.
 Clusters are a reading aid built from autocomplete text. They are not search volumes."""
-import re
+import os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import textmatch as TM  # whole-word Hindi/English matching (stdlib only)
 
 PILLARS = {
     "bhavantar": ("Bhavantar scheme", "भावांतर योजना"),
@@ -31,7 +34,7 @@ RULES = [
     ("status", "Check status or list", "स्टेटस या लिस्ट देखें", "transactional", "BOFU", "reel",
      r"चेक|स्टेटस|status|लिस्ट|\blist\b|सूची|देखें|निकाल|check|पॉलिसी नंबर"),
     ("money", "When will the money come", "पैसा कब आएगा", "informational", "BOFU", "reel",
-     r"किस्त|पैसा|पैसे|राशि|मुआवजा|कब आएगा|कब आएगी|कब मिलेगा|कब मिलेगी|कब डालेगा|कब डालेगी|कब तक आएगा|kitna paisa|kab milega|मॉडल रेट"),
+     r"किस्त|पैसा|पैसे|राशि|मुआवजा|कब आएगा|कब आएगी|कब मिलेगा|कब मिलेगी|कब डालेगा|कब डालेगी|कब तक आएगा|kitna paisa|kab milega"),
     ("deadline", "Dates and deadlines", "तारीख और अंतिम तिथि", "informational", "BOFU", "post",
      r"अंतिम तारीख|अंतिम दिनांक|antim|last date|कब तक|कब से|कब है|कब शुरू|कब खुलेगा|कब होगी|कब चलेगी|kab se"),
     ("apply", "Register or apply", "पंजीयन या आवेदन", "transactional", "BOFU", "carousel",
@@ -53,19 +56,31 @@ RULES = [
 ]
 GENERAL = ("general", "Broad searches", "सामान्य खोज", "navigational", "TOFU", "post")
 
-JUNK = re.compile(r"mp3|गाना|गाने|मूवी|सॉन्ग|song|पिक्चर|कबड्डी|कबूतर|कैसेट|कहानी|नंबर वन|लिस्टर|आवेदनाथ|कहान|आजा|आजचा|आजचे|"
-                  r"कबाब|सब्जी|रेसिपी|मसाला|खाएं|खाना|प्रोटीन|protein|kyu nahi khana|बनाते|सीतापुर|मैनपुरी|"
-                  r"राजस्थान|rajasthan|gujarat|गुजरात|उत्तर प्रदेश|यूपी|\bup\b|delhi|दिल्ली|maharashtra|महाराष्ट्र|bihar|बिहार|हरियाणा|पंजाब|"
-                  r"कोटा|प्रतापगढ़|उत्तर प्रदेश|आजा|क्योंकि|आवेदना|न्यूज़|ताजा खबर|समाचार|आज का न्यूज़|"
-                  r"नंबर\s?\d|नंबरी|\d+\s?नंबर|karnataka|कर्नाटक|birsa|भामाशाह|फ्री", re.I)
+# Searches that are not about farming in MP. Whole words, so "खाना" (food) is junk but "कारखाना" (factory) is not.
+# Not here on purpose: "बनाते" (जैविक खाद कैसे बनाते हैं is a farm search) and "कोटा" (also means a fertiliser quota).
+JUNK_WORDS = TM.compile_words([
+    "mp3", "गाना", "गाने", "मूवी", "सॉन्ग", "song", "पिक्चर", "कबड्डी", "कबूतर", "कैसेट", "कहानी", "नंबर वन", "लिस्टर", "आवेदनाथ",
+    "आजा", "आजचा", "आजचे", "कबाब", "सब्जी", "रेसिपी", "मसाला", "खाएं", "खाना", "प्रोटीन", "protein", "kyu nahi khana", "सीतापुर",
+    "मैनपुरी", "राजस्थान", "rajasthan", "gujarat", "गुजरात", "उत्तर प्रदेश", "यूपी", "up", "delhi", "दिल्ली", "maharashtra",
+    "महाराष्ट्र", "bihar", "बिहार", "हरियाणा", "पंजाब", "प्रतापगढ़", "क्योंकि", "आवेदना", "न्यूज़", "ताजा खबर", "समाचार",
+    "आज का न्यूज़", "नंबरी", "karnataka", "कर्नाटक", "birsa", "भामाशाह", "फ्री"])
+JUNK_PATTERNS = re.compile(r"नंबर\s?\d|\d+\s?नंबर")
+
+
+def _junk(q):
+    return bool(JUNK_WORDS.search(q) or JUNK_PATTERNS.search(q))
+
+
 MONEY_TOPICS = {"bhavantar", "pm-kisan", "crop-insurance", "kisan-portal", "msp-procure", "irrigation-subsidy"}
 NUM = re.compile(r"\d{3,}")
-OK_TAIL = {"है", "हैं", "हो", "का", "की", "के"}
+# Real short words that can end a search; other 1-2 letter endings are cut-off autocomplete ("किसान क").
+OK_TAIL = {"है", "हैं", "हो", "का", "की", "के", "कब", "तक", "से", "को", "ने", "पर", "में", "ही", "भी", "जी", "दो", "या", "व"}
 STOP = {"का", "की", "के", "में", "से", "को", "है", "हैं", "kya", "ka", "ki", "ke", "me", "mein", "mp", "एमपी", "मध्य", "प्रदेश", "मध्यप्रदेश"}
 DEV = re.compile(r"[ऀ-ॿ]")
 
 
 def _norm(q):
+    q = TM.norm(q)
     q = re.sub(r"[^\w\sऀ-ॿ]", " ", q.lower())
     q = q.replace("soyabean", "soybean").replace("gehu", "गेहूं")
     return " ".join(q.split())
@@ -88,10 +103,14 @@ def _weight(it):
     return both / (1 + 0.1 * max(0, int(it.get("rank", 5)) - 1))
 
 
+RULE_RX = {r[0]: TM.word_start(r[6]) for r in RULES}   # word start: "भाव" not in "प्रभाव", "रोग" not in "आरोग्य"
+DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
 def classify(q, topic=""):
     for rid, en, hi, intent, funnel, fmt, rx in RULES:
-        if re.search(rx, q, re.I):
-            if rid == "money" and topic not in MONEY_TOPICS:  # "when will it come" only makes sense for payments
+        if RULE_RX[rid].search(q):
+            if rid == "money" and topic not in MONEY_TOPICS and topic != "discovered":  # "when will it come" only makes sense for payments
                 return None if topic != "fertiliser" else next(r[:6] for r in RULES if r[0] == "shortage")
             return rid, en, hi, intent, funnel, fmt
     return GENERAL
@@ -101,8 +120,9 @@ def cluster_topic(doc):
     seen, kept, dropped = {}, [], 0
     seeds = [_norm(s) for s in doc.get("seeds", [])]
     for it in doc.get("items", []):
-        q = " ".join(str(it.get("q", "")).split())
-        if not q or JUNK.search(q) or _truncated(q) or any(not re.fullmatch(r"20[2-3]\d", n) for n in NUM.findall(q)):
+        q = " ".join(TM.norm(it.get("q", "")).split())
+        years_ok = all(re.fullmatch(r"20[2-3]\d", n.translate(DEV_DIGITS)) for n in NUM.findall(q))   # "२०२६" is a year too
+        if not q or _junk(q) or _truncated(q) or not years_ok:
             dropped += 1
             continue
         k = _key(q)
@@ -112,13 +132,13 @@ def cluster_topic(doc):
             dropped += 1
             continue
         seen[k] = it
-    kept = list(seen.values())
-    groups = {}
-    for it in kept:
+    kept, groups = [], {}
+    for it in seen.values():
         c = classify(it["q"], doc["topic"])
         if c is None:
             dropped += 1
             continue
+        kept.append(it)   # counted once: kept + dropped = items in
         rid, en, hi, intent, funnel, fmt = c
         g = groups.setdefault(rid, {"id": rid, "label_en": en, "label_hi": hi, "intent": intent, "funnel": funnel,
                                     "format": fmt, "items": []})
@@ -128,7 +148,7 @@ def cluster_topic(doc):
     if doc["topic"] == "mandi-price" and "price" in groups and len(groups["price"]["items"]) > 25:
         base = groups.pop("price")  # SearchFit rule: split oversized clusters (here by crop)
         for cid, en, hi, rx in CROPS:
-            part = [i for i in base["items"] if re.search(rx, i["q"], re.I)]
+            part = [i for i in base["items"] if TM.word_start(rx).search(i["q"])]   # "चना" not in "सूचना"
             base["items"] = [i for i in base["items"] if i not in part]
             if part:
                 groups["price-" + cid] = dict(base, id="price-" + cid, label_en=("Other mandi prices" if cid == "other" else en + " mandi prices"), label_hi=hi + (" भाव" if cid == "other" else " मंडी भाव"), items=part)

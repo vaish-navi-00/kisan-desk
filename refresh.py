@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yt_evidence  # measured YouTube evidence per cluster (needs YOUTUBE_API_KEY)
 import skill_clusters  # clusters made by the SearchFit skill, with demand recomputed here
 import cluster  # keyword clustering (SearchFit method), see cluster.py
+import textmatch as TM  # whole-word Hindi/English keyword matching
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 TODAY = dt.datetime.now(IST).date().isoformat()
@@ -46,29 +47,54 @@ NEWS_QUERIES = [
     ("site:bhaskar.com मध्य प्रदेश किसान", "hi"), ("site:bhaskar.com मध्यप्रदेश किसान", "hi"),
     ("site:bhaskar.com मध्य प्रदेश मंडी भाव", "hi"), ("site:bhaskar.com मध्य प्रदेश खेती फसल", "hi"),
 ]
-MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "madhya pradesh", " mp ", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर",
+MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "madhya pradesh", "mp", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर",
             "रीवा", "नीमच", "मंदसौर", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा", "नर्मदापुरम", "होशंगाबाद", "छिंदवाड़ा", "बैतूल",
             "खरगोन", "खंडवा", "धार", "झाबुआ", "सतना", "कटनी", "शिवपुरी", "गुना", "अशोकनगर", "टीकमगढ़", "छतरपुर", "दमोह", "बालाघाट", "मोहन यादव", "भावांतर"]
-# Whole words only: "धार" must not match inside "आधार" or "धार्मिक", nor "एमपी" inside "एमपीएल". Python's \b treats
-# Hindi vowel signs as word breaks, so any Devanagari or word character next to the term counts as "same word".
-_WORD = r"[\w\u0900-\u097F]"
-_MP_RE = re.compile(r"(?<!" + _WORD + r")(?:" + "|".join(re.escape(t.strip()) for t in sorted(MP_TERMS, key=len, reverse=True))
-                    + r")(?!" + _WORD + r")", re.IGNORECASE)
+# Strict whole words (no endings): "धार" must not match "आधार", "धार्मिक" or "धारा", nor "एमपी" inside "एमपीएल".
+_MP_RE = TM.compile_words(MP_TERMS, endings=False)
+# Words that are also ordinary words, removed before matching: "दो गुना" (twice), "Kerala MP" (member of parliament).
+_NOT_PLACE = re.compile(r"(?:दो|तीन|चार|पांच|पाँच|दस|सौ|कई|\d+)\s*गुना|"
+                        r"\b(?:bjp|congress|aap|tmc|dmk|sp|bsp|ncp|rjd|jdu|lok sabha|rajya sabha|former|ex|sitting|local|"
+                        r"kerala|punjab|bihar|rajasthan|gujarat|maharashtra|karnataka|haryana|delhi|up|odisha|assam|bengal)[\s-]+mp\b", re.I)
+# Bhavantar alone also names Haryana's scheme: it counts for MP only if no other state is named.
+_OTHER_STATE = TM.compile_words(["हरियाणा", "राजस्थान", "गुजरात", "महाराष्ट्र", "पंजाब", "बिहार", "उत्तर प्रदेश", "छत्तीसगढ़",
+                                 "haryana", "rajasthan", "gujarat", "maharashtra", "punjab", "bihar", "uttar pradesh", "chhattisgarh"])
 
 
 def is_mp(text):
     """True if the text names Madhya Pradesh, an MP district or MP-only terms as a whole word."""
-    return bool(_MP_RE.search(text or ""))
+    t = _NOT_PLACE.sub(" ", TM.norm(text))
+    hits = {m.group(0) for m in _MP_RE.finditer(t)}
+    if hits == {"भावांतर"} and _OTHER_STATE.search(t):
+        return False
+    return bool(hits)
+
+
 TAGS = [
     ("procurement", ["खरीदी", "उपार्जन", "एमएसपी", "msp", "procurement", "पंजीयन", "समर्थन मूल्य"]),
-    ("scheme", ["योजना", "भावांतर", "सब्सिडी", "अनुदान", "सम्मान निधि", "scheme", "subsidy", "लाभ"]),
-    ("inputs", ["खाद", "डीएपी", "dap", "यूरिया", "urea", "बीज", "fertili", "उर्वरक"]),
+    ("scheme", ["योजना", "भावांतर", "सब्सिडी", "अनुदान", "सम्मान निधि", "scheme", "subsidy", "लाभ", "लाभार्थी"]),
+    ("inputs", ["खाद", "डीएपी", "dap", "यूरिया", "urea", "बीज", "fertili*", "उर्वरक"]),
     ("pest", ["कीट", "रोग", "इल्ली", "मोजेक", "pest", "disease", "टिड्डी"]),
     ("weather", ["बारिश", "मौसम", "ओला", "पाला", "imd", "बाढ़", "सूखा", "weather", "rain"]),
-    ("market", ["मंडी", "भाव", "दाम", "rate", "price", "कीमत"]),
+    ("market", ["मंडी", "मंडियों", "भाव", "दाम", "rate", "price", "कीमत"]),
 ]
+TAG_RX = [(name, TM.compile_words(words)) for name, words in TAGS]   # whole words: "बीजेपी" is not "बीज", "corporate" not "rate"
+
+
+def news_key(title):
+    """Same headline, same key. Keeps Hindi vowel signs (plain \\W drops them, so "का भाव गिरा" = "की भाव गिरी")."""
+    return re.sub(r"[^\w\u0900-\u0963\u0966-\u097F]+", "", TM.norm(title).lower())[:80]
+
+
+def tag_of(title):
+    t = TM.norm(title)
+    return next((name for name, rx in TAG_RX if rx.search(t)), "other")
+
+
+
 AGRI = ["किसान", "मंडी", "फसल", "खेती", "सोयाबीन", "गेहूं", "धान", "चना", "खाद", "कृषि", "kisan", "mandi", "crop", "farmer", "soybean",
-        "wheat", "fertili", "msp", "भावांतर", "अनाज", "मक्का", "प्याज", "लहसुन"]
+        "wheat", "fertili*", "msp", "भावांतर", "अनाज", "मक्का", "प्याज", "लहसुन"]
+AGRI_RX = TM.compile_words(AGRI)   # whole words: "धान" is not in "प्रधानमंत्री", "चना" not in "सूचना"
 
 
 def norm(s): return " ".join(str(s).split()).strip()
@@ -109,22 +135,17 @@ def fetch_news():
             src = (it.find("source").text if it.find("source") is not None else "") or ""
             if src and title.endswith(" - " + src):
                 title = title[: -len(src) - 3]
-            title = norm(title)
-            low = " " + title.lower() + " "
+            title = norm(TM.norm(title))
             if not title or not is_mp(title):
                 continue
             try:
                 d = parsedate_to_datetime(it.findtext("pubDate")).astimezone(IST).date().isoformat()
             except Exception:
                 d = TODAY
-            key = re.sub(r"\W+", "", title.lower())[:60]
+            key = news_key(title)
             if key in seen:
                 continue
-            tag = "other"
-            for name, words in TAGS:
-                if any(w in low for w in words):
-                    tag = name
-                    break
+            tag = tag_of(title)
             doc = {"title": title, "source": src, "date": d, "tag": tag, "url": it.findtext("link") or "", "added": TODAY}
             seen[key] = True
             out.append((d + "-" + hashlib.sha1(key.encode()).hexdigest()[:10], doc))
@@ -148,7 +169,7 @@ def fetch_trends(geo="IN-MP"):
                          "url": n.findtext("ht:news_item_url", "", ns)})
         blob = (title + " " + " ".join(n["title"] for n in news)).lower()
         items.append({"title": title, "traffic": norm(it.findtext("ht:approx_traffic", "", ns)), "news": news,
-                      "agri": any(a in blob for a in AGRI)})
+                      "agri": TM.has(AGRI_RX, blob)})
     return {"date": TODAY, "geo": geo, "items": items[:40]}
 
 
@@ -167,7 +188,12 @@ SEEDS = {
 }
 EXPAND = ["", " क्या है", " कैसे", " कब", " कितना", " कहाँ", " क्यों", " ऑनलाइन", " लिस्ट", " आवेदन", " हेल्पलाइन", " नंबर",
           " आज", " अंतिम तारीख", " mp", " मध्य प्रदेश", " क", " म", " स", " प"]
-QWORDS = ["क्या", "कैसे", "कब", "कितना", "कितने", "कहाँ", "कहां", "क्यों", "कौन", "किसे", "कैसा", "?"]
+QWORDS = ["क्या", "कैसे", "कब", "कितना", "कितने", "कहाँ", "कहां", "क्यों", "कौन", "किसे", "कैसा"]
+Q_RX = TM.compile_words(QWORDS, endings=False)   # "कब" is a question word; "कबड्डी" and "कबाड़" are not
+
+
+def is_question(q):
+    return "?" in q or TM.has(Q_RX, q)
 
 # ---------------- discovered searches: not limited to the topic list above ----------------
 # Starting points that do not depend on our guesses: broad roots with each letter (what autocomplete offers for
@@ -407,7 +433,7 @@ def fetch_queries(prev, news=()):
         items = []
         for q, d in found[t].items():
             o = old.get(q, {})
-            items.append({"q": q, "kind": "question" if any(w in q for w in QWORDS) else "search", "src": d["src"], "rank": d["rank"],
+            items.append({"q": q, "kind": "question" if is_question(q) else "search", "src": d["src"], "rank": d["rank"],
                           "first": o.get("first", TODAY), "last": TODAY, "days": o.get("days", 0) + (0 if o.get("last") == TODAY else 1)})
             if t == "discovered":
                 items[-1]["near"] = near_topic(q)

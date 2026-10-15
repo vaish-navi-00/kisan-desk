@@ -1,8 +1,12 @@
 """Turns a refresh_*.json (or a krishakdoot_*.json / jagat headline file) into stored documents.
 Mirrors the checks the page's own importer does, so the server can import without anyone opening the page."""
-import re, datetime as dt
+import re, unicodedata, datetime as dt
 import store
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+def _title_key(t):
+    return " ".join(unicodedata.normalize("NFC", str(t or "")).split())
+
 
 def S(v, n):
     return v[:n] if isinstance(v, str) else ""
@@ -50,10 +54,12 @@ def import_data(d):
     if not isinstance(d.get("news"), list) or not isinstance(d.get("queries"), list):
         raise ValueError("not a refresh file")
     cnt = {"news": 0, "queries": 0, "clusters": 0, "press": 0, "posts": 0}
+    # A headline already stored keeps its id, so changing how refresh.py makes ids never shows a story twice.
+    have = {_title_key(x["data"].get("title")): x["id"] for x in store.all_docs("news", None, False, 5000)} if d["news"] else {}
     for n in d["news"][:200]:
         if not isinstance(n, dict) or not n.get("title") or not re.match(r"^[\w-]{1,60}$", str(n.get("id", ""))):
             continue
-        store.put("news", str(n["id"]), {"title": S(n["title"], 300), "source": S(n.get("source"), 80), "date": S(n.get("date"), 10), "tag": S(n.get("tag"), 20), "url": url(n.get("url")), "added": S(n.get("added"), 10)}); cnt["news"] += 1
+        store.put("news", have.get(_title_key(S(n["title"], 300)), str(n["id"])), {"title": S(n["title"], 300), "source": S(n.get("source"), 80), "date": S(n.get("date"), 10), "tag": S(n.get("tag"), 20), "url": url(n.get("url")), "added": S(n.get("added"), 10)}); cnt["news"] += 1
     for q in d["queries"][:20]:
         if not isinstance(q, dict) or not re.match(r"^[\w-]{1,40}$", str(q.get("topic", ""))) or not isinstance(q.get("items"), list):
             continue

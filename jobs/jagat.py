@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 BASE = "https://www.krishakjagat.org"
 CATS = [("news", "state"), ("government-schemes", "scheme"), ("crop-cultivation", "other"), ("national-news", "other"), ("farming-solution", "other"), ("animal-husbandry", "other")]
 UA = "KisanDeskBot/1.0 (agri content research; headlines only)"
-from refresh import is_mp  # whole-word MP place matching, shared with the news feed
+from refresh import is_mp, tag_of  # whole-word place and topic matching, shared with the news feed
 
 def parse(page_html, cat):
     out = []
@@ -27,7 +27,6 @@ def parse(page_html, cat):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); a = ap.parse_args()
-    from refresh import TAGS  # same topic tags as the rest of the page
     rp = urllib.robotparser.RobotFileParser(BASE + "/robots.txt")
     try: rp.set_url(BASE + "/robots.txt"); rp.read()
     except Exception: pass
@@ -47,9 +46,7 @@ def main():
     for it in items:
         if it["pid"] in seen or not (it["mp"] or it["cat"] == "government-schemes"):
             continue
-        seen.add(it["pid"]); low = " " + it["title"].lower() + " "; tag = "other"
-        for name, words in TAGS:
-            if any(w in low for w in words): tag = name; break
+        seen.add(it["pid"]); tag = tag_of(it["title"])
         news.append({"id": "kj-" + it["pid"], "title": it["title"], "source": "Krishak Jagat", "date": it["date"], "tag": tag, "url": it["url"], "added": today})
     news.sort(key=lambda n: n["date"], reverse=True)
     json.dump({"date": today, "news": news[:80], "queries": []}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
