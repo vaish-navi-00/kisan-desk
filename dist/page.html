@@ -205,7 +205,7 @@ button.pillar small{color:var(--muted)}
   <section class="tab" id="pane-today" role="tabpanel" aria-labelledby="tab-today">
     <div class="cmp" id="snap" aria-label="Snapshot"></div>
     <div class="panel" data-fold="open">
-      <div class="panel-head"><h2>Trending in MP now</h2><p class="hint" id="tr-hint"></p></div>
+      <div class="panel-head"><h2>MP news now</h2><p class="hint" id="tr-hint"></p></div>
       <div class="strip" id="trends"></div>
     </div>
     <div class="panel" data-fold="open">
@@ -900,8 +900,8 @@ var A=(function(){
     function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
     var dl=S.schemes.filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')}).map(function(s){return{s:s,d:dayDiff(s.deadline)}}).filter(function(x){return x.d>=0}).sort(function(a,b){return a.d-b.d})[0];
     kpi('Next deadline',dl?(dl.d===0?'Today':dl.d+' day'+(dl.d===1?'':'s')):'—',dl?dl.s.name:'None coming up');
-    var tr=S.trends&&S.trends.items||[];
-    kpi('Farm trends',String(tr.filter(function(i){return i.agri}).length),'of '+tr.length+' trending in MP');
+    var mp=mpNews();
+    kpi('MP news',String(mp.length),'in 3 days, '+mp.filter(isBhaskar).length+' from Dainik Bhaskar');
     var cov=S.queries.length?A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()):[];
     /* A topic people are searching for comes before one that is only in the news; the text says which of the two made it a gap. */
     var gaps=cov.filter(function(c){return c.status==='gap'}),gap=gaps.filter(function(c){return c.questions>0})[0]||gaps[0];
@@ -1136,20 +1136,20 @@ var A=(function(){
       return[h('span',{lang:'hi'},i.q,h('span',{class:'note',text:' · '+i.topic})),links,h('span',{lang:'hi',text:(i.paa||[]).slice(0,4).join(' · ')||'none shown'})];
     }),'No Google results for this topic.');
   }
+  /* MP news panel (replaced Google Trends, whose "MP" feed was all-India): newest first, Dainik Bhaskar first within a day. */
+  function isBhaskar(n){return /bhaskar/i.test(String(n.source||''))||/भास्कर/.test(String(n.source||''))}
+  function mpNews(){var c=A.addDays(today(),-3);return S.news.filter(function(n){return String(n.date||'')>=c}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||(isBhaskar(b)?1:0)-(isBhaskar(a)?1:0)})}
   function renderTrends(){
     var box=$('trends');clear(box);
-    var t=S.trends,items=t&&Array.isArray(t.items)?t.items:[];
-    $('tr-hint').textContent=t?'Google Trends, MP, '+(t.date||'')+'. Farm-related ones come first. Most trends are not about farming, so use only the ones that fit.':'Import a refresh file to see what is trending.';
-    if(!items.length){box.appendChild(h('p',{class:'empty',text:'No trends yet.'}));return}
-    items=items.slice().sort(function(x,y){return (y.agri?1:0)-(x.agri?1:0)});
-    var cap=S.showAllTrends?12:4;
-    items.slice(0,cap).forEach(function(i){
-      var n=Array.isArray(i.news)?i.news[0]:null,u=n&&safeUrl(n.url);
-      box.appendChild(h('div',{class:'trend'},
-        h('div',{class:'row'},h('b',{text:i.title||''}),i.agri?h('span',{class:'pill new',text:'farm'}):null,i.traffic?h('span',{class:'pill',text:i.traffic+' searches'}):null),
-        n?(u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',class:'hint',text:n.title}):h('span',{class:'hint',text:n.title})):null));
+    var list=mpNews();
+    $('tr-hint').textContent='Madhya Pradesh farm and scheme news from the last 3 days, Dainik Bhaskar first. Headlines from Google News; open the link for the full story.';
+    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No MP news in the last 3 days yet.'}));return}
+    var cap=S.showAllTrends?16:6;
+    list.slice(0,cap).forEach(function(n){var u=safeUrl(n.url);
+      box.appendChild(h('div',{class:'trend'},h('div',{class:'row'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi'},h('b',{text:n.title||''})):h('b',{lang:'hi',text:n.title||''})),
+        h('div',{class:'row'},h('span',{class:'pill'+(isBhaskar(n)?' new':''),text:n.source||'news'}),h('span',{class:'note',text:n.date||''}))));
     });
-    if(items.length>4)box.appendChild(h('button',{class:'btn',type:'button',text:S.showAllTrends?'Show fewer':'Show all '+Math.min(items.length,12),onclick:function(){S.showAllTrends=!S.showAllTrends;renderTrends()}}));
+    if(list.length>6)box.appendChild(h('button',{class:'btn',type:'button',text:S.showAllTrends?'Show fewer':'Show '+Math.min(list.length,16),onclick:function(){S.showAllTrends=!S.showAllTrends;renderTrends()}}));
   }
   var TONE={issue:'Needs attention',good:'Working',note:'Note'};
 

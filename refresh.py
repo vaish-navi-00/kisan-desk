@@ -41,6 +41,10 @@ NEWS_QUERIES = [
     ("मध्य प्रदेश मौसम फसल बारिश", "hi"), ("मध्य प्रदेश सोयाबीन रोग कीट", "hi"),
     ("मध्य प्रदेश मंडी भाव आज", "hi"), ("Madhya Pradesh farmers scheme", "en"),
     ("Madhya Pradesh soybean mandi price", "en"), ("Madhya Pradesh agriculture news", "en"),
+    # Dainik Bhaskar's MP coverage, read through Google News (headline + link only). bhaskar.com itself is not
+    # fetched: its robots.txt blocks AI crawlers. The MP filter below drops its stories from other states.
+    ("site:bhaskar.com मध्य प्रदेश किसान", "hi"), ("site:bhaskar.com मध्यप्रदेश किसान", "hi"),
+    ("site:bhaskar.com मध्य प्रदेश मंडी भाव", "hi"), ("site:bhaskar.com मध्य प्रदेश खेती फसल", "hi"),
 ]
 MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "madhya pradesh", " mp ", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर",
             "रीवा", "नीमच", "मंदसौर", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा", "नर्मदापुरम", "होशंगाबाद", "छिंदवाड़ा", "बैतूल",
@@ -115,7 +119,7 @@ def fetch_news():
             seen[key] = True
             out.append((d + "-" + hashlib.sha1(key.encode()).hexdigest()[:10], doc))
     out.sort(key=lambda x: x[0], reverse=True)
-    return [dict(id=i, **d) for i, d in out[:60]], failed
+    return [dict(id=i, **d) for i, d in out[:80]], failed
 
 
 # ---------------- trends ----------------

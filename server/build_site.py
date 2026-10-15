@@ -17,7 +17,6 @@ SWAPS = [
  ("Run refresh.py --yt (needs a YouTube API key) and import the file.", "The daily refresh adds this once a YouTube API key is set on the server."),
  ("Import a krishakdoot_*.json file on the Updates tab.", "The weekly paper is read automatically after it is published."),
  ("Import a refresh file on the Updates tab.", "The daily refresh fills this in."),
- ("Import a refresh file to see what is trending.", "The daily refresh fills this in."),
  ("Import a refresh file first.", "The daily refresh fills this in."),
  ("Import a refresh file.", "The daily refresh fills this in."),
 ]
