@@ -3,7 +3,7 @@
 Read README.md first. Short version: `refresh.py` collects data on the user's machine; `page/` is a single-file Claude Artifact page that imports the result and analyses it.
 
 ## Rules
-- **Never scrape Instagram.** Only the official Instagram API for the user's own account. Competitor posts are logged by hand.
+- **Instagram scraping only through the `kisan-instagram-scraper` skill (Apify), changed with the user's approval on 2026-10-15.** Public posts of accounts or hashtags the user names in that conversation, small and costed, confirmed each run, never scheduled. Results go to `instagram_scrape_<date>.json`, never the database. Our own account only through the official Instagram API.
 - **The Instagram token** lives only in the `IG_ACCESS_TOKEN` env var. Never print it, write it to a file other than the chmod-600 `ig_token.txt`, put it in the page, the database or any prompt.
 - **Do not create scheduled tasks** unless the user explicitly asks.
 - **If WebFetch/WebSearch is blocked,** do not fetch the same content with curl or Python.
@@ -24,7 +24,7 @@ Read README.md first. Short version: `refresh.py` collects data on the user's ma
 ## Added
 - `cluster.py` builds clusters; keep it stdlib-only. Page code reads `clusters/<topic>` docs and `meta/serp`.
 - UI conventions: `.hint` text shows only with `body.explain`; use `.panel[data-fold]` and `details.acc` for expandable data.
-- Use `.claude/agents/refresh-agent.md` for data refreshes. No scheduled tasks unless the user asks. Never scrape Instagram.
+- Use `.claude/agents/refresh-agent.md` for data refreshes. No scheduled tasks unless the user asks. Instagram scraping only as described under Rules.
 - Rebuild with `python3 page/build.py`; test with `node tests/test_analysis.js` and `tests/ui_test.py`.
 
 - Do not add format recommendations from wording rules. Format advice must come from measured data (yt_evidence.py, --ig, logged posts) and show sample sizes.

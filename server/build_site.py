@@ -10,7 +10,7 @@ assert ROW in page, "import row not found"
 page = page.replace(ROW, '<div class="row"><button class="btn primary" id="btn-refresh" type="button">Refresh now</button><span class="note" id="refresh-status" role="status"></span></div><div hidden>' + ROW + '</div>')
 SWAPS = [
  ("from measured YouTube views when you run <code>refresh.py --yt</code>, and from posts you log", "from measured YouTube views collected by the daily refresh, and from posts you log"),
- ("Collected with <code>refresh.py --serp</code>.", "Collected by the daily refresh."),
+ ("Collected with <code>refresh.py --serp</code>.", "Collected when Refresh now runs: Google India, Hindi, mobile, about 20 questions (needs an Apify token on the server)."),
  ("(or import a refresh made with --ig)", "(the daily refresh also adds them when an Instagram token is set on the server)"),
  ("Run refresh.py with --ig and import the file on the Updates tab. Posts you log", "Instagram numbers appear once an Instagram token is set on the server. Posts you log"),
  ("Run refresh.py with --ig and import the file.", "Needs the Instagram token set on the server."),

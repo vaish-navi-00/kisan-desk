@@ -38,6 +38,21 @@ def _summary(stdout):
     keys = ("news:", "searches:", "trends:", "clusters:", "youtube", "instagram:")
     return "; ".join(l.strip()[:90] for l in stdout.splitlines() if l.strip().startswith(keys))[:400]
 
+def _serp(tmp):
+    """Google results for the top searched questions, through Apify (about $0.09 a run). Only from Refresh now, never on a schedule."""
+    _set(message="Looking up what Google shows for the top questions")
+    try:
+        qf, out = os.path.join(tmp, "queries.json"), os.path.join(tmp, "serp.json")
+        json.dump([d["data"] for d in store.all_docs("queries")], open(qf, "w", encoding="utf-8"), ensure_ascii=False)
+        env = dict(_env(), APIFY_TOKEN=os.environ["APIFY_TOKEN"])   # only this child gets the token
+        subprocess.run([sys.executable, os.path.join(ROOT, "jobs", "serp.py"), "--queries", qf, "--out", out], capture_output=True, text=True, timeout=330, env=env, cwd=ROOT)
+        if os.path.exists(out):
+            importer.import_data(json.load(open(out, encoding="utf-8")))
+            return "; Google results added"
+        return "; Google results could not be fetched this time"
+    except Exception:
+        return "; Google results skipped"
+
 def _press(tmp):
     """Reads this week's Krishak Doot PDF with Claude, only when it is a PDF we have not read before (the job checks its fingerprint)."""
     _set(message="Reading the weekly Krishak Doot paper (a few minutes)")
@@ -88,6 +103,8 @@ def _run():
                 note += "; Krishak Jagat headlines added"
         except Exception:
             note += "; Krishak Jagat skipped"
+        if os.environ.get("APIFY_TOKEN"):
+            note += _serp(tmp)
         if os.environ.get("ANTHROPIC_API_KEY"):
             note += _press(tmp)
         if note.startswith("news: 0") and "trends: unavailable" in note:
