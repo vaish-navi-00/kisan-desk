@@ -54,23 +54,35 @@ Choose from the intent, and from measured numbers only when they exist (YouTube 
 - One quick update (date changed, money released per the official notice): **post** or a short reel.
 Say in one line why this format fits this intent. Do not claim a format "performs better" without numbers.
 
-## Step 5: Hooks - write 5, pick 1
+## Step 5: The hook - the most important 2 seconds
 
-Each hook must answer the farmer's silent question "is this about me, and why now?" in under 2 seconds. Write 5 options in Hindi using different patterns, then pick the best and say why:
-1. **Their exact question** - the searched question itself: "यूरिया खाद कब मिलेगा?"
-2. **Deadline urgency** - "भावांतर पंजीयन सिर्फ 17 अक्टूबर तक।"
-3. **Mistake to avoid** - "पंजीयन से पहले ये गलती न करें, वरना पैसा अटक सकता है।" (only if the fact sheet supports the risk)
-4. **Number promise** - "पंजीयन से पहले ये 3 बातें जाँच लें।" (the body must deliver exactly that number)
-5. **Local or visual** - name the crop, district or the symptom on screen: "सोयाबीन की पत्ती पर ये पीले धब्बे दिखें तो..."
+The hook's only job is to stop the thumb. A farmer scrolling fast decides in about 1-2 seconds; if the first frame and first words do not grab them, the script after it does not matter. Spend real effort here.
 
-Hook rules: Hindi, at most about 12 words, concrete, no clickbait the post does not pay off, no "Hello friends / नमस्कार किसान भाइयों" opening, no question that can be answered "no" and scrolled past. Pair it with on-screen text of at most 6 words.
+**A hook has three layers that land together in the first 2 seconds:**
+- **First frame (visual):** something that makes the eye stop - a close-up of the yellow leaf, a hand holding the khasra, a crowded mandi queue, a big red date on screen. Never a logo, a title card or a person saying hello.
+- **On-screen text (≤ 6 words, big):** the sharpest part of the hook, readable with sound off - "17 अक्टूबर के बाद मौका नहीं".
+- **Spoken line (≤ 12 words, Hindi):** says it out loud in farmer's words.
+
+**What grabs attention (use at least one, ideally two):**
+1. **Loss or risk** - people stop harder to avoid losing than to gain: "ये एक गलती और भावांतर का पैसा अटक जाएगा।"
+2. **Curiosity gap** - open a question the body answers: "खाद की दुकान पर ये बात कोई नहीं बताता।"
+3. **Their exact search** - the question farmers type, quoted: "यूरिया खाद कब मिलेगा?"
+4. **Urgency with a real date** - "भावांतर पंजीयन: सिर्फ 3 दिन बचे।"
+5. **Specific number** - "पंजीयन से पहले ये 3 बातें जाँच लें।" (the body delivers exactly 3)
+6. **Pattern interrupt / contrast** - challenge what they assume: "पीली पत्ती का मतलब हमेशा खाद की कमी नहीं।"
+7. **Direct call-out** - name who it is for: "सोयाबीन किसान, ये वीडियो आपके लिए है।"
+
+**Process:** write 5 hooks using different patterns, each as frame + text + spoken line. Score each 1-5 on: stops the scroll? instantly clear who it is for? true and paid off by the body? Pick the top scorer, show the user the 5 with scores and why the winner won.
+
+**Never:** "नमस्कार किसान भाइयों" or any greeting first; slow intros or logos; a yes/no question that can be answered "no" and skipped; a promise the post does not deliver (that is clickbait, it kills trust and reach); fear the facts do not support.
 
 ## Step 6: Write the script
 
 **Language.** Simple spoken Hindi first - the way a KVK officer explains to a farmer, not newspaper Hindi. Short sentences (about 12 words or fewer). Use the words farmers use (खाद, पंजीयन, खसरा, मंडी, किस्त); explain any official term in plain words once. Numbers as digits (17 अक्टूबर, ₹50). Then English with the same meaning, line for line - not a looser paraphrase.
 
 **Reel (30-45 seconds), timed beats:**
-- 0-3s: hook spoken + on-screen text.
+- 0-2s: the hook - first frame, on-screen text and spoken line together, no lead-in.
+- 2-3s: a quick reason to keep watching ("आखिर तक देखें, तीसरी बात सबसे ज़रूरी है" only if true).
 - 3-8s: why it matters now (the deadline, the risk, the season) - one sentence.
 - Body: one point per beat, 5-8 seconds each, 3 points at most. Each beat = what to say + what to show on screen.
 - Recap (2-3s): the points in one line on screen.
@@ -88,7 +100,7 @@ Hook rules: Hindi, at most about 12 words, concrete, no clickbait the post does 
 
 Go through this list and fix anything that fails; then show the user the post with a short "checks passed" line:
 - Intent: can the whole post be summarised in the Step 2 line? Does every beat serve it?
-- Hook: concrete, under ~12 words, paid off by the body?
+- Hook: would it stop a fast scroll on its first frame with sound off? Under ~12 spoken words, ≤ 6 on-screen words, paid off by the body?
 - Facts: every number, date and rule is in the fact sheet with a source; gaps say "confirm from the department notice".
 - No promise of approval or payment; "अंतिम निर्णय विभाग का होता है" is present.
 - One next step only; one engagement prompt only.
