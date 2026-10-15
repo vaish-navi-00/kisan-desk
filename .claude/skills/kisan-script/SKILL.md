@@ -95,9 +95,13 @@ Go through this list and fix anything that fails; then show the user the post wi
 - Hindi reads naturally out loud; English says the same thing.
 - Length: reel 30-45s of speech (about 70-110 Hindi words); carousel 5-7 slides.
 
-## Step 8: Save (only when the user approves)
+## Step 8: Put it on the site straight away
 
-Ask the user which version to keep. Then add it to `data/ideas/ideas_<YYYY-MM-DD>.json` in the existing shape (`{"ideas": {"<date>-<slug>": idea}}`, same fields as server/seed.json ideas: format, topic, hook, script, hook_en, script_en, keywords, hashtags, basis, source, date, status "draft", origin "claude-code"). For reels the script field holds the timed beats; for carousels "स्लाइड 1: ..." lines. `basis` names the facts used. Run the tests, then push as CLAUDE.md describes; the server adds new ideas on the next deploy and never overwrites existing ones.
+Do not wait for approval: every post goes to the site as status "draft", and the team approves, edits the status or drops it there.
+1. Add it to `data/ideas/ideas_<YYYY-MM-DD>.json` (create the file or add to it) in the existing shape: `{"ideas": {"<date>-<slug>": idea}}`, same fields as server/seed.json ideas: format, topic, hook, script, hook_en, script_en, keywords, hashtags, basis, source, date, status "draft", origin "claude-code". Reels: timed beats in `script`; carousels: "स्लाइड 1: ..." lines. `basis` names the facts used. Use a new id each time; never reuse an id already on the site (existing ideas are never overwritten).
+2. Run `node tests/test_analysis.js` and the server tests; stop and report if they fail.
+3. Push as the project memory/CLAUDE.md describes (clone of github.com/vaish-navi-00/kisan-desk, copy the folder over, commit "Add content ideas <date>", push). Render redeploys in about a minute and the server loads new ideas on start.
+4. Check it is live: poll `curl -s https://kisan-desk.onrender.com/api/doc/ideas/<id>` until `exists` is true (up to ~10 minutes), then tell the user it is on the Today tab under Content ideas. If it does not appear, say so; do not claim it is live.
 
 ## Reference example (the house style)
 
