@@ -65,12 +65,17 @@ seed_ideas()
 _hits = collections.defaultdict(list)
 def limited(key, n, per):
     now = time.time(); h = [t for t in _hits[key] if now - t < per]; _hits[key] = h
+    if len(_hits) > 5000:   # forget idle keys so made-up addresses can't grow this forever
+        for k in [k for k, v in _hits.items() if not v or now - v[-1] > 3600]:
+            del _hits[k]
     if len(h) >= n:
         return True
     h.append(now); return False
 
 def ip():
-    return (request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0]).strip()
+    # Render's proxy appends the caller's real address as the LAST entry; earlier entries are whatever the caller sent.
+    hops = [p.strip() for p in request.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+    return hops[-1] if hops else (request.remote_addr or "")
 
 def is_admin():
     return bool(session.get("admin"))
@@ -115,7 +120,8 @@ def me():
 
 @app.post("/api/login")
 def login():
-    if limited("login:" + ip(), 6, 300):
+    # per address, plus a cap for everyone together so rotating or faked addresses can't brute-force the password
+    if limited("login:" + ip(), 6, 300) or limited("login:all", 40, 3600):
         return jsonify(error="too many tries, wait a few minutes"), 429
     pw = os.environ.get("ADMIN_PASSWORD", "")
     given = (request.get_json(silent=True) or {}).get("password", "")

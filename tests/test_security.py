@@ -1,0 +1,26 @@
+# Security fixes: the YouTube key never reaches the logs, and faked X-Forwarded-For can't dodge the login limit.
+import io, os, sys, tempfile, pathlib, contextlib
+import requests
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import yt_evidence as Y
+KEY = "AIzaFAKEkey1234567890"
+class Boom:
+    def get(self, url, params=None, timeout=None):  # what requests raises: the message carries the full URL with key=
+        raise requests.exceptions.ConnectionError(f"Max retries exceeded with url: {url}?q=x&key={params['key']}")
+clusters = [{"clusters": [{"id": "c1", "primary": "सोयाबीन भाव", "demand": 5}]}]
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    assert Y.attach(clusters, key=KEY, session=Boom()) == (0, 1)
+assert KEY not in out.getvalue() and "ConnectionError" in out.getvalue(), out.getvalue()
+
+tmp = tempfile.mkdtemp(); os.environ.update(SQLITE_PATH=os.path.join(tmp, "t.db"), ADMIN_PASSWORD="pw-test-1234", IMPORT_TOKEN="x" * 32, SECRET_KEY="k" * 32)
+sys.path.insert(0, str(ROOT / "server"))
+import app as A
+c = A.app.test_client()
+codes = [c.post("/api/login", json={"password": "nope"}, headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.9"}).status_code for i in range(8)]
+assert codes[:6] == [401] * 6 and codes[6:] == [429, 429], codes          # same real (last) address, faked first entries
+A._hits.clear()
+codes = [c.post("/api/login", json={"password": "nope"}, headers={"X-Forwarded-For": f"198.51.100.{i}"}).status_code for i in range(45)]
+assert codes.count(401) == 40 and codes[-1] == 429, codes                  # every address different: the overall cap stops it
+print("security ok")

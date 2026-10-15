@@ -80,7 +80,8 @@ def attach(clusters, key=None, max_clusters=25, days=90, session=None, today=Non
         try:
             c["evidence"] = summarize(fetch_videos(session, key, c["primary"], days), today)
             done += 1
-        except Exception as e:  # never print the key or the URL
+        except Exception as e:  # never print the key or the URL: requests' errors include the full URL, key and all
             failed += 1
-            print(f"  youtube: skipped '{c['primary'][:30]}' ({e})")
+            why = str(e) if isinstance(e, RuntimeError) else type(e).__name__   # our own "search 403" messages are safe
+            print(f"  youtube: skipped '{c['primary'][:30]}' ({why.replace(key, '***') if key else why})")
     return done, failed
