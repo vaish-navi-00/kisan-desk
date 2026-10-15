@@ -114,13 +114,14 @@ var A=(function(){
     F.push({tone:'note',n:rr.length,title:'Best vs weakest posts',detail:'Top '+q+' median reach '+Math.round(median(top.map(function(p){return num(p.reach)})))+', bottom '+q+' median reach '+Math.round(median(bot.map(function(p){return num(p.reach)})))+'.\nBest hooks: '+top.map(function(p){return '"'+String(p.hook||'').slice(0,60)+'"'}).join('; ')+'\nWeakest hooks: '+bot.map(function(p){return '"'+String(p.hook||'').slice(0,60)+'"'}).join('; ')});
     return{findings:F,stats:st};
   }
-  var GENERIC={};'योजना किसान मध्य प्रदेश एमपी भाव मंडी'.split(' ').forEach(function(w){GENERIC[w]=1});
+  /* Words in almost every farm headline; matching on them would tie unrelated news to a topic (e.g. कृषि put most news under irrigation). */
+  var GENERIC={};'योजना किसान मध्य प्रदेश एमपी भाव मंडी कृषि फसल पीएम कमी'.split(' ').forEach(function(w){GENERIC[w]=1});
   /* For each search topic: how many questions people ask, how many fresh news items, and how many of our posts in the last 14 days. */
   function coverage(topicDocs,news,own,today){
     var c14=addDays(today,-14),c3=addDays(today,-3);
     return topicDocs.map(function(d){
       var seeds=terms((d.seeds||[]).join(' ')).filter(function(w){return w.length>=3&&!GENERIC[w]});
-      var has=function(txt){var t=String(txt||'').toLowerCase();return seeds.some(function(w){return t.indexOf(w)>=0})};
+      var has=function(txt){var t={};terms(txt).forEach(function(w){t[w]=1});return seeds.some(function(w){return t[w]})};   // whole words: चना must not match सूचना
       var qs=(d.items||[]).filter(function(i){return i.kind==='question'&&arr(i.src).length>1}).length;
       var nw=(news||[]).filter(function(n){return String(n.date||'')>=c3&&has(n.title)}).length;
       var ours=(own||[]).filter(function(p){return String(p.postedAt||'')>=c14&&has([p.hook,p.caption,p.topic].join(' '))}).length;

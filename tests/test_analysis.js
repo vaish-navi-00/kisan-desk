@@ -31,3 +31,10 @@ const realNow=Date.now;Date.now=()=>Date.parse('2026-10-13T20:00:00Z');assert.st
 const edge=A.coverage([{topic:'wheat',seeds:['गेहूं बुवाई'],items:[]}],[{date:'2026-10-10',title:'गेहूं बुवाई'}],[{postedAt:'2026-09-28',hook:'गेहूं बुवाई'}],'2026-10-13')[0];
 assert.strictEqual(edge.ours,0);assert.strictEqual(edge.news,1);   // 15 days old is outside the 14-day window; 3 days old is inside the 3-day window
 console.log('dates ok',process.env.TZ||'local');
+// broad words and word fragments must not tie unrelated news to a topic
+const irr={topic:'irrigation-subsidy',seeds:['ड्रिप सिंचाई सब्सिडी','कृषि यंत्र अनुदान'],items:[]},rabi={topic:'wheat-rabi',seeds:['गेहूं बुवाई','चना'],items:[]};
+const nws=[{date:'2026-10-14',title:'कृषि मंत्री ने पराली पर चिंता जताई'},{date:'2026-10-14',title:'बैतूल कृषि उपज मंडी भाव'},{date:'2026-10-15',title:'बुरहानपुर: ड्रिप सिंचाई से किसान ने कमाए'},{date:'2026-10-15',title:'किसानों के लिए जरूरी सूचना'}];
+const cv=A.coverage([irr,rabi],nws,[],'2026-10-15');
+assert.strictEqual(cv.find(c=>c.topic==='irrigation-subsidy').news,1);   // only the drip-irrigation item, not the two कृषि headlines
+assert.strictEqual(cv.find(c=>c.topic==='wheat-rabi').news,0);           // सूचना is not चना
+console.log('coverage matching ok');

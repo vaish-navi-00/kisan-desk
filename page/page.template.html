@@ -729,8 +729,10 @@ button.pillar small{color:var(--muted)}
     var tr=S.trends&&S.trends.items||[];
     kpi('Farm trends',String(tr.filter(function(i){return i.agri}).length),'of '+tr.length+' trending in MP');
     var cov=S.queries.length?A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()):[];
-    var gap=cov.filter(function(c){return c.status==='gap'})[0];
-    kpi('Biggest gap',gap?labelOf(gap.topic):'—',gap?gap.questions+' searched questions, none from us in 14 days':'No gaps found');
+    /* A topic people are searching for comes before one that is only in the news; the text says which of the two made it a gap. */
+    var gaps=cov.filter(function(c){return c.status==='gap'}),gap=gaps.filter(function(c){return c.questions>0})[0]||gaps[0];
+    var why=gap?[gap.questions?gap.questions+' searched question'+(gap.questions===1?'':'s'):'',gap.news?gap.news+' news item'+(gap.news===1?'':'s')+' in 3 days':''].filter(Boolean).join(' and '):'';
+    kpi('Biggest gap',gap?labelOf(gap.topic):'—',gap?why+', none from us in 14 days':'No gaps found');
     var fresh=S.news.filter(function(n){return n.added&&dayDiff(n.added)>=-1}).length;
     kpi('New news',String(fresh),'items added in the last day');
   }
