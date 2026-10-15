@@ -48,7 +48,17 @@ NEWS_QUERIES = [
 ]
 MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "madhya pradesh", " mp ", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर",
             "रीवा", "नीमच", "मंदसौर", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा", "नर्मदापुरम", "होशंगाबाद", "छिंदवाड़ा", "बैतूल",
-            "खरगोन", "खंडवा", "धार", "झाबुआ", "सतना", "कटनी", "शिवपुरी", "गुना", "अशोकनगर", "टीकमगढ़", "छतरपुर", "दमोह", "मोहन यादव", "भावांतर"]
+            "खरगोन", "खंडवा", "धार", "झाबुआ", "सतना", "कटनी", "शिवपुरी", "गुना", "अशोकनगर", "टीकमगढ़", "छतरपुर", "दमोह", "बालाघाट", "मोहन यादव", "भावांतर"]
+# Whole words only: "धार" must not match inside "आधार" or "धार्मिक", nor "एमपी" inside "एमपीएल". Python's \b treats
+# Hindi vowel signs as word breaks, so any Devanagari or word character next to the term counts as "same word".
+_WORD = r"[\w\u0900-\u097F]"
+_MP_RE = re.compile(r"(?<!" + _WORD + r")(?:" + "|".join(re.escape(t.strip()) for t in sorted(MP_TERMS, key=len, reverse=True))
+                    + r")(?!" + _WORD + r")", re.IGNORECASE)
+
+
+def is_mp(text):
+    """True if the text names Madhya Pradesh, an MP district or MP-only terms as a whole word."""
+    return bool(_MP_RE.search(text or ""))
 TAGS = [
     ("procurement", ["खरीदी", "उपार्जन", "एमएसपी", "msp", "procurement", "पंजीयन", "समर्थन मूल्य"]),
     ("scheme", ["योजना", "भावांतर", "सब्सिडी", "अनुदान", "सम्मान निधि", "scheme", "subsidy", "लाभ"]),
@@ -101,7 +111,7 @@ def fetch_news():
                 title = title[: -len(src) - 3]
             title = norm(title)
             low = " " + title.lower() + " "
-            if not title or not any(t in low for t in MP_TERMS):
+            if not title or not is_mp(title):
                 continue
             try:
                 d = parsedate_to_datetime(it.findtext("pubDate")).astimezone(IST).date().isoformat()

@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 BASE = "https://www.krishakjagat.org"
 CATS = [("news", "state"), ("government-schemes", "scheme"), ("crop-cultivation", "other"), ("national-news", "other"), ("farming-solution", "other"), ("animal-husbandry", "other")]
 UA = "KisanDeskBot/1.0 (agri content research; headlines only)"
-MP_WORDS = ["मध्य प्रदेश", "मध्यप्रदेश", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर", "रीवा", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा", "नर्मदापुरम", "छिंदवाड़ा", "खंडवा", "खरगोन", "धार", "मंदसौर", "नीमच", "सतना", "कटनी", "बालाघाट", "mp "]
+from refresh import is_mp  # whole-word MP place matching, shared with the news feed
 
 def parse(page_html, cat):
     out = []
@@ -21,7 +21,7 @@ def parse(page_html, cat):
             continue
         title = html.unescape(re.sub(r"<[^>]+>", "", link.group(2))).strip()
         tags = (cls.group(1) if cls else "")
-        mp = "tag-madhya-pradesh" in tags or any(w in (title.lower() + " ") for w in MP_WORDS)
+        mp = "tag-madhya-pradesh" in tags or is_mp(title)
         out.append(dict(pid=pid.group(1), url=link.group(1), title=" ".join(title.split()), date=dtm.group(1), mp=mp, cat=cat))
     return out
 
