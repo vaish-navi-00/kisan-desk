@@ -539,7 +539,7 @@ var A=(function(){
   /* For each search topic: how many questions people ask, how many fresh news items, and how many of our posts in the last 14 days. */
   function coverage(topicDocs,news,own,today){
     var c14=addDays(today,-14),c3=addDays(today,-3);
-    return topicDocs.map(function(d){
+    return topicDocs.filter(function(d){return d.topic!=='discovered'}).map(function(d){   // discovered searches are not one topic, so they have no gap status
       var seeds=terms((d.seeds||[]).join(' ')).filter(function(w){return w.length>=3&&!GENERIC[w]});
       var has=function(txt){var t={};terms(txt).forEach(function(w){t[w]=1});return seeds.some(function(w){return t[w]})};   // whole words: चना must not match सूचना
       var qs=(d.items||[]).filter(function(i){return i.kind==='question'&&arr(i.src).length>1}).length;
@@ -855,7 +855,9 @@ var A=(function(){
     topics.forEach(function(t){c.appendChild(h('button',{type:'button','aria-pressed':String(S.qTopic===t),text:t,onclick:function(){S.qTopic=t;qShown=40;renderQueries()}}))});
     var list=queryFiltered();
     var upd=S.queries.map(function(d){return d.updated||''}).sort().pop();
-    $('q-meta').textContent=S.queries.length?(upd?'Collected '+upd+' · ':'')+list.length+' shown':'';
+    var disc=S.qTopic==='discovered'?S.queries.filter(function(d){return d.topic==='discovered'})[0]:null,fr=disc&&disc.from||{};
+    $('q-meta').textContent=S.queries.length?(upd?'Collected '+upd+' · ':'')+list.length+' shown'
+      +(disc?'. Not limited to our topics. Started from broad words ('+arr(fr.roots).join(', ')+') with each letter'+(arr(fr.news).length?', words repeated in today\'s news ('+arr(fr.news).join(', ')+')':'')+(arr(fr.last_run).length?', and the last run\'s top searches ('+arr(fr.last_run).join(', ')+')':'')+'. Still autocomplete: popular searches, not a complete list or search counts.':''):'';
     var seedTerms={};S.queries.forEach(function(d){if(S.qTopic==='all'||d.topic===S.qTopic)arr(d.seeds).forEach(function(s){A.terms(s).forEach(function(w){seedTerms[w]=1})})});
     var QW={};'कैसे कब क्या कितना कितने कहाँ कहां क्यों कौन kaise kab kya kitna kahan kyu hai hota hoga ka ki ke me mein'.split(' ').forEach(function(w){QW[w]=1});
     var cnt={},qw={};list.forEach(function(it){A.terms(it.q).forEach(function(w){if(QW[w]){qw[w]=(qw[w]||0)+1}else if(!seedTerms[w])cnt[w]=(cnt[w]||0)+1})});
@@ -864,7 +866,7 @@ var A=(function(){
     bars('q-terms',Object.keys(cnt).filter(function(w){return cnt[w]>=2}).map(function(w){return{name:w,value:cnt[w],n:cnt[w],label:String(cnt[w])+' queries'}}).sort(function(a,b){return b.value-a.value}).slice(0,12),
       S.queries.length?'Nothing matches these filters.':'No search data yet. The daily run adds it.');
     tableOf('q-table',[{t:'Query'},{t:'Type'},{t:'Seen in'},{t:'Rank',num:1},{t:'Days seen',num:1}],
-      list.slice(0,qShown).map(function(it){return[h('span',{},it.q,it.isNew?h('span',{class:'pill warn',text:'new',style:'margin-left:6px'}):null),it.kind==='question'?'question':'search',arr(it.src).map(function(s){return s==='youtube'?'YouTube':'Google'}).join(' + '),it.rank,it.days]}),
+      list.slice(0,qShown).map(function(it){return[h('span',{},it.q,it.isNew?h('span',{class:'pill warn',text:'new',style:'margin-left:6px'}):null),h('span',{},it.kind==='question'?'question':'search',it.near?h('span',{class:'note',text:' · near '+labelOf(it.near)}):null),arr(it.src).map(function(s){return s==='youtube'?'YouTube':'Google'}).join(' + '),it.rank,it.days]}),
       S.queries.length?'Nothing matches these filters.':'No search data yet.');
     $('q-more').hidden=list.length<=qShown;
   }

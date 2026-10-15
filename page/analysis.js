@@ -119,7 +119,7 @@ var A=(function(){
   /* For each search topic: how many questions people ask, how many fresh news items, and how many of our posts in the last 14 days. */
   function coverage(topicDocs,news,own,today){
     var c14=addDays(today,-14),c3=addDays(today,-3);
-    return topicDocs.map(function(d){
+    return topicDocs.filter(function(d){return d.topic!=='discovered'}).map(function(d){   // discovered searches are not one topic, so they have no gap status
       var seeds=terms((d.seeds||[]).join(' ')).filter(function(w){return w.length>=3&&!GENERIC[w]});
       var has=function(txt){var t={};terms(txt).forEach(function(w){t[w]=1});return seeds.some(function(w){return t[w]})};   // whole words: चना must not match सूचना
       var qs=(d.items||[]).filter(function(i){return i.kind==='question'&&arr(i.src).length>1}).length;

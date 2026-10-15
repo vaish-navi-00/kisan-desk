@@ -19,6 +19,7 @@ PILLARS = {
     "fertiliser": ("Fertiliser (DAP, urea)", "खाद (डीएपी, यूरिया)"),
     "irrigation-subsidy": ("Irrigation and machinery subsidy", "सिंचाई और यंत्र अनुदान"),
     "kisan-portal": ("MP Kisan portal and land records", "एमपी किसान पोर्टल और भूलेख"),
+    "discovered": ("Discovered searches (outside our topics)", "नई खोजें (हमारे विषयों से बाहर)"),
 }
 
 # Ordered rules: the first match wins. (id, English, Hindi, intent, funnel, content format, regex)

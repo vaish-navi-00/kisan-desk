@@ -57,7 +57,11 @@ def import_data(d):
     for q in d["queries"][:20]:
         if not isinstance(q, dict) or not re.match(r"^[\w-]{1,40}$", str(q.get("topic", ""))) or not isinstance(q.get("items"), list):
             continue
-        store.put("queries", q["topic"], {"topic": q["topic"], "seeds": [S(s, 80) for s in A(q.get("seeds"))[:10]], "updated": S(q.get("updated"), 10), "items": q["items"][:220]}); cnt["queries"] += 1
+        doc = {"topic": q["topic"], "seeds": [S(s, 80) for s in A(q.get("seeds"))[:20]], "updated": S(q.get("updated"), 10), "items": q["items"][:220]}
+        f = q.get("from")
+        if isinstance(f, dict):   # where the discovered searches started from, shown on the Searches tab
+            doc["from"] = {k: [S(x, 80) for x in A(f.get(k))[:10]] for k in ("roots", "news", "last_run")}
+        store.put("queries", q["topic"], doc); cnt["queries"] += 1
     for pl in (d.get("clusters") if isinstance(d.get("clusters"), list) else [])[:20]:
         if not isinstance(pl, dict) or not re.match(r"^[\w-]{1,40}$", str(pl.get("topic", ""))) or not isinstance(pl.get("clusters"), list):
             continue

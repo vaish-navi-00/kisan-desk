@@ -155,6 +155,60 @@ EXPAND = ["", " क्या है", " कैसे", " कब", " कितन
           " आज", " अंतिम तारीख", " mp", " मध्य प्रदेश", " क", " म", " स", " प"]
 QWORDS = ["क्या", "कैसे", "कब", "कितना", "कितने", "कहाँ", "कहां", "क्यों", "कौन", "किसे", "कैसा", "?"]
 
+# ---------------- discovered searches: not limited to the topic list above ----------------
+# Starting points that do not depend on our guesses: broad roots with each letter (what autocomplete offers for
+# "किसान क...", "खेती ब..."), words that recur in today's MP farm headlines, and the strongest searches the last run found.
+ROOTS = ["किसान", "खेती", "मध्य प्रदेश किसान"]
+LETTERS = list("अआइउएओकखगघचछजझटडतथदधनपफबभमयरलवशसह")
+QEXP = ["", " क्या है", " कैसे", " कब"]
+COMMON = set(("के की का में से को और पर है हैं ने लिए एवं तथा भी तक कर करें किया गया गई गए होगा होगी नहीं अब आज साथ बाद "
+              "योजना किसान किसानों मध्य प्रदेश मध्यप्रदेश एमपी भाव मंडी कृषि फसल पीएम कमी सरकार जिले जिलों दिन साल लाख करोड़ "
+              "अक्टूबर नवंबर दिसंबर जनवरी बड़ी बड़ा नई नया खबर अपडेट जानें जानिए अलर्ट बदलेगा बदला होंगे मिलेगा मिलेगी संघ आसार").split())
+# MP district and city names: common in headlines, but "<city> क्या है" finds city searches, not farm ones
+PLACES = set(("भोपाल इंदौर उज्जैन जबलपुर ग्वालियर सागर रीवा सतना कटनी सीहोर विदिशा रायसेन रतलाम देवास हरदा नर्मदापुरम होशंगाबाद बैतूल "
+              "छिंदवाड़ा सिवनी बालाघाट मंडला डिंडोरी शहडोल उमरिया अनूपपुर सीधी सिंगरौली पन्ना छतरपुर टीकमगढ़ निवाड़ी दमोह नरसिंहपुर "
+              "खंडवा खरगोन बुरहानपुर बड़वानी धार झाबुआ अलीराजपुर शाजापुर आगर मंदसौर नीमच राजगढ़ गुना अशोकनगर शिवपुरी दतिया भिंड मुरैना "
+              "श्योपुर मैहर पांढुर्णा मऊगंज चंबल मालवा निमाड़ बुंदेलखंड महाकौशल").split())
+# autocomplete for "किसान ..." also returns brands, films and songs; these words mark results that are not farm searches
+NOT_FARM = set("चटनी जैम सॉस केचप मूवी फिल्म गाना गाने सॉन्ग शायरी गेम कविता निबंध ड्राइंग भाषण कहानी स्टेटस बहुरिया".split())
+ALIASES = {"pm-kisan": ["सम्मान निधि"]}   # topics whose seed words are all common words
+DEV = re.compile(r"[\u0900-\u097F]+")
+
+
+def words(text):
+    return [w for w in DEV.findall(str(text)) if len(w) >= 3]
+
+
+def news_terms(news, n=8, min_headlines=3):
+    """Hindi words found in at least `min_headlines` of today's headlines, minus common words and words our topics already use."""
+    seen_words = {w for seeds in SEEDS.values() for s in seeds for w in words(s)} | {w for r in ROOTS for w in words(r)}
+    cnt = {}
+    for item in news:
+        for w in set(words(item.get("title", ""))):
+            if w not in COMMON and w not in PLACES and w not in seen_words:
+                cnt[w] = cnt.get(w, 0) + 1
+    return [w for w, c in sorted(cnt.items(), key=lambda x: (-x[1], x[0])) if c >= min_headlines][:n]
+
+
+def snowball(prev_doc, n=5):
+    """The last run's strongest discovered searches (suggested by both Google and YouTube), used as starting points this time."""
+    items = [i for i in (prev_doc or {}).get("items", []) if i.get("kind") == "search" and len(i.get("src", [])) > 1 and 2 <= len(i.get("q", "").split()) <= 4]
+    items.sort(key=lambda i: i.get("rank", 9))
+    return [i["q"] for i in items if i["q"] not in ROOTS][:n]
+
+
+def near_topic(q):
+    """Which of our topics a discovered search belongs to, if any (whole words, ignoring common words)."""
+    ws, best, top = set(words(q)), "", (0, 0)
+    for t, seeds in SEEDS.items():
+        for s in seeds + ALIASES.get(t, []):
+            sw = [w for w in words(s) if w not in COMMON]
+            hit = sum(1 for w in sw if w in ws)
+            score = (hit / len(sw) if sw else 0, hit)   # the seed phrase most fully present wins, then the one with more words matched
+            if hit and score > top:
+                best, top = t, score
+    return best
+
 
 def suggest(q, src):
     if src == "google":
@@ -312,11 +366,15 @@ def load_prev(path):
     return prev
 
 
-def fetch_queries(prev):
+def fetch_queries(prev, news=()):
     jobs = [(t, s, ex, src) for t, seeds in SEEDS.items() for s in seeds for ex in EXPAND for src in ("google", "youtube")]
+    from_news, from_last = news_terms(news), snowball(prev.get("discovered"))
+    disc = [(r, " " + l) for r in ROOTS for l in [""] + LETTERS] + [(w, e) for w in from_news + from_last for e in QEXP]
+    jobs += [("discovered", s, ex, src) for s, ex in disc for src in ("google", "youtube")]
+    topics = dict(SEEDS, discovered=ROOTS + from_news + from_last)
     def run(j):
         return j, suggest(j[1] + j[2], j[3])
-    found, failures = {t: {} for t in SEEDS}, 0
+    found, failures = {t: {} for t in topics}, 0
     with ThreadPoolExecutor(max_workers=8) as ex:
         for (t, s, e, src), res in ex.map(run, jobs):
             if res is None:
@@ -324,24 +382,29 @@ def fetch_queries(prev):
                 continue
             for rank, q in enumerate(res, 1):
                 q = norm(q)
-                if q:
+                if q and not (t == "discovered" and NOT_FARM & set(words(q))):
                     d = found[t].setdefault(q, {"q": q, "src": [], "rank": rank})
                     if src not in d["src"]:
                         d["src"].append(src)
                     d["rank"] = min(d["rank"], rank)
     docs = []
-    for t, seeds in SEEDS.items():
+    for t, seeds in topics.items():
         old = {i["q"]: i for i in prev.get(t, {}).get("items", [])}
         items = []
         for q, d in found[t].items():
             o = old.get(q, {})
             items.append({"q": q, "kind": "question" if any(w in q for w in QWORDS) else "search", "src": d["src"], "rank": d["rank"],
                           "first": o.get("first", TODAY), "last": TODAY, "days": o.get("days", 0) + (0 if o.get("last") == TODAY else 1)})
+            if t == "discovered":
+                items[-1]["near"] = near_topic(q)
         for q, o in old.items():
             if q not in found[t]:
                 items.append(o)
         items.sort(key=lambda x: (-len(x["src"]), x["rank"]))
-        docs.append({"topic": t, "seeds": seeds, "updated": TODAY, "items": items[:220]})
+        doc = {"topic": t, "seeds": seeds, "updated": TODAY, "items": items[:220]}
+        if t == "discovered":
+            doc["from"] = {"roots": ROOTS, "news": from_news, "last_run": from_last}
+        docs.append(doc)
     return docs, failures, len(jobs)
 
 
@@ -374,7 +437,7 @@ def main():
     print("trends:", f"{len(trends['items'])} items, {sum(1 for i in trends['items'] if i['agri'])} farm-related" if trends else "unavailable")
     queries, qfail, qjobs = [], 0, 0
     if not a.quick:
-        queries, qfail, qjobs = fetch_queries(load_prev(a.prev))
+        queries, qfail, qjobs = fetch_queries(load_prev(a.prev), news)
         print(f"searches: {sum(len(d['items']) for d in queries)} queries, {qfail} of {qjobs} requests failed")
     clusters = (skill_clusters.build_clusters(queries, a.skill_clusters) if a.skill_clusters else cluster.build_clusters(queries)) if queries else []
     if clusters:
