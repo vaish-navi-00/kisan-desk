@@ -1216,7 +1216,7 @@ var A=(function(){
     if(!sel.options.length||sel.options.length!==issues.length){clear(sel);issues.forEach(function(d){sel.appendChild(h('option',{value:d.issue_date,text:d.issue_date+' ('+(d.items||[]).length+' items)'}))})}
     var cur=issues.filter(function(d){return d.issue_date===sel.value})[0]||issues[0];
     var box=$('press-kpis');clear(box);var bars=$('press-topics');clear(bars);var list=$('press-list');clear(list);
-    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Ask Claude Code to read this week's Krishak Doot; it appears after the next deploy.'}));return}
+    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Ask Claude Code to read the newest Krishak Doot issue; it appears after the next deploy.'}));return}
     var mpOnly=$('press-scope').value==='mp',all=(cur.items||[]),body=all.filter(pressBody).filter(function(i){return!mpOnly||i.mp});
     $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words.';
     function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}

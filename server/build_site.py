@@ -15,12 +15,14 @@ SWAPS = [
  ("Run refresh.py with --ig and import the file on the Updates tab. Posts you log", "Instagram numbers appear once an Instagram token is set on the server. Posts you log"),
  ("Run refresh.py with --ig and import the file.", "Needs the Instagram token set on the server."),
  ("Run refresh.py --yt (needs a YouTube API key) and import the file.", "Refresh now adds this once a YouTube API key is set on the server."),
- ("Import a krishakdoot_*.json file on the Updates tab.", "Ask Claude Code to read this week's Krishak Doot; it appears after the next deploy."),
+ ("Import a krishakdoot_*.json file on the Updates tab.", "Ask Claude Code to read the newest Krishak Doot issue; it appears after the next deploy."),
  ("Import a refresh file on the Updates tab.", "Refresh now fills this in."),
  ("Import a refresh file first.", "Refresh now fills this in."),
  ("Import a refresh file.", "Refresh now fills this in."),
 ]
 for a, b in SWAPS:
+    if "'" in b:   # these texts land inside JavaScript strings: a bare apostrophe breaks the whole page script
+        raise SystemExit("apostrophe in hosted-text swap: " + b[:60])
     if a not in page:
         raise SystemExit("hosted-text swap not found: " + a[:60])
     page = page.replace(a, b)
