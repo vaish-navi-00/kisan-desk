@@ -229,7 +229,7 @@ button.pillar small{color:var(--muted)}
 
   <section class="tab" id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
     <div class="panel" data-fold="closed">
-      <div class="panel-head"><h2>Refresh data</h2><p class="hint">The server refreshes itself every morning. Team members can also press Refresh now (takes a few minutes).</p></div>
+      <div class="panel-head"><h2>Refresh data</h2><p class="hint">Team members can press Refresh now to collect fresh news, searches and YouTube numbers (takes a few minutes). Nothing runs on a schedule.</p></div>
       <div class="row"><button class="btn primary" id="btn-refresh" type="button">Refresh now</button><span class="note" id="refresh-status" role="status"></span></div><div hidden><div class="row"><input type="file" id="imp-file" accept=".json,application/json" aria-label="Refresh file"><button class="btn primary" id="btn-imp" type="button" disabled>Import</button><span class="note" id="imp-status" role="status"></span></div></div>
     </div>
     <div class="panel" data-fold="open">
@@ -251,7 +251,7 @@ button.pillar small{color:var(--muted)}
     </div>
     <div class="panel" data-fold="closed">
       <div class="panel-head"><h2>Content plan</h2><p class="hint keep" id="plan-meta"></p></div>
-      <p class="hint">Every search group scored the SearchFit way: <b>Quick win</b> = high demand and we have not posted on it lately (a simple cut-off of mine, not tested); <b>Keep going</b> = high demand and we already cover it; <b>Fill-in</b> = smaller demand; <b>Skip for now</b> = very small. Demand is relative to the biggest group, not a search volume. The 4-week calendar takes the top groups, two a week. No format is suggested from wording: format evidence comes from measured YouTube views collected by the daily refresh, and from posts you log.</p>
+      <p class="hint">Every search group scored the SearchFit way: <b>Quick win</b> = high demand and we have not posted on it lately (a simple cut-off of mine, not tested); <b>Keep going</b> = high demand and we already cover it; <b>Fill-in</b> = smaller demand; <b>Skip for now</b> = very small. Demand is relative to the biggest group, not a search volume. The 4-week calendar takes the top groups, two a week. No format is suggested from wording: format evidence comes from measured YouTube views collected by Refresh now, and from posts you log.</p>
       <div id="plan"></div>
     </div>
     <div class="panel" data-fold="closed" id="q-serp-panel" hidden>
@@ -312,7 +312,7 @@ button.pillar small{color:var(--muted)}
         <textarea id="acct-rows" rows="4" style="width:100%" placeholder="120 8 3400&#10;95 3&#10;210 15 8.1k"></textarea>
         <span class="note" id="acct-status" role="status"></span>
       </form>
-      <p class="hint">Engagement rate = (average likes + average comments per post, posts of the last 30 days) ÷ followers. One snapshot per day; saving again the same day replaces it. Saved snapshots are the only history, so save one regularly (the daily refresh also adds them when an Instagram token is set on the server).</p>
+      <p class="hint">Engagement rate = (average likes + average comments per post, posts of the last 30 days) ÷ followers. One snapshot per day; saving again the same day replaces it. Saved snapshots are the only history, so save one regularly (Refresh now also adds them when an Instagram token is set on the server).</p>
     </div>
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>What the numbers say</h2><p class="hint">Rules of thumb on our own posts, with how many posts each rests on. They point at where to look, they do not prove a cause.</p></div>
@@ -917,7 +917,7 @@ var A=(function(){
   function renderPillars(){
     var P=$('pillars'),C=$('clusters');clear(P);clear(C);
     var cl=S.clusters.slice();
-    if(!cl.length){$('cl-meta').textContent='';P.appendChild(h('p',{class:'empty',text:'No grouped searches yet. The daily refresh fills this in.'}));return}
+    if(!cl.length){$('cl-meta').textContent='';P.appendChild(h('p',{class:'empty',text:'No grouped searches yet. Refresh now fills this in.'}));return}
     var cm=covMap(),upd=cl.map(function(x){return x.updated||''}).sort().pop();
     $('cl-meta').textContent=upd?'Collected '+upd:'';
     var O={gap:0,quiet:1,covered:2};
@@ -947,7 +947,7 @@ var A=(function(){
           h('div',{class:'chipset'},arr(c.support).map(function(s){return h('span',{lang:'hi',text:s})})),
           h('p',{class:'note',style:'margin:0',text:num(c.n)+' searches, '+num(c.both)+' seen in both Google and YouTube. Group made by matching question words (a starting point, check it).'}),
           (evText(c)?h('div',{class:'evid'},h('b',{text:'What is working on YouTube for this search'}),h('p',{style:'margin:4px 0',text:evText(c).line}),h('p',{class:'note',style:'margin:0',text:evText(c).note}),
-            h('ul',{},(c.evidence.top||[]).map(function(t){var u=safeUrl(t.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:t.title}):t.title,h('span',{class:'note',text:' · '+t.channel+' · '+fmt(t.views)+' views'+(t.short?' · Short':'')}))}))):h('p',{class:'note',style:'margin:0',text:'No format evidence yet. The daily refresh adds this once a YouTube API key is set on the server.'})),
+            h('ul',{},(c.evidence.top||[]).map(function(t){var u=safeUrl(t.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:t.title}):t.title,h('span',{class:'note',text:' · '+t.channel+' · '+fmt(t.views)+' views'+(t.short?' · Short':'')}))}))):h('p',{class:'note',style:'margin:0',text:'No format evidence yet. Refresh now adds this once a YouTube API key is set on the server.'})),
           h('div',{class:'row'},btn,bBtn,stEl),bOut)));
     });
   }
@@ -964,7 +964,7 @@ var A=(function(){
     var cm=covMap(),all=[];
     S.clusters.forEach(function(pl){var st=cm[pl.topic]?cm[pl.topic].status:'quiet';pl.clusters.forEach(function(c){all.push({pl:pl,c:c,b:bucket(c,st)})})});
     $('plan-meta').textContent=all.length?all.length+' groups':'';
-    if(!all.length){box.appendChild(h('p',{class:'empty',text:'No grouped searches yet. The daily refresh fills this in.'}));return}
+    if(!all.length){box.appendChild(h('p',{class:'empty',text:'No grouped searches yet. Refresh now fills this in.'}));return}
     MATRIX.forEach(function(m){
       var rows=all.filter(function(x){return x.b===m[0]}).sort(function(a,b){return num(b.c.demand100)-num(a.c.demand100)});
       if(!rows.length)return;
@@ -1216,7 +1216,7 @@ var A=(function(){
     if(!sel.options.length||sel.options.length!==issues.length){clear(sel);issues.forEach(function(d){sel.appendChild(h('option',{value:d.issue_date,text:d.issue_date+' ('+(d.items||[]).length+' items)'}))})}
     var cur=issues.filter(function(d){return d.issue_date===sel.value})[0]||issues[0];
     var box=$('press-kpis');clear(box);var bars=$('press-topics');clear(bars);var list=$('press-list');clear(list);
-    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. The weekly paper is read automatically after it is published.'}));return}
+    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Ask Claude Code to read this week's Krishak Doot; it appears after the next deploy.'}));return}
     var mpOnly=$('press-scope').value==='mp',all=(cur.items||[]),body=all.filter(pressBody).filter(function(i){return!mpOnly||i.mp});
     $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words.';
     function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
@@ -1246,7 +1246,7 @@ var A=(function(){
     if(!P.length){
       $('own-hint').textContent='';
       box.appendChild(h('p',{class:'empty',text:'No Instagram numbers yet. Instagram numbers appear once an Instagram token is set on the server. Posts you log by hand still count on the Compare tab.'}));
-      clear($('own-finds'));tableOf('own-table',[],[],'');tableOf('cov-table',[{t:'Topic'}],[],'The daily refresh fills this in.');return;
+      clear($('own-finds'));tableOf('own-table',[],[],'');tableOf('cov-table',[{t:'Topic'}],[],'Refresh now fills this in.');return;
     }
     var D=A.ownDiagnostics(P,acct,others),st=D.stats;
     $('own-hint').textContent='Instagram reports with up to 48 hours delay, so the newest posts look smaller than they will end up.';
@@ -1260,7 +1260,7 @@ var A=(function(){
     D.findings.forEach(function(x){f.appendChild(h('details',{class:'acc'},h('summary',{},h('span',{class:'dot '+x.tone}),x.title,h('span',{class:'pill',text:TONE[x.tone]+' · n='+x.n})),h('div',{class:'acc-body'},h('p',{class:'note',style:'white-space:pre-wrap;margin:0',text:x.detail}))))});
     var cov=A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today());
     tableOf('cov-table',[{t:'Topic'},{t:'Questions searched',num:1},{t:'News, 3 days',num:1},{t:'Our posts, 14 days',num:1},{t:'Status'}],
-      cov.map(function(c){return[labelOf(c.topic),c.questions,c.news,c.ours,h('span',{class:'pill'+(c.status==='gap'?' warn':''),text:c.status})]}),'The daily refresh fills this in.');
+      cov.map(function(c){return[labelOf(c.topic),c.questions,c.news,c.ours,h('span',{class:'pill'+(c.status==='gap'?' warn':''),text:c.status})]}),'Refresh now fills this in.');
     var rows=P.slice().sort(function(a,b){return String(b.postedAt||'').localeCompare(String(a.postedAt||''))}).slice(0,40);
     tableOf('own-table',[{t:'Date'},{t:'Format'},{t:'Reach',num:1},{t:'Views',num:1},{t:'Shares/reach',num:1},{t:'Saves/reach',num:1},{t:'Skip',num:1},{t:'Hook'}],
       rows.map(function(r){var u=safeUrl(r.url),rc=num(r.reach);return[r.postedAt?String(r.postedAt).slice(0,10):'',r.format||'',rc?fmt(rc):'—',r.views!=null?fmt(num(r.views)):'—',rc?pct(num(r.shares)/rc):'—',rc?pct(num(r.saves)/rc):'—',r.skipRate!=null?pct(num(r.skipRate)):'—',u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:String(r.hook||'(no caption)').slice(0,70)}):String(r.hook||'').slice(0,70)]}),'No posts.');

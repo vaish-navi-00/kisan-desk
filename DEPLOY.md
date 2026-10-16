@@ -1,34 +1,37 @@
 # Putting Kisan Desk on a server (Render free plan)
 
-What you get: one web address anyone with the link can open. Public visitors see news, searches, trends, topic groups and the Farm press tab. Our Instagram numbers, the "Account over time" snapshots, logging posts, and the Claude buttons need the team password. The data refreshes itself every day on GitHub's free servers, so nothing runs on your computer.
+What you get: one web address anyone with the link can open. Public visitors see news, schemes, searches, topic groups, the content plan and the Farm press tab. Our Instagram numbers, the "Account over time" snapshots, logging posts, Refresh now and the Claude buttons need the team password.
 
-Free-plan limits to know: Render's free web service goes to sleep after about 15 minutes without visitors, so the first visit after a quiet spell takes up to a minute. The daily job wakes it first. Free databases and plans change; check the current terms of Render and Neon.
+**Refreshing.** Data refreshes when a signed-in team member presses **Refresh now** (Updates tab, a few minutes). Nothing is scheduled: the daily GitHub Actions workflow (`.github/workflows/refresh.yml`) is not on GitHub, because pushing workflow files needs the `workflow` token scope. To schedule it, add that file to the repository yourself and set the secrets in step 4.
+
+Free-plan limits: Render's free web service sleeps after about 15 minutes without visitors, so the first visit after a quiet spell takes up to a minute. Free databases and plans change; check the current terms of Render and Neon.
 
 ## One-time setup (about 30 minutes)
 
-1. **Database.** Create a free Postgres database at neon.tech (or supabase.com). Copy its connection string. Render's own free database expires, so do not use that one for real data.
-2. **Code on GitHub.** Create a private repository and upload everything in this folder (the zip's contents).
-3. **Render.** New > Blueprint > pick the repository. It reads `render.yaml`. Fill in:
-   - `DATABASE_URL`: the Neon connection string
+1. **Database.** Create a free Postgres database at neon.tech (or supabase.com) and copy its connection string. Render's own free database expires, so do not use it for real data.
+2. **Code on GitHub.** A private repository with this folder. Every push to `main` redeploys Render (about a minute).
+3. **Render.** New > Blueprint > pick the repository; it reads `render.yaml`. Set:
+   - `DATABASE_URL`: the Neon connection string (required: without it the server will not start on Render)
    - `ADMIN_PASSWORD`: the team password
    - `IMPORT_TOKEN`: a long random string (30+ characters)
-   - `ANTHROPIC_API_KEY`: optional, turns on the Claude buttons for signed-in team members
-   Open the address Render gives you; the page loads with the schemes, ideas and posts that were already saved.
-4. **GitHub secrets** (repository Settings > Secrets and variables > Actions): `SITE_URL` (the Render address, no trailing slash), `IMPORT_TOKEN` (same value as on Render), and optionally `YOUTUBE_API_KEY`, `IG_ACCESS_TOKEN`, `ANTHROPIC_API_KEY` (the last one lets the weekly Krishak Doot PDF be read automatically).
-5. **First run.** GitHub > Actions > "Daily refresh" > Run workflow. After a few minutes the site shows fresh data. It then runs by itself every day at 09:00 India time.
+   - optional: `YOUTUBE_API_KEY` (YouTube evidence for the top 40 search groups), `APIFY_TOKEN` (Google results for top questions, about $0.09 a refresh), `IG_ACCESS_TOKEN` (our Instagram), `ANTHROPIC_API_KEY` (Claude buttons for signed-in team members), `CLAUDE_MODEL`, `CLAUDE_MODEL_QUICK`, `SAMPLE_DAILY_LIMIT`
+   The optional keys are not in `render.yaml`; add them in the Render dashboard (Environment).
+4. **Only if you add the GitHub workflow:** repository Settings > Secrets and variables > Actions: `SITE_URL` (the Render address, no trailing slash), `IMPORT_TOKEN` (same value as on Render), and optionally `YOUTUBE_API_KEY`, `IG_ACCESS_TOKEN`, `ANTHROPIC_API_KEY`.
+5. **First data.** Open the site, sign in, Updates > **Refresh now**.
 
-Never paste keys into chat, files or the page. They live only in Render's and GitHub's secret settings.
+Never paste keys into chat, files or the page. They live only in Render's (and GitHub's) secret settings.
 
 ## Who sees what
-- Public: news, schemes, searches, trends, topic groups, Farm press, logged posts of other accounts.
-- Hidden until team sign-in: our own account numbers and snapshots, posting and editing, Claude buttons, manual import.
+- Public: news, schemes, searches, topic groups, content plan, Farm press, logged posts of other accounts.
+- Team sign-in: our account numbers and snapshots, posting and editing, Refresh now, Claude buttons.
 - The page tells search engines not to index it, but anyone with the link can open it.
 
 ## If something looks wrong
-- Page opens but is empty: the first daily run has not happened yet, run it by hand (step 5).
-- Claude buttons missing after sign-in: `ANTHROPIC_API_KEY` is not set on Render. If Claude errors, set `CLAUDE_MODEL` (and `CLAUDE_MODEL_QUICK`) on Render to a model name your key can use.
-- Krishak Doot did not update: it needs `ANTHROPIC_API_KEY` as a GitHub secret, and only runs when the PDF changed. The job log shows why.
-- Krishak Jagat headlines read only the first page of six public category pages, 2 seconds apart, and obey its robots.txt (the e-paper PDFs are not read).
+- Page is empty: no refresh has run yet. Sign in and press Refresh now.
+- Refresh now says another run is going: only one runs at a time. A run that stops making progress for 30 minutes (server restarted) is released automatically.
+- Claude buttons missing after sign-in: `ANTHROPIC_API_KEY` is not set on Render. If Claude errors, set `CLAUDE_MODEL` (and `CLAUDE_MODEL_QUICK`) to a model your key can use.
+- Krishak Doot did not update: without an API key it is read by Claude Code on request ("read this week's Krishak Doot"), then pushed; the server loads it on the next deploy.
+- Krishak Jagat headlines: first page of six public category pages, 2 seconds apart, obeying its robots.txt. If robots.txt cannot be read, the step is skipped and the refresh status says so.
 
 ## Running it on your own machine for testing
 ```
