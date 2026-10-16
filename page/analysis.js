@@ -19,7 +19,7 @@ var A=(function(){
     return R.map(function(r){var b=base[acct(r)]||all;return Object.assign({},r,{idx:b>0?num(r.views)/b:0})});
   }
   var CLIP={politician:'Politician clip',officer:'Minister or officer clip',farmer:'Farmer on camera',expert:'Expert or scientist',anchor:'Voiceover or anchor',text:'Text and graphics only'};
-  var FLAGS=[['scheme','Names a scheme'],['amount','Shows a rupee amount'],['date','Shows a date or deadline'],['place','Names a district or mandi'],['overlay','Has on-screen text'],['cta','Asks to save, share or follow']];
+  var FLAGS=[['scheme','Names a scheme'],['amount','Shows a rupee amount'],['date','Shows a date or deadline'],['place','Names a district or mandi'],['overlay','Has on-screen text'],['cta','Asks to save, share or follow'],['dm','Asks to comment a word (sent by DM)']];
   function featuresOf(r){
     var f=[];
     if(r.clip&&CLIP[r.clip])f.push(['clip:'+r.clip,CLIP[r.clip]]);
@@ -169,5 +169,44 @@ var A=(function(){
   function snapshotFromRows(rows,followers,today){
     var d=snapshotOf(rows.map(function(r){return{postedAt:today,likes:r.likes,comments:r.comments,views:r.views}}),followers,today,'manual');return d;
   }
-  return{istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
+  /* Apify Instagram scraper output (reel or post scraper) -> posts in the same shape as "Log a post".
+     Keeps the numbers, caption, hashtags, length, date and a link built from the post code. Leaves out commenters,
+     tagged people, owner names and media links (they expire and are not needed). Flags "comment a word" asks (dm). */
+  var DM_ASK=/(comment|कमेंट|कॉमेंट)[^\n]{0,25}?["\u201c\u201d'\u2018\u2019][^"\u201c\u201d'\u2018\u2019\n]{1,30}["\u201c\u201d'\u2018\u2019]/i;
+  function istStamp(ts){var d=new Date(String(ts||''));if(isNaN(d))return null;d=new Date(d.getTime()+330*60000);var iso=d.toISOString();return{date:iso.slice(0,10),time:iso.slice(11,16)}}
+  function fromApify(items,today){
+    var posts=[],accounts={},skipped=0,seen={};
+    (Array.isArray(items)?items:[]).slice(0,1000).forEach(function(it){
+      if(!it||typeof it!=='object'){skipped++;return}
+      var code=String(it.shortCode||''),user=String(it.ownerUsername||'').replace(/^@/,'').trim().toLowerCase();
+      if(!/^[\w-]{5,40}$/.test(code)||!/^[\w.]{1,40}$/.test(user)||seen[code]){skipped++;return}
+      seen[code]=1;
+      var video=it.productType==='clips'||it.type==='Video',fmt=video?'reel':it.type==='Sidecar'?'carousel':'post';
+      var cap=String(it.caption||'').slice(0,1500),hook=(cap.split('\n').map(function(x){return x.trim()}).filter(Boolean)[0]||'').slice(0,140);
+      var when=istStamp(it.timestamp),views=num(it.videoPlayCount)||num(it.videoViewCount)||num(it.playsCount);
+      var song=it.musicInfo&&typeof it.musicInfo==='object'?String(it.musicInfo.song_name||'').slice(0,80):'';
+      var notes=[it.coauthorProducers&&it.coauthorProducers.length?'Collab post.':'',it.paidPartnership===true?'Paid partnership.':'',it.isPinned===true?'Pinned.':''].filter(Boolean).join(' ');
+      var doc={account:'@'+user,url:'https://www.instagram.com/'+(video?'reel':'p')+'/'+code+'/',format:fmt,postedAt:when?when.date:'',postedTime:when?when.time:'',
+        likes:num(it.likesCount),comments:num(it.commentsCount),duration:Math.round(num(it.videoDuration)),caption:cap,hook:hook,
+        hashtags:arr(it.hashtags).slice(0,30).map(function(t){return'#'+t.replace(/^#/,'')}),audio:song,notes:notes,
+        flags:{dm:DM_ASK.test(cap)},own:false,source:'apify',loggedAt:today};
+      if(views>0)doc.views=views;   // photo posts have no view count: left out rather than counted as 0
+      accounts[user]=(accounts[user]||0)+1;
+      posts.push({id:'ap-'+code,doc:doc});
+    });
+    return{posts:posts,accounts:accounts,skipped:skipped};
+  }
+  /* One row per account: medians, and views per follower so big and small accounts compare fairly. */
+  function accountStats(rows){
+    var by={};
+    rows.forEach(function(r){var a=acct(r);(by[a]=by[a]||[]).push(r)});
+    return Object.keys(by).map(function(a){
+      var l=by[a],v=l.filter(function(r){return num(r.views)>0}),f=l.map(function(r){return num(r.followers)}).filter(function(x){return x>0});
+      var fol=f.length?f[f.length-1]:0,mv=median(v.map(function(r){return num(r.views)}));
+      return{account:'@'+a,own:l.some(function(r){return r.own}),n:l.length,nViews:v.length,followers:fol,medViews:mv,
+        viewsPerFollower:fol&&v.length?mv/fol:null,likeRate:median(v.map(function(r){return rate(r,'likes')})),commentRate:median(v.map(function(r){return rate(r,'comments')})),
+        dm:l.filter(function(r){return r.flags&&r.flags.dm}).length};
+    }).sort(function(x,y){return y.medViews-x.medViews});
+  }
+  return{fromApify:fromApify,accountStats:accountStats,istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
 })();

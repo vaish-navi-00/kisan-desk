@@ -38,3 +38,25 @@ const cv=A.coverage([irr,rabi],nws,[],'2026-10-15');
 assert.strictEqual(cv.find(c=>c.topic==='irrigation-subsidy').news,1);   // only the drip-irrigation item, not the two कृषि headlines
 assert.strictEqual(cv.find(c=>c.topic==='wheat-rabi').news,0);           // सूचना is not चना
 console.log('coverage matching ok');
+// Apify import: synthetic rows shaped like the Instagram reel/post scraper output
+const ap=A.fromApify([
+  {shortCode:'AbC123x',ownerUsername:'FarmA',productType:'clips',type:'Video',videoPlayCount:90000,likesCount:3000,commentsCount:2500,videoDuration:63.7,
+   timestamp:'2026-10-09T16:07:00.000Z',caption:'Dhaniya A to Z\nComment “Info” for the guide',hashtags:['farming','#kheti'],musicInfo:{song_name:'Original audio'},
+   latestComments:[{ownerUsername:'someone',text:'hi'}],ownerFullName:'Real Name',displayUrl:'https://x.fbcdn.net/a.jpg',coauthorProducers:[{username:'b'}]},
+  {shortCode:'AbC124y',ownerUsername:'farma',type:'Video',videoPlayCount:30000,likesCount:900,commentsCount:20,videoDuration:40,timestamp:'2026-10-10T05:00:00Z',caption:'Tomato spray'},
+  {shortCode:'AbC125z',ownerUsername:'farmb',type:'Image',likesCount:50,commentsCount:2,timestamp:'2026-10-10T05:00:00Z',caption:'photo'},
+  {shortCode:'AbC123x',ownerUsername:'farma',videoPlayCount:1},          // duplicate code: skipped
+  {shortCode:'bad code!',ownerUsername:'x'}, null],'2026-10-16');
+assert.strictEqual(ap.posts.length,3); assert.strictEqual(ap.skipped,3); assert.deepStrictEqual(ap.accounts,{farma:2,farmb:1});
+const p0=ap.posts[0];
+assert.strictEqual(p0.id,'ap-AbC123x'); assert.strictEqual(p0.doc.url,'https://www.instagram.com/reel/AbC123x/');
+assert.strictEqual(p0.doc.postedAt,'2026-10-09'); assert.strictEqual(p0.doc.postedTime,'21:37');      // IST
+assert.strictEqual(p0.doc.flags.dm,true); assert.strictEqual(ap.posts[1].doc.flags.dm,false);
+assert.deepStrictEqual(p0.doc.hashtags,['#farming','#kheti']); assert.strictEqual(p0.doc.hook,'Dhaniya A to Z'); assert.strictEqual(p0.doc.notes,'Collab post.');
+assert.ok(!/someone|Real Name|fbcdn/.test(JSON.stringify(ap)));                                      // commenters, names, media links left out
+assert.strictEqual(ap.posts[2].doc.format,'post'); assert.ok(!('views' in ap.posts[2].doc));          // a photo has no views: not counted as 0
+const st=A.accountStats(ap.posts.map(p=>Object.assign({},p.doc,{followers:p.doc.account==='@farma'?60000:0})));
+const fa=st.find(r=>r.account==='@farma');
+assert.strictEqual(fa.n,2); assert.strictEqual(fa.medViews,60000); assert.strictEqual(fa.viewsPerFollower,1); assert.strictEqual(fa.dm,1);
+assert.strictEqual(st.find(r=>r.account==='@farmb').viewsPerFollower,null);
+console.log('apify import ok');

@@ -346,6 +346,10 @@ button.pillar small{color:var(--muted)}
       <div class="cmp" id="cmp-kpis"></div>
     </div>
     <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>By account</h2><p class="hint">Views per follower makes big and small accounts comparable. Followers come from the number typed in when a file is imported; without it, only raw views can be compared, and a bigger account wins by size alone.</p></div>
+      <div class="tbl"><table id="by-acct"></table></div>
+    </div>
+    <div class="panel" data-fold="open">
       <div class="panel-head">
         <h2>What breakout posts have in common</h2>
         <label class="note">Breakout means <input id="thr" type="number" min="1000" step="1000" value="50000" style="width:7.5em"> views or more</label>
@@ -370,6 +374,12 @@ button.pillar small{color:var(--muted)}
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Hashtags by median views</h2></div><div class="bars" id="by-tag"></div></div>
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Audio by median views</h2></div><div class="bars" id="by-audio"></div></div>
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Top posts by views</h2></div><div class="bars" id="by-hook"></div></div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Import an Apify file</h2><p class="hint">A JSON file from Apify's Instagram reel or post scraper. Each post is added as a logged post, or, if it is already here, its numbers are updated and your tags are kept. Commenters, tagged people and video links are not saved. Team sign-in needed.</p></div>
+      <div class="row"><input type="file" id="ap-file" accept=".json,application/json" aria-label="Apify file"><span class="note" id="ap-status" role="status"></span></div>
+      <div id="ap-accounts"></div>
+      <div class="row"><button class="btn primary" id="ap-import" type="button" disabled>Import</button></div>
     </div>
     <div class="panel" data-fold="closed">
       <div class="panel-head"><h2>Log a post</h2><p class="hint">Copy what you see on a reel or post. Nothing is fetched from Instagram.</p></div>
@@ -399,6 +409,7 @@ button.pillar small{color:var(--muted)}
           <label><input type="checkbox" id="f-fl-place"> Names a district or mandi</label>
           <label><input type="checkbox" id="f-fl-overlay"> Has on-screen text</label>
           <label><input type="checkbox" id="f-fl-cta"> Asks to save, share or follow</label>
+          <label><input type="checkbox" id="f-fl-dm"> Asks to comment a word (sent by DM)</label>
         </fieldset>
         <label class="wide">Hashtags (comma separated)<input id="f-tags" placeholder="#भावांतर, #सोयाबीन"></label>
         <label>Audio name<input id="f-audio" placeholder="Original audio or song name"></label>
@@ -638,6 +649,10 @@ button.pillar small{color:var(--muted)}
         h('span',{class:'small',text:l.length?'median views · '+l.length+' posts':'No posts logged yet'}),
         l.length?h('span',{class:'small',text:'engagement '+pct(mv(er))+' · shares '+pct(mv(function(r){return A.rate(r,'shares')}))+' · saves '+pct(mv(function(r){return A.rate(r,'saves')}))}):null));
     });
+    tableOf('by-acct',[{t:'Account'},{t:'Posts',num:1},{t:'Followers',num:1},{t:'Median views',num:1},{t:'Views per follower',num:1},{t:'Likes per view',num:1},{t:'Comments per view',num:1},{t:'"Comment a word" posts',num:1}],
+      A.accountStats(S.reels).map(function(a){return[a.account+(a.own?' (ours)':''),a.n+(a.nViews<a.n?' ('+a.nViews+' with views)':''),a.followers?fmt(a.followers):'not entered',a.nViews?fmt(a.medViews):'—',
+        a.viewsPerFollower==null?'—':a.viewsPerFollower.toFixed(2)+'x',a.nViews?pct(a.likeRate):'—',a.nViews?pct(a.commentRate):'—',a.dm+' of '+a.n]}),
+      'Log posts or import an Apify file to compare accounts.');
     var thr=num($('thr').value)||50000,bs=A.breakoutStats(R,thr);
     $('bo-hint').textContent=R.length?bs.B.length+' of '+R.length+' logged posts reached '+fmt(thr)+' views.':'';
     tableOf('bo-table',[{t:'Factor'},{t:'In breakouts',num:1},{t:'In other posts',num:1},{t:'Gap',num:1}],
@@ -835,9 +850,58 @@ button.pillar small{color:var(--muted)}
     });
   }
 
+  /* ---------- import an Apify Instagram file (reel or post scraper) ---------- */
+  var AP=null;
+  $('ap-file').addEventListener('change',function(ev){
+    var f=ev.target.files&&ev.target.files[0],st=$('ap-status');AP=null;clear($('ap-accounts'));$('ap-import').disabled=true;st.textContent='';
+    if(!f)return;
+    if(f.size>8e6){st.textContent='This file is over 8 MB. Split the scrape into smaller runs.';return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var data;try{data=JSON.parse(rd.result)}catch(e){st.textContent='This is not a JSON file.';return}
+      var res=A.fromApify(data,today());
+      if(!res.posts.length){st.textContent='No Instagram posts found in this file.';return}
+      AP=res;
+      var na=Object.keys(res.accounts).length;
+      st.textContent=res.posts.length+' posts from '+na+' account'+(na===1?'':'s')+(res.skipped?' ('+res.skipped+' rows skipped)':'')+'. Type each account\'s followers from its profile, then Import.';
+      var box=$('ap-accounts');
+      Object.keys(res.accounts).sort().forEach(function(u){
+        box.appendChild(h('div',{class:'row'},h('b',{text:'@'+u}),h('span',{class:'note',text:res.accounts[u]+' posts'}),
+          h('label',{},'Followers ',h('input',{type:'number',min:'0',inputmode:'numeric','data-ap-followers':u,placeholder:'e.g. 125000','aria-label':'Followers of @'+u})),
+          h('label',{},h('input',{type:'checkbox','data-ap-own':u}),' This is our account')));
+      });
+      $('ap-import').disabled=S.canWrite===false;
+    };
+    rd.readAsText(f);
+  });
+  $('ap-import').addEventListener('click',function(){
+    if(!AP||!db)return;
+    var btn=$('ap-import'),st=$('ap-status'),fol={},own={},known={},added=0,updated=0;
+    btn.disabled=true;st.textContent='Importing…';
+    document.querySelectorAll('[data-ap-followers]').forEach(function(i){if(i.value!=='')fol[i.getAttribute('data-ap-followers')]=num(i.value)});
+    document.querySelectorAll('[data-ap-own]').forEach(function(i){own[i.getAttribute('data-ap-own')]=i.checked});
+    S.reels.forEach(function(r){known[r.id]=r});
+    var jobs=AP.posts.map(function(p){
+      var u=p.doc.account.slice(1),d=Object.assign({},p.doc,{own:!!own[u]});
+      if(fol[u]!=null)d.followers=fol[u];
+      if(known[p.id]){   // already here: refresh the numbers, keep tags and notes added on the page
+        updated++;
+        var upd={likes:d.likes,comments:d.comments,duration:d.duration,own:d.own,source:'apify',importedAt:today()};
+        if(d.views!=null)upd.views=d.views;if(d.followers!=null)upd.followers=d.followers;
+        // flags are left alone: tick boxes set on the page must survive, and the caption (where "dm" comes from) does not change
+        return db.doc('reels/'+p.id).update(upd);
+      }
+      added++;return db.doc('reels/'+p.id).set(d);
+    });
+    Promise.all(jobs).then(function(){
+      st.textContent='Done: '+added+' added, '+updated+' updated. They now count in the comparisons on this tab.';
+      AP=null;clear($('ap-accounts'));$('ap-file').value='';
+    }).catch(function(e){btn.disabled=false;st.textContent='Could not import ('+(e&&e.code||'error')+'). Team sign-in is needed.'});
+  });
+
   /* ---------- add a post ---------- */
   $('f-date').value=today();
-  var FLAGKEYS=['scheme','amount','date','place','overlay','cta'];
+  var FLAGKEYS=['scheme','amount','date','place','overlay','cta','dm'];
   $('reel-form').addEventListener('submit',function(ev){
     ev.preventDefault();
     if(!db)return;

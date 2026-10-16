@@ -47,7 +47,7 @@ Content ideas (hook and script for a reel, carousel or post) are written in **En
 | Google results for top questions | First sites and "People also ask" for about 20 top questions, through Apify (about $0.09 a run) | `APIFY_TOKEN` |
 | Krishak Doot weekly PDF | Headlines and our own summaries, read by Claude Code on request (see Farm press below) | nothing on the server |
 | Our Instagram account | Posts and insights from Meta's official API | `IG_ACCESS_TOKEN` |
-| Other accounts' posts | Logged by hand on the Compare tab | nothing |
+| Other accounts' posts | Logged by hand, or imported from an Apify Instagram reel/post scraper file, on the Compare tab | nothing (Apify runs are separate and costed) |
 
 **Instagram is never scraped by the server.** Public posts of accounts or hashtags can be pulled only through the `kisan-instagram-scraper` skill (Apify), small and costed, confirmed each run; results go to `instagram_scrape_<date>.json`, never to the database.
 
@@ -77,7 +77,9 @@ Freshness chips at the top show how old each source is (News, Searches, Our acco
 - Autocomplete shows *what people type*, not *how many*.
 
 ### Compare
-Our account against other MP accounts, from posts **logged by hand**.
+Our account against other MP accounts, from posts **logged by hand** or **imported from an Apify file**.
+- **Import an Apify file** (team sign-in): pick the JSON from Apify's Instagram reel or post scraper, type each account's followers from its profile, tick "This is our account" where it applies, and Import. Each post becomes a logged post (`ap-<code>`, plays count as views). Importing the same posts again updates their numbers and keeps tags added on the page. Commenters, tagged people, owner names and media links are not saved. Captions that ask to "comment a word" are flagged automatically.
+- **By account**: posts, followers, median views, views per follower (the fair comparison between big and small accounts), likes and comments per view, and how many posts ask to comment a word.
 - **Performance index**: views divided by that account's median views, so big and small accounts compare fairly.
 - **What breakout posts have in common**, **content factors vs performance**, **words in hooks and captions**, **median views by format, hashtag and audio**.
 - **Explain with Claude**: hypotheses, other explanations to rule out, and three tests to run.
@@ -164,6 +166,7 @@ python3 tests/test_mp_filter.py   # MP place filter on headlines
 python3 tests/test_discovery.py   # discovered searches (fake autocomplete)
 python3 tests/test_serp.py        # Google results job
 python3 tests/test_ig.py          # Instagram parsing, token never leaks
+python3 tests/test_page_syntax.py # the served page script is valid JavaScript (run after build_site.py)
 node tests/test_analysis.js       # page maths on synthetic rows
 python3 tests/ui_test.py          # headless page test, needs Playwright
 ```
@@ -190,7 +193,7 @@ The token lives only in the environment. It is never printed, written to the out
 | `clusters/<topic>` | intent groups: primary search, support, n, demand, demand100, YouTube evidence |
 | `schemes/<id>` | name, status, deadline, action, url |
 | `ideas/<id>` | format, hook, script, hook_en, script_en, keywords, hashtags, basis, status, date |
-| `reels/<id>` | logged posts and our imported posts (`ig-<mediaId>`, `own: true`) |
+| `reels/<id>` | logged posts, Apify imports (`ap-<code>`, with `followers`, `postedTime` in IST, `source: "apify"`) and our API posts (`ig-<mediaId>`, `own: true`) |
 | `press/<issue date>` | one Krishak Doot issue |
 | `snapshots/<date>` | our account over time (team only) |
 | `meta/run`, `meta/own`, `meta/serp`, `meta/refresh_run` | last refresh, our account summary (team only), Google results, Refresh now status |

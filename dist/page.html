@@ -346,6 +346,10 @@ button.pillar small{color:var(--muted)}
       <div class="cmp" id="cmp-kpis"></div>
     </div>
     <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>By account</h2><p class="hint">Views per follower makes big and small accounts comparable. Followers come from the number typed in when a file is imported; without it, only raw views can be compared, and a bigger account wins by size alone.</p></div>
+      <div class="tbl"><table id="by-acct"></table></div>
+    </div>
+    <div class="panel" data-fold="open">
       <div class="panel-head">
         <h2>What breakout posts have in common</h2>
         <label class="note">Breakout means <input id="thr" type="number" min="1000" step="1000" value="50000" style="width:7.5em"> views or more</label>
@@ -370,6 +374,12 @@ button.pillar small{color:var(--muted)}
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Hashtags by median views</h2></div><div class="bars" id="by-tag"></div></div>
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Audio by median views</h2></div><div class="bars" id="by-audio"></div></div>
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Top posts by views</h2></div><div class="bars" id="by-hook"></div></div>
+    </div>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Import an Apify file</h2><p class="hint">A JSON file from Apify's Instagram reel or post scraper. Each post is added as a logged post, or, if it is already here, its numbers are updated and your tags are kept. Commenters, tagged people and video links are not saved. Team sign-in needed.</p></div>
+      <div class="row"><input type="file" id="ap-file" accept=".json,application/json" aria-label="Apify file"><span class="note" id="ap-status" role="status"></span></div>
+      <div id="ap-accounts"></div>
+      <div class="row"><button class="btn primary" id="ap-import" type="button" disabled>Import</button></div>
     </div>
     <div class="panel" data-fold="closed">
       <div class="panel-head"><h2>Log a post</h2><p class="hint">Copy what you see on a reel or post. Nothing is fetched from Instagram.</p></div>
@@ -399,6 +409,7 @@ button.pillar small{color:var(--muted)}
           <label><input type="checkbox" id="f-fl-place"> Names a district or mandi</label>
           <label><input type="checkbox" id="f-fl-overlay"> Has on-screen text</label>
           <label><input type="checkbox" id="f-fl-cta"> Asks to save, share or follow</label>
+          <label><input type="checkbox" id="f-fl-dm"> Asks to comment a word (sent by DM)</label>
         </fieldset>
         <label class="wide">Hashtags (comma separated)<input id="f-tags" placeholder="#भावांतर, #सोयाबीन"></label>
         <label>Audio name<input id="f-audio" placeholder="Original audio or song name"></label>
@@ -439,7 +450,7 @@ var A=(function(){
     return R.map(function(r){var b=base[acct(r)]||all;return Object.assign({},r,{idx:b>0?num(r.views)/b:0})});
   }
   var CLIP={politician:'Politician clip',officer:'Minister or officer clip',farmer:'Farmer on camera',expert:'Expert or scientist',anchor:'Voiceover or anchor',text:'Text and graphics only'};
-  var FLAGS=[['scheme','Names a scheme'],['amount','Shows a rupee amount'],['date','Shows a date or deadline'],['place','Names a district or mandi'],['overlay','Has on-screen text'],['cta','Asks to save, share or follow']];
+  var FLAGS=[['scheme','Names a scheme'],['amount','Shows a rupee amount'],['date','Shows a date or deadline'],['place','Names a district or mandi'],['overlay','Has on-screen text'],['cta','Asks to save, share or follow'],['dm','Asks to comment a word (sent by DM)']];
   function featuresOf(r){
     var f=[];
     if(r.clip&&CLIP[r.clip])f.push(['clip:'+r.clip,CLIP[r.clip]]);
@@ -589,7 +600,46 @@ var A=(function(){
   function snapshotFromRows(rows,followers,today){
     var d=snapshotOf(rows.map(function(r){return{postedAt:today,likes:r.likes,comments:r.comments,views:r.views}}),followers,today,'manual');return d;
   }
-  return{istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
+  /* Apify Instagram scraper output (reel or post scraper) -> posts in the same shape as "Log a post".
+     Keeps the numbers, caption, hashtags, length, date and a link built from the post code. Leaves out commenters,
+     tagged people, owner names and media links (they expire and are not needed). Flags "comment a word" asks (dm). */
+  var DM_ASK=/(comment|कमेंट|कॉमेंट)[^\n]{0,25}?["\u201c\u201d'\u2018\u2019][^"\u201c\u201d'\u2018\u2019\n]{1,30}["\u201c\u201d'\u2018\u2019]/i;
+  function istStamp(ts){var d=new Date(String(ts||''));if(isNaN(d))return null;d=new Date(d.getTime()+330*60000);var iso=d.toISOString();return{date:iso.slice(0,10),time:iso.slice(11,16)}}
+  function fromApify(items,today){
+    var posts=[],accounts={},skipped=0,seen={};
+    (Array.isArray(items)?items:[]).slice(0,1000).forEach(function(it){
+      if(!it||typeof it!=='object'){skipped++;return}
+      var code=String(it.shortCode||''),user=String(it.ownerUsername||'').replace(/^@/,'').trim().toLowerCase();
+      if(!/^[\w-]{5,40}$/.test(code)||!/^[\w.]{1,40}$/.test(user)||seen[code]){skipped++;return}
+      seen[code]=1;
+      var video=it.productType==='clips'||it.type==='Video',fmt=video?'reel':it.type==='Sidecar'?'carousel':'post';
+      var cap=String(it.caption||'').slice(0,1500),hook=(cap.split('\n').map(function(x){return x.trim()}).filter(Boolean)[0]||'').slice(0,140);
+      var when=istStamp(it.timestamp),views=num(it.videoPlayCount)||num(it.videoViewCount)||num(it.playsCount);
+      var song=it.musicInfo&&typeof it.musicInfo==='object'?String(it.musicInfo.song_name||'').slice(0,80):'';
+      var notes=[it.coauthorProducers&&it.coauthorProducers.length?'Collab post.':'',it.paidPartnership===true?'Paid partnership.':'',it.isPinned===true?'Pinned.':''].filter(Boolean).join(' ');
+      var doc={account:'@'+user,url:'https://www.instagram.com/'+(video?'reel':'p')+'/'+code+'/',format:fmt,postedAt:when?when.date:'',postedTime:when?when.time:'',
+        likes:num(it.likesCount),comments:num(it.commentsCount),duration:Math.round(num(it.videoDuration)),caption:cap,hook:hook,
+        hashtags:arr(it.hashtags).slice(0,30).map(function(t){return'#'+t.replace(/^#/,'')}),audio:song,notes:notes,
+        flags:{dm:DM_ASK.test(cap)},own:false,source:'apify',loggedAt:today};
+      if(views>0)doc.views=views;   // photo posts have no view count: left out rather than counted as 0
+      accounts[user]=(accounts[user]||0)+1;
+      posts.push({id:'ap-'+code,doc:doc});
+    });
+    return{posts:posts,accounts:accounts,skipped:skipped};
+  }
+  /* One row per account: medians, and views per follower so big and small accounts compare fairly. */
+  function accountStats(rows){
+    var by={};
+    rows.forEach(function(r){var a=acct(r);(by[a]=by[a]||[]).push(r)});
+    return Object.keys(by).map(function(a){
+      var l=by[a],v=l.filter(function(r){return num(r.views)>0}),f=l.map(function(r){return num(r.followers)}).filter(function(x){return x>0});
+      var fol=f.length?f[f.length-1]:0,mv=median(v.map(function(r){return num(r.views)}));
+      return{account:'@'+a,own:l.some(function(r){return r.own}),n:l.length,nViews:v.length,followers:fol,medViews:mv,
+        viewsPerFollower:fol&&v.length?mv/fol:null,likeRate:median(v.map(function(r){return rate(r,'likes')})),commentRate:median(v.map(function(r){return rate(r,'comments')})),
+        dm:l.filter(function(r){return r.flags&&r.flags.dm}).length};
+    }).sort(function(x,y){return y.medViews-x.medViews});
+  }
+  return{fromApify:fromApify,accountStats:accountStats,istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
 })();
 (function(){
   var S={news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
@@ -810,6 +860,10 @@ var A=(function(){
         h('span',{class:'small',text:l.length?'median views · '+l.length+' posts':'No posts logged yet'}),
         l.length?h('span',{class:'small',text:'engagement '+pct(mv(er))+' · shares '+pct(mv(function(r){return A.rate(r,'shares')}))+' · saves '+pct(mv(function(r){return A.rate(r,'saves')}))}):null));
     });
+    tableOf('by-acct',[{t:'Account'},{t:'Posts',num:1},{t:'Followers',num:1},{t:'Median views',num:1},{t:'Views per follower',num:1},{t:'Likes per view',num:1},{t:'Comments per view',num:1},{t:'"Comment a word" posts',num:1}],
+      A.accountStats(S.reels).map(function(a){return[a.account+(a.own?' (ours)':''),a.n+(a.nViews<a.n?' ('+a.nViews+' with views)':''),a.followers?fmt(a.followers):'not entered',a.nViews?fmt(a.medViews):'—',
+        a.viewsPerFollower==null?'—':a.viewsPerFollower.toFixed(2)+'x',a.nViews?pct(a.likeRate):'—',a.nViews?pct(a.commentRate):'—',a.dm+' of '+a.n]}),
+      'Log posts or import an Apify file to compare accounts.');
     var thr=num($('thr').value)||50000,bs=A.breakoutStats(R,thr);
     $('bo-hint').textContent=R.length?bs.B.length+' of '+R.length+' logged posts reached '+fmt(thr)+' views.':'';
     tableOf('bo-table',[{t:'Factor'},{t:'In breakouts',num:1},{t:'In other posts',num:1},{t:'Gap',num:1}],
@@ -1007,9 +1061,58 @@ var A=(function(){
     });
   }
 
+  /* ---------- import an Apify Instagram file (reel or post scraper) ---------- */
+  var AP=null;
+  $('ap-file').addEventListener('change',function(ev){
+    var f=ev.target.files&&ev.target.files[0],st=$('ap-status');AP=null;clear($('ap-accounts'));$('ap-import').disabled=true;st.textContent='';
+    if(!f)return;
+    if(f.size>8e6){st.textContent='This file is over 8 MB. Split the scrape into smaller runs.';return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var data;try{data=JSON.parse(rd.result)}catch(e){st.textContent='This is not a JSON file.';return}
+      var res=A.fromApify(data,today());
+      if(!res.posts.length){st.textContent='No Instagram posts found in this file.';return}
+      AP=res;
+      var na=Object.keys(res.accounts).length;
+      st.textContent=res.posts.length+' posts from '+na+' account'+(na===1?'':'s')+(res.skipped?' ('+res.skipped+' rows skipped)':'')+'. Type each account\'s followers from its profile, then Import.';
+      var box=$('ap-accounts');
+      Object.keys(res.accounts).sort().forEach(function(u){
+        box.appendChild(h('div',{class:'row'},h('b',{text:'@'+u}),h('span',{class:'note',text:res.accounts[u]+' posts'}),
+          h('label',{},'Followers ',h('input',{type:'number',min:'0',inputmode:'numeric','data-ap-followers':u,placeholder:'e.g. 125000','aria-label':'Followers of @'+u})),
+          h('label',{},h('input',{type:'checkbox','data-ap-own':u}),' This is our account')));
+      });
+      $('ap-import').disabled=S.canWrite===false;
+    };
+    rd.readAsText(f);
+  });
+  $('ap-import').addEventListener('click',function(){
+    if(!AP||!db)return;
+    var btn=$('ap-import'),st=$('ap-status'),fol={},own={},known={},added=0,updated=0;
+    btn.disabled=true;st.textContent='Importing…';
+    document.querySelectorAll('[data-ap-followers]').forEach(function(i){if(i.value!=='')fol[i.getAttribute('data-ap-followers')]=num(i.value)});
+    document.querySelectorAll('[data-ap-own]').forEach(function(i){own[i.getAttribute('data-ap-own')]=i.checked});
+    S.reels.forEach(function(r){known[r.id]=r});
+    var jobs=AP.posts.map(function(p){
+      var u=p.doc.account.slice(1),d=Object.assign({},p.doc,{own:!!own[u]});
+      if(fol[u]!=null)d.followers=fol[u];
+      if(known[p.id]){   // already here: refresh the numbers, keep tags and notes added on the page
+        updated++;
+        var upd={likes:d.likes,comments:d.comments,duration:d.duration,own:d.own,source:'apify',importedAt:today()};
+        if(d.views!=null)upd.views=d.views;if(d.followers!=null)upd.followers=d.followers;
+        // flags are left alone: tick boxes set on the page must survive, and the caption (where "dm" comes from) does not change
+        return db.doc('reels/'+p.id).update(upd);
+      }
+      added++;return db.doc('reels/'+p.id).set(d);
+    });
+    Promise.all(jobs).then(function(){
+      st.textContent='Done: '+added+' added, '+updated+' updated. They now count in the comparisons on this tab.';
+      AP=null;clear($('ap-accounts'));$('ap-file').value='';
+    }).catch(function(e){btn.disabled=false;st.textContent='Could not import ('+(e&&e.code||'error')+'). Team sign-in is needed.'});
+  });
+
   /* ---------- add a post ---------- */
   $('f-date').value=today();
-  var FLAGKEYS=['scheme','amount','date','place','overlay','cta'];
+  var FLAGKEYS=['scheme','amount','date','place','overlay','cta','dm'];
   $('reel-form').addEventListener('submit',function(ev){
     ev.preventDefault();
     if(!db)return;
