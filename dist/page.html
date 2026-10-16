@@ -186,7 +186,7 @@ button.pillar small{color:var(--muted)}
   <header class="top">
     <div>
       <h1><span class="logo" aria-hidden="true"></span>Kisan Desk</h1>
-      <p class="sub">Farm news, what farmers search, trends and our Instagram numbers, for Madhya Pradesh.</p>
+      <p class="sub">Farm news, what farmers search and our Instagram numbers, for Madhya Pradesh.</p>
     </div>
     <div class="row"><button class="btn" id="btn-explain" type="button" aria-pressed="false" title="Show or hide the explanations under each heading">Explain</button><div class="runchip" id="runchip">Last refresh: <b>none yet</b></div></div>
   </header>
@@ -229,7 +229,7 @@ button.pillar small{color:var(--muted)}
 
   <section class="tab" id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
     <div class="panel" data-fold="closed">
-      <div class="panel-head"><h2>Refresh data</h2><p class="hint">Run <code>refresh.py</code> on your computer, then drop the JSON file here. It updates news, searches, trends and (if you used <code>--ig</code>) our Instagram numbers.</p></div>
+      <div class="panel-head"><h2>Refresh data</h2><p class="hint">Run <code>refresh.py</code> on your computer, then drop the JSON file here. It updates news, searches and (if you used <code>--ig</code>) our Instagram numbers.</p></div>
       <div class="row"><input type="file" id="imp-file" accept=".json,application/json" aria-label="Refresh file"><button class="btn primary" id="btn-imp" type="button" disabled>Import</button><span class="note" id="imp-status" role="status"></span></div>
     </div>
     <div class="panel" data-fold="open">
@@ -325,7 +325,7 @@ button.pillar small{color:var(--muted)}
     <div class="two">
       <div class="panel" data-fold="open">
         <div class="panel-head"><h2>Diagnose with Claude</h2><button class="btn primary" id="btn-diag" type="button" hidden>Why is reach low?</button></div>
-        <p class="hint">Claude reads our post numbers, the findings, the topic gaps and today's trends, then says what to change first.</p>
+        <p class="hint">Claude reads our post numbers, the findings and the topic gaps, then says what to change first.</p>
         <div class="readout" id="diag-out" role="status"></div>
       </div>
       <div class="panel" data-fold="closed">
@@ -592,7 +592,7 @@ var A=(function(){
   return{istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
 })();
 (function(){
-  var S={news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',trends:null,own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
+  var S={news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
   var db=null,sample=null;
   var $=function(id){return document.getElementById(id)};
 
@@ -1117,7 +1117,7 @@ var A=(function(){
   }
 
 
-  /* ---------- freshness, trends, our account ---------- */
+  /* ---------- freshness, MP news, our account ---------- */
   function ownPosts(){return S.reels.filter(function(r){return r.own&&r.source==='api'})}
   function ageLabel(iso){
     if(!iso)return{t:'no data',stale:true};
@@ -1127,7 +1127,7 @@ var A=(function(){
   function renderFresh(){
     var box=$('fresh');clear(box);
     var newest=function(l,f){var m='';l.forEach(function(x){var v=String(x[f]||'');if(v>m)m=v});return m};
-    var items=[['News',newest(S.news,'added')||newest(S.news,'date')],['Searches',newest(S.queries,'updated')],['Trends',S.trends&&S.trends.date],['Our account',S.own&&S.own.fetched]];
+    var items=[['News',newest(S.news,'added')||newest(S.news,'date')],['Searches',newest(S.queries,'updated')],['Our account',S.own&&S.own.fetched]];
     if(S.serp)items.push(['Google results',S.serp.date]);
     items.forEach(function(it){var a=ageLabel(it[1]);box.appendChild(h('span',{class:'pill'+(a.stale?' warn':''),text:it[0]+': '+a.t}))});
   }
@@ -1273,12 +1273,11 @@ var A=(function(){
     var others=S.reels.filter(function(r){return!r.own&&num(r.views)>0}),D=A.ownDiagnostics(P,S.own&&S.own.account,others);
     var cov=A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()).slice(0,6).map(function(c){return'- '+c.topic+': '+c.questions+' searched questions, '+c.news+' news in 3 days, '+c.ours+' of our posts in 14 days ('+c.status+')'}).join('\n');
     var posts=P.slice().sort(function(a,b){return num(b.reach)-num(a.reach)}).slice(0,12).map(function(r){return'- '+r.format+' '+String(r.postedAt||'').slice(0,10)+' | reach '+num(r.reach)+' | views '+num(r.views)+' | shares '+num(r.shares)+' | saves '+num(r.saves)+(r.skipRate!=null?' | skip '+pct(num(r.skipRate)):'')+' | hook: '+String(r.hook||'').slice(0,100)}).join('\n');
-    var tr=(S.trends&&S.trends.items||[]).filter(function(i){return i.agri}).map(function(i){return'- '+i.title}).join('\n');
     var prompt='You advise an Instagram account that explains government schemes and farming to Madhya Pradesh farmers. Its posts are not reaching their potential. Be a careful analyst, not a cheerleader. Use only the data below.\n'
       +'1. The two or three most likely reasons reach is low, each tied to a number below and labelled as a hypothesis. Say what else could explain it (small sample, Instagram data lag of up to 48 hours, topic timing, account size).\n'
       +'2. What is working and should be repeated.\n'
       +'3. Five specific changes, most important first. For topics marked gap, give a one-line Hindi hook and an English one. Do not invent dates, amounts or eligibility.\n'
-      +'Under 400 words. Plain text, short paragraphs, no markdown symbols.\n\nTODAY: '+today()+'\nFINDINGS:\n'+D.findings.map(function(f){return'- ['+f.tone+', n='+f.n+'] '+f.title+': '+f.detail}).join('\n')+'\n\nOUR POSTS BY REACH:\n'+posts+'\n\nTOPIC GAPS:\n'+(cov||'none')+'\n\nFARM-RELATED TRENDS TODAY:\n'+(tr||'none');
+      +'Under 400 words. Plain text, short paragraphs, no markdown symbols.\n\nTODAY: '+today()+'\nFINDINGS:\n'+D.findings.map(function(f){return'- ['+f.tone+', n='+f.n+'] '+f.title+': '+f.detail}).join('\n')+'\n\nOUR POSTS BY REACH:\n'+posts+'\n\nTOPIC GAPS:\n'+(cov||'none');
     dctl=new AbortController();b.textContent='Stop';out.textContent='Thinking…';
     sample(prompt,{signal:dctl.signal,cache:false,onText:function(u){out.textContent=u.text}}).then(function(r){out.textContent=r.text+(r.truncated?'\n\n(Cut short. Ask again.)':'')})
       .catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){dctl=null;b.textContent='Why is reach low?'});
@@ -1314,7 +1313,7 @@ var A=(function(){
         if(d&&d.source==='krishakdoot'&&Array.isArray(d.items))d={news:[],queries:[],press:[d]};
         if(!d||typeof d!=='object'||!Array.isArray(d.news)||!Array.isArray(d.queries))throw new Error('shape');
         impData=d;$('btn-imp').disabled=!db||S.canWrite===false;
-        st.textContent='Ready: '+d.news.length+' news, '+d.queries.length+' search topics'+(d.trends?', trends':'')+(d.own&&Array.isArray(d.own.posts)?', '+d.own.posts.length+' of our posts':'')+(Array.isArray(d.press)?', '+d.press.length+' farm press issue':'')+(S.canWrite===false?'. You have view-only access.':'.');
+        st.textContent='Ready: '+d.news.length+' news, '+d.queries.length+' search topics'+(d.own&&Array.isArray(d.own.posts)?', '+d.own.posts.length+' of our posts':'')+(Array.isArray(d.press)?', '+d.press.length+' farm press issue':'')+(S.canWrite===false?'. You have view-only access.':'.');
       }catch(e){st.textContent='This does not look like a refresh_*.json file from refresh.py.'}
     };
     rd.readAsText(f);
@@ -1345,7 +1344,6 @@ var A=(function(){
       jobs.push(db.doc('clusters/'+pl.topic).set({topic:pl.topic,label_en:str(pl.label_en,80),label_hi:str(pl.label_hi,80),updated:str(pl.updated,10),kept:num(pl.kept),dropped:num(pl.dropped),
         clusters:pl.clusters.slice(0,20).map(function(c){return{id:str(c.id,40),label_en:str(c.label_en,80),label_hi:str(c.label_hi,80),intent:str(c.intent,30),funnel:str(c.funnel,10),evidence:evOf(c.evidence),primary:str(c.primary,200),support:arr(c.support).slice(0,12).map(function(s){return s.slice(0,200)}),n:num(c.n),both:num(c.both),demand:num(c.demand),demand100:num(c.demand100)}})}));
     });
-    if(d.trends&&Array.isArray(d.trends.items))jobs.push(db.doc('meta/trends').set({date:str(d.trends.date,10),geo:str(d.trends.geo,12),items:d.trends.items.slice(0,20).map(function(i){return{title:str(i.title,120),traffic:str(i.traffic,20),agri:!!i.agri,news:(Array.isArray(i.news)?i.news:[]).slice(0,2).map(function(n){return{title:str(n.title,200),source:str(n.source,60),url:safeUrl(n.url)}})}})}));
     if(d.serp&&Array.isArray(d.serp.items))jobs.push(db.doc('meta/serp').set({date:str(d.serp.date,10),gl:str(d.serp.gl,4),hl:str(d.serp.hl,4),device:str(d.serp.device,12),
       items:d.serp.items.slice(0,60).filter(function(i){return i&&typeof i.q==='string'}).map(function(i){return{q:str(i.q,160),topic:str(i.topic,40),
         organic:(Array.isArray(i.organic)?i.organic:[]).slice(0,5).map(function(o){return{title:str(o&&o.title,200),url:safeUrl(o&&o.url),domain:str(o&&o.domain,80)}}),
@@ -1403,7 +1401,6 @@ var A=(function(){
     sub(db.collection('clusters').limit(20),'clusters');
     sub(db.collection('snapshots').limit(400),'snaps');
     sub(db.collection('press').limit(60),'press');
-    db.doc('meta/trends').onSnapshot(function(s){S.trends=s.exists?s.data():null;render()},function(){});
     db.doc('meta/own').onSnapshot(function(s){S.own=s.exists?s.data():null;render()},function(){});
     db.doc('meta/serp').onSnapshot(function(s){S.serp=s.exists?s.data():null;render()},function(){});
     db.doc('meta/run').onSnapshot(function(s){S.run=s.exists?s.data():null;render()},function(){});

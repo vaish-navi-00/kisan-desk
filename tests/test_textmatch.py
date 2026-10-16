@@ -4,11 +4,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import refresh as R, cluster as C
 
-# farm check (trends): not farming / farming
+# whole words with endings: not farming / farming
+AGRI_RX = R.TM.compile_words(["किसान", "फसल", "धान", "चना", "farmer", "fertili*"])
 for t in ["प्रधानमंत्री मोदी का भोपाल दौरा", "परीक्षा की सूचना जारी", "विधानसभा सत्र", "राजधानी में जाम"]:
-    assert not R.TM.has(R.AGRI_RX, t), t
+    assert not R.TM.has(AGRI_RX, t), t
 for t in ["किसानों को राहत", "धान खरीदी शुरू", "चना बुवाई", "farmers protest", "fertilizer shortage", "फसलें खराब"]:
-    assert R.TM.has(R.AGRI_RX, t), t
+    assert R.TM.has(AGRI_RX, t), t
 
 # news tags
 tags = {"भोपाल में बीजेपी की बैठक": "other", "corporate office in Indore": "other", "Indore train services resume": "other",

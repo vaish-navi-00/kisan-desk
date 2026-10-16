@@ -79,9 +79,8 @@ def import_data(d):
                        "evidence": ev(c.get("evidence")), "primary": S(c.get("primary"), 200), "support": [s[:200] for s in A(c.get("support"))[:12]],
                        "n": N(c.get("n")), "both": N(c.get("both")), "demand": N(c.get("demand")), "demand100": N(c.get("demand100"))})
         store.put("clusters", pl["topic"], {"topic": pl["topic"], "label_en": S(pl.get("label_en"), 80), "label_hi": S(pl.get("label_hi"), 80), "updated": S(pl.get("updated"), 10), "kept": N(pl.get("kept")), "dropped": N(pl.get("dropped")), "clusters": cl}); cnt["clusters"] += 1
-    t = d.get("trends")
-    if isinstance(t, dict) and isinstance(t.get("items"), list):
-        store.put("meta", "trends", {"date": S(t.get("date"), 10), "geo": S(t.get("geo"), 12), "items": [{"title": S(i.get("title"), 120), "traffic": S(i.get("traffic"), 20), "agri": bool(i.get("agri")), "news": [{"title": S(n.get("title"), 200), "source": S(n.get("source"), 60), "url": url(n.get("url"))} for n in (i.get("news") or [])[:2] if isinstance(n, dict)]} for i in t["items"][:20] if isinstance(i, dict)]})
+    if "news" in d and store.get("meta", "trends") is not None:
+        store.delete("meta", "trends")   # the Google Trends feed was removed (its "MP" list was all-India); old files' trends are ignored
     sp = d.get("serp")
     if isinstance(sp, dict) and isinstance(sp.get("items"), list):
         store.put("meta", "serp", {"date": S(sp.get("date"), 10), "gl": S(sp.get("gl"), 4), "hl": S(sp.get("hl"), 4), "device": S(sp.get("device"), 12), "items": [

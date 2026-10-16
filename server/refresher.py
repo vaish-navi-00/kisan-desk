@@ -49,7 +49,7 @@ def _env():
     return keep
 
 def _summary(stdout):
-    keys = ("news:", "searches:", "trends:", "clusters:", "youtube", "instagram:")
+    keys = ("news:", "searches:", "clusters:", "youtube", "instagram:")
     return "; ".join(l.strip()[:90] for l in stdout.splitlines() if l.strip().startswith(keys))[:400]
 
 def _serp(tmp):
@@ -101,7 +101,7 @@ def _run():
             cmd += ["--yt", "--yt-max", str(YT_MAX)]
         if os.environ.get("IG_ACCESS_TOKEN"):
             cmd.append("--ig")
-        _set(message="Collecting news, searches and trends (a few minutes)")
+        _set(message="Collecting news and searches (a few minutes)")
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=MAX_RUN - 120, env=_env(), cwd=ROOT)
         files = sorted(glob.glob(os.path.join(tmp, "refresh_*.json")))
         if p.returncode != 0 or not files:
@@ -123,8 +123,8 @@ def _run():
             note += _serp(tmp)
         if os.environ.get("ANTHROPIC_API_KEY"):
             note += _press(tmp)
-        if note.startswith("news: 0") and "trends: unavailable" in note:
-            _set(state="error", finished=_now(), message="the news and trends sources could not be reached from the server, so nothing new was added")
+        if note.startswith("news: 0 ") and ("searches: 0 " in note or "searches:" not in note):
+            _set(state="error", finished=_now(), message="the news and search sources could not be reached from the server, so nothing new was added")
             return
         _set(state="done", finished=_now(), message=note or "Done")
     except Exception as e:

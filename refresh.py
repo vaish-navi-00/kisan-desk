@@ -5,15 +5,14 @@ Collects, from public sources (no scraping of Instagram):
   1. News: Google News RSS for MP farm and scheme topics, last 3 days, MP-relevant only.
   2. Searches: Google and YouTube autocomplete, expanded with Hindi question words.
   2b. Clusters: the searches grouped by what the farmer wants to do (cluster.py, no network).
-  3. Trends: Google's "trending now" feed for Madhya Pradesh, with farm-related items flagged.
-  4. Your own account (optional, --ig): analytics from Meta's official "Instagram API with Instagram Login".
+  3. Your own account (optional, --ig): analytics from Meta's official "Instagram API with Instagram Login".
      Needs an Instagram Business or Creator account and a long-lived access token in the IG_ACCESS_TOKEN
      environment variable. The token is only used by this script. It is never written to the output file.
 Writes refresh_YYYY-MM-DD.json. Drop that file onto the "Refresh data" panel in the page.
 
 Usage:  python3 refresh.py [--out DIR] [--prev PATH] [--quick] [--ig] [--ig-refresh-token]
   --prev   an earlier refresh_*.json, or a folder of per-topic query files, so queries get first-seen dates and 'new' flags
-  --quick  skip the autocomplete step (news and trends only, about 20 seconds)
+  --quick  skip the autocomplete step (news only, about 20 seconds)
   --ig     also pull your own account's posts and insights
   --ig-refresh-token  extend the token's 60-day life (needs a token at least 24 hours old); saves it to ig_token.txt
 Needs: Python 3.8+ and `pip install requests`."""
@@ -92,9 +91,6 @@ def tag_of(title):
 
 
 
-AGRI = ["किसान", "मंडी", "फसल", "खेती", "सोयाबीन", "गेहूं", "धान", "चना", "खाद", "कृषि", "kisan", "mandi", "crop", "farmer", "soybean",
-        "wheat", "fertili*", "msp", "भावांतर", "अनाज", "मक्का", "प्याज", "लहसुन"]
-AGRI_RX = TM.compile_words(AGRI)   # whole words: "धान" is not in "प्रधानमंत्री", "चना" not in "सूचना"
 
 
 def norm(s): return " ".join(str(s).split()).strip()
@@ -151,29 +147,6 @@ def fetch_news():
             out.append((d + "-" + hashlib.sha1(key.encode()).hexdigest()[:10], doc))
     out.sort(key=lambda x: x[0], reverse=True)
     return [dict(id=i, **d) for i, d in out[:80]], failed
-
-
-# ---------------- trends ----------------
-def fetch_trends(geo="IN-MP"):
-    text = get(f"https://trends.google.com/trending/rss?geo={geo}")
-    if not text:
-        return None
-    ns = {"ht": "https://trends.google.com/trending/rss"}
-    try:
-        root = ET.fromstring(text)
-    except ET.ParseError:   # Google sometimes answers with an HTML page; that is "no trends", not a failed refresh
-        return None
-    items = []
-    for it in root.iter("item"):
-        title = norm(it.findtext("title") or "")
-        news = []
-        for n in it.findall("ht:news_item", ns)[:2]:
-            news.append({"title": norm(n.findtext("ht:news_item_title", "", ns)), "source": norm(n.findtext("ht:news_item_source", "", ns)),
-                         "url": n.findtext("ht:news_item_url", "", ns)})
-        blob = (title + " " + " ".join(n["title"] for n in news)).lower()
-        items.append({"title": title, "traffic": norm(it.findtext("ht:approx_traffic", "", ns)), "news": news,
-                      "agri": TM.has(AGRI_RX, blob)})
-    return {"date": TODAY, "geo": geo, "items": items[:40]}
 
 
 # ---------------- autocomplete ----------------
@@ -476,8 +449,6 @@ def main():
     t0 = time.time()
     news, nfail = fetch_news()
     print(f"news: {len(news)} MP items ({nfail} feeds failed)")
-    trends = fetch_trends()
-    print("trends:", f"{len(trends['items'])} items, {sum(1 for i in trends['items'] if i['agri'])} farm-related" if trends else "unavailable")
     queries, qfail, qjobs = [], 0, 0
     if not a.quick:
         queries, qfail, qjobs = fetch_queries(load_prev(a.prev), news)
@@ -498,12 +469,12 @@ def main():
                 print(f"instagram: {len(own['posts'])} posts, followers {own['account'].get('followers')}" + (f", notes: {len(own['notes'])}" if own["notes"] else ""))
                 for n in own["notes"][:5]:
                     print("   ", n)
-    notes = f"{len(news)} news, {len(trends['items']) if trends else 0} trends, {sum(len(d['items']) for d in queries)} queries"
-    status = "ok" if not (nfail or qfail or trends is None) else "partial"
+    notes = f"{len(news)} news, {sum(len(d['items']) for d in queries)} queries"
+    status = "ok" if not (nfail or qfail) else "partial"
     if a.yt and clusters:
         d, f = yt_evidence.attach(clusters, max_clusters=a.yt_max)
         print(f"youtube evidence: {d} clusters measured, {f} skipped")
-    out = {"generated": dt.datetime.now(IST).isoformat(timespec="minutes"), "date": TODAY, "news": news, "queries": queries, "clusters": clusters, "trends": trends,
+    out = {"generated": dt.datetime.now(IST).isoformat(timespec="minutes"), "date": TODAY, "news": news, "queries": queries, "clusters": clusters,
            "own": own, "run": {"at": TODAY, "status": status, "notes": notes + (f", {len(own['posts'])} own posts" if own else "") + f" in {int(time.time() - t0)}s"}}
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, f"refresh_{TODAY}.json")

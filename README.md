@@ -4,7 +4,7 @@ Content intelligence for an Instagram account that explains government schemes a
 
 It answers four questions that were previously answered by hand-reviewing reels:
 
-1. **What is happening?** MP farm and scheme news, and what is trending in MP right now.
+1. **What is happening?** MP farm and scheme news (newest first).
 2. **What do farmers want to know?** The questions people type into Google and YouTube, in Hindi.
 3. **What actually makes content perform?** A comparison of our posts and other accounts' posts that looks at *who is on screen, the hook, the topic and the feeling*, not only follower and view counts.
 4. **Why is our own content not reaching its potential?** Diagnostics from our own Instagram analytics, plus topics people want that we have not covered.
@@ -22,7 +22,7 @@ Content ideas (hook + script for a reel, carousel or post) are produced in **Eng
 │  • Google News RSS   │   (drop on the page)   │  • reads/writes shared DB   │
 │  • Google/YouTube    │                        │  • analysis.js (pure maths) │
 │    autocomplete      │                        │  • "Claude" buttons (sample)│
-│  • Google Trends RSS │                        └─────────────────────────────┘
+│                      │                        └─────────────────────────────┘
 │  • Instagram API     │
 │    (optional, own    │   Competitor posts are logged by hand on the page.
 │    account only)     │   Instagram is never scraped.
@@ -61,22 +61,22 @@ Options:
 |---|---|
 | `--out DIR` | Where to write the file (default: current folder). |
 | `--prev PATH` | An earlier refresh file (or a folder of per-topic files). Lets queries show first-seen dates and "new" flags. Always pass your previous file. |
-| `--quick` | News and trends only, about 20 seconds. Skips the autocomplete step. |
+| `--quick` | News only, about 20 seconds. Skips the autocomplete step. |
 | `--ig` | Also pull our own Instagram posts and insights (see below). |
 | `--ig-refresh-token` | Extends the Instagram token's 60-day life and saves it to `ig_token.txt`. |
 
 ## The page, tab by tab
 
-A row of freshness chips at the top shows how old each source is (News, Searches, Trends, Our account). A chip turns amber after 2 days.
+A row of freshness chips at the top shows how old each source is (News, Searches, Our account). A chip turns amber after 2 days.
 
 ### Today
-- **Trending in MP now.** Google Trends for Madhya Pradesh. Farm-related items come first and are marked; most trends are not about farming, so the page shows 4 and offers "Show all".
+- **MP news now.** The newest MP farm headlines (this replaced Google Trends, removed on 2026-10-16: its "MP" feed was all-India and almost never about farming).
 - **Deadlines to post about.** Schemes with a deadline, soonest first, with the action a farmer must take. Dates come from the sources linked in each scheme; always check the official notice before posting.
 - **Content ideas.** Saved hooks and scripts, English first and Hindi below (switch with the language selector: English + Hindi, English only, Hindi only). Each has a "Copy script" button.
 - **Draft ideas now** (Claude). Asks Claude for 3 ideas based only on the schemes, news and logged posts in the database. It is told not to invent dates, amounts or eligibility and to end each idea with a next step for the farmer and a note that the department decides.
 
 ### Updates
-- **Refresh data.** Import a `refresh_*.json` file. It writes news, search topics, trends, the run status and (if present) our Instagram posts. Your manual tags on existing posts are not overwritten. Needs Contributor access.
+- **Refresh data.** Import a `refresh_*.json` file. It writes news, search topics, the run status and (if present) our Instagram posts. Your manual tags on existing posts are not overwritten. Needs Contributor access.
 - **Schemes.** Table of schemes with status and deadline.
 - **News.** MP farm news from Google News, tagged (procurement, scheme, inputs, pest, weather, market, other) and filterable. A **new** pill marks items added in the last day.
 
@@ -103,7 +103,7 @@ Our own Instagram analytics (needs `--ig`, see below).
 - **KPIs:** followers, median reach per post, share of reach from non-followers, shares and saves per reach, estimated skip rate and average watch time.
 - **What the numbers say.** Rule-based findings, each with the number of posts it rests on: reach mostly from followers, reach below follower count, many plays skipped at once, shares lower than other accounts, saves vs shares, format differences, too few posts in 4 weeks, and best vs weakest hooks. The thresholds are rules of thumb, not Meta rules, and the page says so.
 - **Topics people want vs what we posted.** For each search topic: questions searched, news in the last 3 days, our posts in the last 14 days. Status: *gap* (demand and no post from us), *quiet*, or *covered*.
-- **Diagnose with Claude.** Claude reads the findings, post numbers, topic gaps and farm-related trends and gives likely reasons (labelled hypotheses), what is working, and five changes in priority order, with an English and Hindi hook for each gap.
+- **Diagnose with Claude.** Claude reads the findings, post numbers, topic gaps and gives likely reasons (labelled hypotheses), what is working, and five changes in priority order, with an English and Hindi hook for each gap.
 - **Tag untagged posts.** Batch-tags our imported posts so they count in the Compare patterns. Never overwrites existing tags.
 - **Our posts.** Table of recent posts with reach, views, shares/reach, saves/reach, skip rate and hook.
 
@@ -144,7 +144,7 @@ Uses Meta's official **Instagram API with Instagram Login**. No Facebook Page is
 | `schemes/<id>` | name, status, deadline, action |
 | `ideas/<id>` | format, hook, script, hook_en, script_en, keywords, hashtags, basis, date |
 | `reels/<id>` | logged posts (other accounts, own manual posts) and imported own posts (`ig-<mediaId>`, `source: "api"`, `own: true`) |
-| `meta/run`, `meta/trends`, `meta/own` | last refresh status, trends list, own account summary |
+| `meta/run`, `meta/own` | last refresh status, own account summary |
 
 Do not store names, phone numbers, Aadhaar or bank details in any of these.
 

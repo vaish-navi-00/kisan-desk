@@ -58,8 +58,8 @@ assert Y._dur("PT1M30S") == 90 and Y._dur("P1DT2H") == 93600
 ev = Y.summarize([{"id": "a", "title": "t", "channel": "c", "views": 100, "likes": 0, "comments": 0, "published": "2026-10-01T00:00:00Z", "seconds": 90}], dt.date(2026, 10, 15))
 assert ev["short"]["n"] == 1
 
-# Trends: an HTML page instead of RSS means "no trends", not a crash
-import refresh as R
-R.get = lambda url, tries=3: "<!doctype html><html><body>Sorry<br></body></html>"
-assert R.fetch_trends() is None
+# Google Trends was removed: importing a refresh deletes the old stored list and never stores a new one
+store.put("meta", "trends", {"items": [{"title": "angel one"}]})
+importer.import_data({"news": [], "queries": [], "trends": {"date": "2026-10-16", "items": [{"title": "x"}]}})
+assert store.get("meta", "trends") is None
 print("fixes ok")
