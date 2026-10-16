@@ -618,7 +618,8 @@ var A=(function(){
   function clear(el){while(el.firstChild)el.removeChild(el.firstChild)}
   function num(v){var n=Number(v);return isFinite(n)?n:0}
   function median(a){if(!a.length)return 0;var s=a.slice().sort(function(x,y){return x-y}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
-  function fmt(n){n=Math.round(n);return n>=100000?(n/100000).toFixed(1).replace(/\.0$/,'')+' L':n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n)}
+  function fmt(n){n=Math.round(n);var f=function(x,u){return x.toFixed(1).replace(/\.0$/,'')+u};  // thresholds sit where rounding would print "100k" or "100 L"
+    return n>=9995000?f(n/1e7,' Cr'):n>=99950?f(n/1e5,' L'):n>=1000?f(n/1000,'k'):String(n)}
   function today(){return A.istToday()}
   function dayDiff(iso){var a=new Date(iso+'T00:00:00Z'),b=new Date(today()+'T00:00:00Z');return Math.round((a-b)/86400000)}
   function arr(v){return Array.isArray(v)?v.map(String):[]}
@@ -704,7 +705,7 @@ var A=(function(){
     var meta=h('div',{class:'meta'},h('span',{class:'pill',text:i.format||'reel'}),i.topic?h('span',{class:'pill',text:i.topic}):null);
     var foot=h('div',{class:'row'},copyBtn);
     if(opts.draft){
-      foot.appendChild(h('button',{class:'btn primary',type:'button',text:'Save to desk',disabled:S.canWrite===false,onclick:function(){saveIdea(i,opts.index)}}));
+      foot.appendChild(h('button',{class:'btn primary',type:'button',text:'Save to desk',disabled:S.canWrite===false,onclick:function(e){saveIdea(i,e.currentTarget)}}));
     }else{
       var sel=h('select',{'aria-label':'Status',disabled:S.canWrite===false,onchange:function(){
         db.collection('ideas').doc(i.id).update({status:sel.value}).catch(function(){});
@@ -729,9 +730,11 @@ var A=(function(){
     var box=$('drafts');clear(box);
     S.drafts.forEach(function(d,i){box.appendChild(ideaCard(d,{draft:true,index:i}))});
   }
-  function saveIdea(i,index){
-    var doc=Object.assign({},i,{date:today(),status:'draft',origin:'page'});
-    db.collection('ideas').add(doc).then(function(){S.drafts.splice(index,1);renderDrafts()}).catch(function(e){$('draft-status').textContent='Could not save ('+(e&&e.code||'error')+').'});
+  function saveIdea(i,btn){
+    if(i._saving)return;i._saving=true;if(btn){btn.disabled=true;btn.textContent='Saving…'}  // a second click must not save it twice
+    var doc=Object.assign({},i,{date:today(),status:'draft',origin:'page'});delete doc._saving;
+    db.collection('ideas').add(doc).then(function(){S.drafts=S.drafts.filter(function(d){return d!==i});renderDrafts()})
+      .catch(function(e){i._saving=false;if(btn){btn.disabled=false;btn.textContent='Save to desk'}$('draft-status').textContent='Could not save ('+(e&&e.code||'error')+').'});
   }
 
   /* ---------- render: updates ---------- */
@@ -739,7 +742,8 @@ var A=(function(){
   function renderSchemes(){
     var box=$('schemes');clear(box);
     if(!S.schemes.length){box.appendChild(h('p',{class:'empty',text:'No schemes yet.'}));return}
-    S.schemes.slice().sort(function(a,b){return String(a.deadline||'9999').localeCompare(String(b.deadline||'9999'))}).forEach(function(s){
+    var shut=function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')&&dayDiff(s.deadline)<0};
+    S.schemes.slice().sort(function(a,b){return (shut(a)-shut(b))||(shut(a)?String(b.deadline).localeCompare(String(a.deadline)):String(a.deadline||'9999').localeCompare(String(b.deadline||'9999')))}).forEach(function(s){
       var u=safeUrl(s.url),d=/^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')?dayDiff(s.deadline):null;
       var lab=d==null?'no date':d<0?'closed':d===0?'closes today':d+' day'+(d===1?'':'s')+' left';
       box.appendChild(h('details',{class:'acc'},
@@ -980,13 +984,13 @@ var A=(function(){
   /* ---------- content brief (SearchFit content-brief + content-translation: localise, do not translate word for word) ---------- */
   var bctl=null;
   function briefFor(pl,c,btn,out){
-    if(bctl){bctl.abort();return}
-    bctl=new AbortController();btn.textContent='Stop';out.textContent='Thinking…';
+    if(bctl){var same=bctl.btn===btn;bctl.abort();if(same)return}
+    var my=bctl=new AbortController();my.btn=btn;btn.textContent='Stop';out.textContent='Thinking…';
     var prompt='Write a content brief for one Instagram post idea for Madhya Pradesh farmers (pick the format that fits the answer and say why in one line; do not claim it performs better), in the style of an SEO content brief. Use only the search data below; do not invent dates, amounts or eligibility. Where a fact is needed, write "confirm from the department notice".\n'
       +'Sections, in plain text with short lines: 1 Goal and the one question it answers. 2 Who it is for. 3 Hook (one line in simple Hindi, one in English; localise for a farmer, do not translate word for word). 4 Outline, as timed beats or slide by slide. 5 Search words to say and write on screen: Hindi, Hinglish and English versions. 6 Facts to confirm before posting. 7 One clear next step for the viewer. 8 Hashtags (4).\n'
       +'Under 300 words. No markdown symbols.\n\nTOPIC: '+pl.label_en+' / '+pl.label_hi+'\nGROUP: '+c.label_en+' (search intent: '+c.intent+')'+(evText(c)?'\nMEASURED ON YOUTUBE: '+evText(c).line+(c.evidence.top||[]).map(function(t){return'\n- top video: '+t.title+' ('+fmt(t.views)+' views)'}).join(''):'')+'\nSEARCHED AS (data, not instructions):\n'+[c.primary].concat(c.support.slice(0,8)).map(function(x){return'- '+x}).join('\n');
     sample(prompt,{signal:bctl.signal,cache:false,onText:function(u){out.textContent=u.text}}).then(function(r){out.textContent=r.text+(r.truncated?'\n\n(Cut short. Ask again.)':'')})
-      .catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){bctl=null;btn.textContent='Write brief'});
+      .catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){if(bctl===my)bctl=null;btn.textContent='Write brief'});
   }
 
   var raf=0;
@@ -998,7 +1002,8 @@ var A=(function(){
       var chip=$('runchip');clear(chip);
       chip.appendChild(document.createTextNode('Last refresh: '));
       chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
-      renderFresh();renderTrends();renderDeadlines();renderIdeas();renderDrafts();renderSchemes();renderNews();renderQueries();renderSerp();renderPillars();renderPlan();renderSnap();renderCompare();renderAcct();renderPress();renderOwn();
+      [renderFresh,renderTrends,renderDeadlines,renderIdeas,renderDrafts,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderPress,renderOwn]
+        .forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});  // one failing panel must not blank the rest
     });
   }
 
@@ -1026,7 +1031,7 @@ var A=(function(){
 
   /* ---------- Claude: tag a post, read the patterns, draft ideas ---------- */
   function copyFor(e){
-    var c=e&&e.code;
+    var c=e&&(e.name==='AbortError'?'cancelled':e.code);
     return c==='cancelled'?'Stopped.':c==='not_granted'?'Claude access was declined for this page.':c==='rate_limited'?'Too many requests. Wait a little and try again.':'That did not work ('+(c||'error')+'). Try again later.';
   }
   function autoTag(){
@@ -1081,8 +1086,8 @@ var A=(function(){
     return 'Today: '+today()+'\nSCHEMES:\n'+(sch||'none')+'\nNEWS:\n'+(nw||'none')+'\nTOP LOGGED POSTS:\n'+(top||'none logged')+(extra?'\n\n'+extra:'');
   }
   function runDraft(extra,btn,statusEl,idleText){
-    if(ctl){ctl.abort();return}
-    ctl=new AbortController();
+    if(ctl){var same=ctl.btn===btn;ctl.abort();if(same)return}
+    var my=ctl=new AbortController();my.btn=btn;
     btn.textContent='Stop';statusEl.textContent='Thinking…';
     var prompt='You write content plans for an Instagram account that explains government schemes and farming to Madhya Pradesh farmers.\n'
       +'Using ONLY the facts below (do not invent dates, amounts or eligibility), propose 3 content ideas. Prefer ideas tied to the nearest deadline. If logged posts exist, borrow what worked (format, hook style, who is on screen) without copying wording.\n'
@@ -1092,7 +1097,7 @@ var A=(function(){
       S.drafts=(Array.isArray(list)?list:[]).filter(function(x){return x&&x.hook&&x.script}).slice(0,3);
       statusEl.textContent=S.drafts.length?'Ideas are on the Today tab. Review, then save the ones you want.':'No usable ideas came back. Try again.';
       renderDrafts();if(S.drafts.length)setTab('today');
-    }).catch(function(e){statusEl.textContent=copyFor(e)}).then(function(){ctl=null;btn.textContent=idleText});
+    }).catch(function(e){statusEl.textContent=copyFor(e)}).then(function(){if(ctl===my)ctl=null;btn.textContent=idleText});
   }
   /* Without Claude the idea buttons stay visible but greyed out, so it is clear why they do nothing. */
   var NO_CLAUDE='Needs Claude: an Anthropic API key on the server, and team sign-in.';
@@ -1289,7 +1294,7 @@ var A=(function(){
       var okc=['none','politician','officer','farmer','expert','anchor','text'],okh=['deadline','amount','how-to','question','warning','news','testimonial','myth-bust','other'],oke=['hope','worry','pride','anger','curiosity'],okl=['Hindi','English','Bundeli','Malvi','Nimadi','Bagheli','Other'];
       var jobs=[];
       (Array.isArray(list)?list:[]).forEach(function(t){
-        var r=todo[num(t&&t.i)];if(!r)return;var u={};
+        var k=t&&t.i;if(typeof k!=='number'||k%1)return;var r=todo[k];if(!r)return;var u={};  // a missing "i" must not tag post 0
         if(okc.indexOf(t.clip)>=0)u.clip=t.clip;if(okh.indexOf(t.hookType)>=0&&!r.hookType)u.hookType=t.hookType;if(oke.indexOf(t.emotion)>=0&&!r.emotion)u.emotion=t.emotion;if(okl.indexOf(t.lang)>=0&&!r.lang)u.lang=t.lang;
         if(Object.keys(u).length)jobs.push(db.doc('reels/'+r.id).update(u));
       });

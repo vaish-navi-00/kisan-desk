@@ -29,7 +29,8 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); a = ap.parse_args()
     rp = urllib.robotparser.RobotFileParser(BASE + "/robots.txt")
     try: rp.set_url(BASE + "/robots.txt"); rp.read()
-    except Exception: pass
+    except Exception as e:   # can't check the rules: stop, rather than report "robots.txt disallows" and an empty list
+        print("robots.txt could not be read (%s); Krishak Jagat skipped" % type(e).__name__); sys.exit(2)
     items, today = [], dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat()  # India date, like refresh.py
     for slug, default_tag in CATS:
         url = f"{BASE}/category/{slug}/"

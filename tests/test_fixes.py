@@ -1,0 +1,65 @@
+# Batch of small fixes: refresh lock, seeding that keeps deletions, news clean-up, sorting, counts, YouTube lengths.
+import os, sys, json, glob, tempfile, pathlib, subprocess, threading, time
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "server"))
+tmp = tempfile.mkdtemp(); os.environ.update(SQLITE_PATH=os.path.join(tmp, "t.db"), SECRET_KEY="k" * 32)
+import store, importer, refresher
+store.init()
+
+# an existing database (made before the "_seeded" records) where one idea was deleted on the page: it stays deleted
+ideas = {k: v for f in glob.glob(str(ROOT / "data" / "ideas" / "ideas_*.json")) for k, v in json.load(open(f, encoding="utf-8"))["ideas"].items()}
+gone = sorted(ideas)[0]
+for k, v in ideas.items():
+    if k != gone:
+        store.put("ideas", k, v)
+store.put("schemes", "s1", {"name": "x"})
+code = "import sys; sys.path.insert(0, %r); import app" % str(ROOT / "server")
+for _ in (1, 2):   # two deploys
+    subprocess.run([sys.executable, "-c", code], check=True, env=dict(os.environ), cwd=str(ROOT / "server"))
+assert store.get("ideas", gone) is None, "deleted idea came back"
+assert store.get("schemes", "s1") and len(store.all_docs("schemes")) == 1   # seed.json not re-imported over an existing desk
+
+# news clean-up: no usable date means keep; a real old date means delete
+store.put("news", "n1", {"title": "a", "date": ""}); store.put("news", "n2", {"title": "b", "date": "13 Oct 2026"})
+store.put("news", "n3", {"title": "c", "date": "2020-01-01"}); store.put("news", "n4", {"title": "d", "date": "", "added": "2020-01-01"})
+importer.import_data({"news": [], "queries": []})
+assert {d["id"] for d in store.all_docs("news")} == {"n1", "n2"}
+
+# sorting: missing values last in both directions, numbers as numbers
+for i, v in enumerate([9, 100, None, 10]):
+    store.put("s", "d%d" % i, {"v": v} if v is not None else {})
+assert [d["data"].get("v") for d in store.all_docs("s", "v", True)] == [100, 10, 9, None]
+assert [d["data"].get("v") for d in store.all_docs("s", "v", False)] == [9, 10, 100, None]
+
+# Refresh now: two clicks at the same moment start one run
+calls = []
+refresher._run = lambda: (calls.append(1), time.sleep(0.3), store.delete("_lock", "refresh"))
+store.delete("meta", "refresh_run")
+res = []
+ts = [threading.Thread(target=lambda: res.append(refresher.start())) for _ in range(5)]
+[t.start() for t in ts]; [t.join() for t in ts]
+assert res.count(True) == 1, res
+time.sleep(0.5)
+# a long run that is still making progress is not reported as "server restarted"
+store.put("meta", "refresh_run", {"state": "running", "t0": time.time() - 40 * 60, "beat": time.time() - 60})
+assert refresher.status()["state"] == "running" and refresher.start() is False
+
+# skill clusters: a query listed in two clusters counts once
+import skill_clusters, cluster
+sk = {"topic": "pm-kisan", "clusters": [{"label_en": "A", "queries": ["पीएम किसान किस्त"]}, {"label_en": "B", "queries": ["पीएम किसान किस्त"]}]}
+d = tempfile.mkdtemp(); json.dump(sk, open(os.path.join(d, "pm-kisan.json"), "w", encoding="utf-8"), ensure_ascii=False)
+out = skill_clusters.build_clusters([{"topic": "pm-kisan", "items": [{"q": "पीएम किसान किस्त", "src": ["google"], "rank": 1}]}], d)
+p = [x for x in out if x["topic"] == "pm-kisan"][0]
+assert p["kept"] == 1 and p["dropped"] == 0 and len(p["clusters"]) == 1, p
+
+# YouTube: a 90 s vertical video is a Short; day part of durations counts
+import yt_evidence as Y, datetime as dt
+assert Y._dur("PT1M30S") == 90 and Y._dur("P1DT2H") == 93600
+ev = Y.summarize([{"id": "a", "title": "t", "channel": "c", "views": 100, "likes": 0, "comments": 0, "published": "2026-10-01T00:00:00Z", "seconds": 90}], dt.date(2026, 10, 15))
+assert ev["short"]["n"] == 1
+
+# Trends: an HTML page instead of RSS means "no trends", not a crash
+import refresh as R
+R.get = lambda url, tries=3: "<!doctype html><html><body>Sorry<br></body></html>"
+assert R.fetch_trends() is None
+print("fixes ok")

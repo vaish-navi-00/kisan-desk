@@ -6,26 +6,37 @@ import store, importer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-MAX_RUN = 25 * 60
+MAX_RUN = 25 * 60   # the refresh.py child; each later step has its own shorter timeout
+STALE = 30 * 60     # no progress for this long means the server restarted mid-run (longer than any single step)
 
 def _now():
     return dt.datetime.now(IST).isoformat(timespec="minutes")
 
 def status():
     st = store.get("meta", "refresh_run") or {"state": "idle"}
-    if st.get("state") == "running" and time.time() - st.get("t0", 0) > MAX_RUN:
+    # judged by the last progress, not the start: a long run that is still moving is not "restarted"
+    if st.get("state") == "running" and time.time() - st.get("beat", st.get("t0", 0)) > STALE:
         # the server restarted or went to sleep mid-run (Render's free plan does this), so the run will never finish
         st = dict(st, state="error", message="the server restarted before the refresh finished")
     return st
 
 def _set(**kw):
-    d = status(); d.update(kw); store.put("meta", "refresh_run", d)
+    d = store.get("meta", "refresh_run") or {}
+    d.update(kw, beat=time.time()); store.put("meta", "refresh_run", d)
+    if d.get("state") == "running":
+        store.put("_lock", "refresh", {"t": time.time()})   # keep the lock fresh while the run makes progress
 
 def start():
-    st = status()
-    if st.get("state") == "running" and time.time() - st.get("t0", 0) < MAX_RUN:
+    """Starts one run. Two clicks (or two web workers) at once: the database lock lets only one through."""
+    if status().get("state") == "running":
         return False
-    store.put("meta", "refresh_run", {"state": "running", "t0": time.time(), "started": _now(), "message": "Starting"})
+    lock = store.get("_lock", "refresh")
+    if lock and time.time() - lock.get("t", 0) > STALE:
+        store.delete("_lock", "refresh")   # left behind by a run the server killed
+    if not store.insert_new("_lock", "refresh", {"t": time.time()}):
+        return False
+    t = time.time()
+    store.put("meta", "refresh_run", {"state": "running", "t0": t, "beat": t, "started": _now(), "message": "Starting"})
     threading.Thread(target=_run, daemon=True).start()
     return True
 
@@ -101,6 +112,8 @@ def _run():
             if os.path.exists(j):
                 importer.import_data(json.load(open(j, encoding="utf-8")))
                 note += "; Krishak Jagat headlines added"
+            else:
+                note += "; Krishak Jagat could not be read this time"
         except Exception:
             note += "; Krishak Jagat skipped"
         if os.environ.get("APIFY_TOKEN"):
@@ -113,3 +126,5 @@ def _run():
         _set(state="done", finished=_now(), message=note or "Done")
     except Exception as e:
         _set(state="error", finished=_now(), message=("%s: %s" % (type(e).__name__, str(e)))[:200])
+    finally:
+        store.delete("_lock", "refresh")

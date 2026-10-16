@@ -13,11 +13,16 @@ API = "https://www.googleapis.com/youtube/v3"
 
 
 def _dur(iso):
-    m = re.fullmatch(r"P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
+    m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
     if not m:
         return 0
-    h, mi, s = (int(x or 0) for x in m.groups())
-    return h * 3600 + mi * 60 + s
+    d, h, mi, s = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + s
+
+
+# YouTube Shorts can run up to 3 minutes (since October 2024). The API has no "is a Short" flag, so length is the
+# closest measure we have: a vertical video up to 3 minutes. A landscape video under 3 minutes is counted here too.
+SHORT_MAX = 180
 
 
 def _med(xs):
@@ -32,7 +37,7 @@ def summarize(videos, today):
             age = max(1, (today - dt.datetime.fromisoformat(v["published"].replace("Z", "+00:00")).date()).days)
         except Exception:
             continue
-        rows.append({**v, "age": age, "vpd": v["views"] / age, "short": 0 < v["seconds"] <= 60})
+        rows.append({**v, "age": age, "vpd": v["views"] / age, "short": 0 < v["seconds"] <= SHORT_MAX})
     sh = [r for r in rows if r["short"]]
     lo = [r for r in rows if not r["short"]]
     top = sorted(rows, key=lambda r: -r["views"])[:3]

@@ -159,7 +159,10 @@ def fetch_trends(geo="IN-MP"):
     if not text:
         return None
     ns = {"ht": "https://trends.google.com/trending/rss"}
-    root = ET.fromstring(text)
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:   # Google sometimes answers with an HTML page; that is "no trends", not a failed refresh
+        return None
     items = []
     for it in root.iter("item"):
         title = norm(it.findtext("title") or "")

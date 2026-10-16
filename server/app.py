@@ -8,7 +8,7 @@ Environment (set on the host, never in files):
   ANTHROPIC_API_KEY  optional; enables the Claude buttons for signed-in team members
   CLAUDE_MODEL / CLAUDE_MODEL_QUICK  optional model ids
 """
-import glob, hmac, json, os, re, time, collections, datetime as dt
+import glob, hmac, json, os, re, sys, time, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
 import store, importer, refresher
@@ -20,17 +20,27 @@ app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", S
                   MAX_CONTENT_LENGTH=4 * 1024 * 1024, PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 14)
 store.init()
 
+def _log(what, e):
+    print("seed: %s skipped (%s: %s)" % (what, type(e).__name__, str(e)[:120]), file=sys.stderr)
+
+# Decided before any seeding below adds data: an existing database (made before the "_seeded" records) vs a new one.
+EXISTING_DB = bool(store.all_docs("ideas", None, False, 1) or store.all_docs("schemes", None, False, 1))
+
 def seed_once():
-    """First start only: copy the schemes, ideas and logged posts that were saved before the move to this server."""
+    """First start only: copy the schemes, ideas and logged posts that were saved before the move to this server.
+    Marked done in the database, so emptying those collections later never brings the old seed back."""
     path = os.path.join(HERE, "seed.json")
+    if store.get("_seeded", "once"):
+        return
     if os.path.exists(path) and not store.all_docs("schemes", None, False, 1) and not store.all_docs("ideas", None, False, 1):
         try:  # two workers can seed at the same moment; if one loses the race, the other already did the job
             for coll, docs in json.load(open(path, encoding="utf-8")).items():
                 for id, d in docs.items():
                     if coll in COLLS and ID_RE.match(id) and isinstance(d, dict):
                         store.put(coll, id, d)
-        except Exception:
-            pass
+        except Exception as e:
+            _log("seed.json", e)
+    store.put("_seeded", "once", {"at": time.time()})
 
 COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta"}
 PRIVATE_COLLS = {"snapshots"}          # hidden from the public
@@ -38,28 +48,57 @@ PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
 ID_RE = re.compile(r"^[\w.-]{1,100}$")
 seed_once()
 
+def _seeded(kind, keys):
+    """File entries loaded on an earlier start, so an item deleted on the page is not loaded again on the next deploy.
+    On a database that existed before these records, everything in the files counts as loaded (an item missing there
+    was deleted on the page); on a new database nothing does."""
+    doc = store.get("_seeded", kind)
+    if doc is None:
+        doc = {"keys": sorted(keys) if EXISTING_DB else []}
+        store.put("_seeded", kind, doc)
+    return set(doc["keys"])
+
+def _mark(kind, keys):
+    doc = store.get("_seeded", kind) or {"keys": []}
+    new = sorted(set(doc["keys"]) | set(keys))
+    if new != doc["keys"]:
+        store.put("_seeded", kind, {"keys": new})
+
 def seed_press(folder=os.path.join(HERE, "..", "data", "press")):
-    """Loads each weekly issue kept in data/press that the database does not have yet. Issues read in Claude Code are
-    committed there, so a push (and Render's redeploy) is all it takes to add one, with no API key on the server."""
-    for path in sorted(glob.glob(os.path.join(folder, "krishakdoot_*.json"))):
+    """Loads each weekly issue kept in data/press that was not loaded before. Issues read in Claude Code are committed
+    there, so a push (and Render's redeploy) is all it takes to add one, with no API key on the server."""
+    paths = sorted(glob.glob(os.path.join(folder, "krishakdoot_*.json")))
+    done, loaded = _seeded("press", [os.path.basename(p) for p in paths]), []
+    for path in paths:
+        name = os.path.basename(path)
+        if name in done:
+            continue
         try:
             doc = json.load(open(path, encoding="utf-8"))
             if store.get("press", str(doc.get("issue_date", ""))) is None:
                 importer.import_data(doc)
-        except Exception:
-            pass
+            loaded.append(name)
+        except Exception as e:
+            _log(name, e)
+    _mark("press", loaded)
 seed_press()
 
 def seed_ideas(folder=os.path.join(HERE, "..", "data", "ideas")):
-    """Loads content ideas written in Claude Code (data/ideas/ideas_<date>.json, {"ideas": {id: idea}}) that the database
-    does not have yet. Ideas already stored are never overwritten, so status changes made on the page are kept."""
+    """Loads content ideas written in Claude Code (data/ideas/ideas_<date>.json, {"ideas": {id: idea}}) that were not
+    loaded before. Stored ideas are never overwritten (status changes made on the page are kept), and an idea deleted
+    on the page does not come back on the next deploy."""
+    entries = []
     for path in sorted(glob.glob(os.path.join(folder, "ideas_*.json"))):
         try:
-            for id, d in json.load(open(path, encoding="utf-8")).get("ideas", {}).items():
-                if ID_RE.match(id) and isinstance(d, dict) and store.get("ideas", id) is None:
-                    store.put("ideas", id, d)
-        except Exception:
-            pass
+            entries += [(id, d) for id, d in json.load(open(path, encoding="utf-8")).get("ideas", {}).items()
+                        if ID_RE.match(id) and isinstance(d, dict)]
+        except Exception as e:
+            _log(os.path.basename(path), e)
+    done = _seeded("ideas", [id for id, _ in entries])
+    for id, d in entries:
+        if id not in done and store.get("ideas", id) is None:
+            store.put("ideas", id, d)
+    _mark("ideas", [id for id, _ in entries])
 seed_ideas()
 
 _hits = collections.defaultdict(list)

@@ -80,7 +80,7 @@ def main():
     if not issue_date: raise SystemExit("could not read the issue date from page 1; not writing a file")
     items, ad_pages, sp_pages = [], [], []
     for p in sorted(pages, key=lambda x: x.get("page", 0)):
-        n = int(p.get("page", 0))
+        n = int(p.get("page") or 0)   # Claude may send "page": null
         if p.get("kind") == "ad": ad_pages.append(n)
         if p.get("kind") == "sponsored": sp_pages.append(n)
         for it in p.get("items", []):

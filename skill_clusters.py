@@ -37,7 +37,8 @@ def build_clusters(query_docs, dirpath):
         items = {_norm(i["q"]): i for i in d["items"]}
         placed, clusters = set(), []
         for n, c in enumerate(s["clusters"]):
-            its = [items[_norm(q)] for q in c["queries"] if _norm(q) in items]
+            # a query the skill listed in two clusters counts once, in the first (else kept > items and demand doubles)
+            its = list({_norm(q): items[_norm(q)] for q in c["queries"] if _norm(q) in items and _norm(q) not in placed}.values())
             for i in its:
                 placed.add(_norm(i["q"]))
             if not its:

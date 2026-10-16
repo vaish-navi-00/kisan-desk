@@ -117,7 +117,8 @@ def import_data(d):
             store.put("snapshots", fetched, snapshot_of(valid, N(a.get("followers")), fetched, "ig-api"))
     cut = (dt.datetime.now(IST).date() - dt.timedelta(days=75)).isoformat()      # keep the news list from growing forever
     for n in store.all_docs("news", None, False, 5000):
-        if str(n["data"].get("date", "9999")) < cut:
+        when = next((str(v) for v in (n["data"].get("date"), n["data"].get("added")) if re.match(r"^\d{4}-\d{2}-\d{2}$", str(v or ""))), "")
+        if when and when < cut:   # no usable date: keep it (an empty date used to count as older than everything)
             store.delete("news", n["id"])
     r = d.get("run")
     if isinstance(r, dict):
