@@ -6,6 +6,9 @@ import store, importer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+# YouTube lookups per refresh, biggest search groups first. About 100 quota units each (free quota: 10,000 a day),
+# so two refreshes a day use about 8,000. The page's "not measured" note says the same number.
+YT_MAX = 40
 MAX_RUN = 25 * 60   # the refresh.py child; each later step has its own shorter timeout
 STALE = 30 * 60     # no progress for this long means the server restarted mid-run (longer than any single step)
 
@@ -95,7 +98,7 @@ def _run():
         if os.environ.get("KD_REFRESH_QUICK"):
             cmd.append("--quick")
         if os.environ.get("YOUTUBE_API_KEY"):
-            cmd += ["--yt", "--yt-max", "10"]
+            cmd += ["--yt", "--yt-max", str(YT_MAX)]
         if os.environ.get("IG_ACCESS_TOKEN"):
             cmd.append("--ig")
         _set(message="Collecting news, searches and trends (a few minutes)")

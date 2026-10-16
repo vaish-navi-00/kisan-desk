@@ -972,7 +972,7 @@ var A=(function(){
         h('summary',{},m[0],h('span',{class:'pill',text:String(rows.length)})),
         h('div',{class:'acc-body'},h('p',{class:'note',style:'margin:0',text:m[1]}),
           h('div',{class:'tbl'},h('table',{},h('thead',{},h('tr',{},['Group','Main search','YouTube evidence','Demand'].map(function(t){return h('th',{text:t})}))),
-            h('tbody',{},rows.slice(0,12).map(function(x){return h('tr',{},h('td',{text:x.pl.label_en+' · '+x.c.label_en}),h('td',{lang:'hi',text:x.c.primary}),h('td',{text:x.c.evidence?(x.c.evidence.n+' videos, median '+fmt(num(x.c.evidence.med_views))+' views'):'not measured'}),h('td',{class:'num',text:String(Math.round(num(x.c.demand100)))}))})))))));
+            h('tbody',{},rows.slice(0,12).map(function(x){return h('tr',{},h('td',{text:x.pl.label_en+' · '+x.c.label_en}),h('td',{lang:'hi',text:x.c.primary}),h('td',{text:x.c.evidence?(x.c.evidence.n+' videos, median '+fmt(num(x.c.evidence.med_views))+' views'):'not measured (only the top 40 groups are checked)'}),h('td',{class:'num',text:String(Math.round(num(x.c.demand100)))}))})))))));
     });
     var q=all.filter(function(x){return x.b==='Quick win'}).sort(function(a,b){return num(b.c.demand100)-num(a.c.demand100)}).slice(0,8);
     if(q.length){
