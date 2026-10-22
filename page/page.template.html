@@ -281,6 +281,10 @@ button.pillar small{color:var(--muted)}
 
   <section class="tab" id="pane-press" role="tabpanel" aria-labelledby="tab-press" hidden>
     <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Krishak Jagat: latest headlines</h2><p class="hint keep" id="jagat-hint"></p></div>
+      <div class="list" id="jagat-list"></div>
+    </div>
+    <div class="panel" data-fold="open">
       <div class="panel-head"><h2>What the farm press covers</h2><p class="hint keep" id="press-hint"></p></div>
       <div class="row"><label class="note" for="press-issue">Issue</label><select id="press-issue"></select>
         <label class="note" for="press-scope">Show</label><select id="press-scope"><option value="all">All items</option><option value="mp">Madhya Pradesh items only</option></select></div>
@@ -506,14 +510,14 @@ button.pillar small{color:var(--muted)}
       .filter(function(x){return x.d>=-3&&x.d<=30})
       .sort(function(a,b){return a.d-b.d});
     $('dl-hint').textContent=list.length?'Closing within 30 days, plus the last 3 days.':'';
-    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No scheme deadlines inside the next 30 days. The daily run adds them as it finds them.'}));return}
+    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No scheme deadlines inside the next 30 days.'}));return}
     list.forEach(function(x){
       var label=x.d<0?'Closed '+(-x.d)+' day'+(x.d===-1?'':'s')+' ago':x.d===0?'Closes today':x.d+' day'+(x.d===1?'':'s')+' left';
       var cls='pill'+(x.d<0?' done':x.d<=3?' warn':'');
       box.appendChild(h('div',{class:'dl'},
         h('span',{class:'name',text:x.s.name||'Scheme'}),
         h('span',{class:cls,text:label}),
-        h('span',{class:'hint',text:x.s.deadline+(x.s.action?' · '+x.s.action:'')})));
+        h('span',{class:'hint',text:x.s.deadline+(x.d<0?' · Deadline passed. Check for an extension before posting.':x.s.action?' · '+x.s.action:'')})));
     });
   }
 
@@ -586,8 +590,10 @@ button.pillar small{color:var(--muted)}
       var u=safeUrl(s.url),d=/^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')?dayDiff(s.deadline):null;
       var lab=d==null?'no date':d<0?'closed':d===0?'closes today':d+' day'+(d===1?'':'s')+' left';
       box.appendChild(h('details',{class:'acc'},
-        h('summary',{},s.name||'Scheme',h('span',{class:'pill'+(d!=null&&d>=0&&d<=3?' warn':d!=null&&d<0?' done':''),text:lab}),s.status?h('small',{text:s.status}):null),
+        h('summary',{},s.name||'Scheme',h('span',{class:'pill'+(d!=null&&d>=0&&d<=3?' warn':d!=null&&d<0?' done':''),text:lab}),
+          d!=null&&d<0?h('small',{text:'Deadline passed '+s.deadline+'. Check whether it was extended before posting.'}):s.status?h('small',{text:s.status}):null),
         h('div',{class:'acc-body'},
+          d!=null&&d<0&&s.status?h('p',{class:'note',style:'margin:0',text:'Recorded status: '+s.status}):null,
           s.action?h('p',{style:'margin:0',text:s.action}):null,
           h('p',{class:'note',style:'margin:0',text:[s.dept,s.deadline?'Deadline '+s.deadline:''].filter(Boolean).join(' · ')}),
           u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:'Official source'}):null,
@@ -711,7 +717,7 @@ button.pillar small{color:var(--muted)}
     var qwTop=Object.keys(qw).sort(function(a,b){return qw[b]-qw[a]}).slice(0,4).map(function(w){return w+' ('+qw[w]+')'});
     $('q-qw').textContent=qwTop.length?'Most common question words: '+qwTop.join(', ')+'.':'';
     bars('q-terms',Object.keys(cnt).filter(function(w){return cnt[w]>=2}).map(function(w){return{name:w,value:cnt[w],n:cnt[w],label:String(cnt[w])+' queries'}}).sort(function(a,b){return b.value-a.value}).slice(0,12),
-      S.queries.length?'Nothing matches these filters.':'No search data yet. The daily run adds it.');
+      S.queries.length?'Nothing matches these filters.':'No search data yet. Press Refresh now on the Updates tab.');
     tableOf('q-table',[{t:'Query'},{t:'Type'},{t:'Seen in'},{t:'Rank',num:1},{t:'Days seen',num:1}],
       list.slice(0,qShown).map(function(it){return[h('span',{},it.q,it.isNew?h('span',{class:'pill warn',text:'new',style:'margin-left:6px'}):null),h('span',{},it.kind==='question'?'question':'search',it.near?h('span',{class:'note',text:' · near '+labelOf(it.near)}):null),arr(it.src).map(function(s){return s==='youtube'?'YouTube':'Google'}).join(' + '),it.rank,it.days]}),
       S.queries.length?'Nothing matches these filters.':'No search data yet.');
@@ -845,7 +851,7 @@ button.pillar small{color:var(--muted)}
       var chip=$('runchip');clear(chip);
       chip.appendChild(document.createTextNode('Last refresh: '));
       chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
-      [renderFresh,renderTrends,renderDeadlines,renderIdeas,renderDrafts,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderPress,renderOwn]
+      [renderFresh,renderTrends,renderDeadlines,renderIdeas,renderDrafts,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
         .forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});  // one failing panel must not blank the rest
     });
   }
@@ -1103,6 +1109,19 @@ button.pillar small{color:var(--muted)}
   function ptopic(t){return String(t).replace(/-/g,' ')}
   function pressIssues(){return S.press.slice().sort(function(a,b){return a.issue_date<b.issue_date?1:-1})}
   function pressBody(it){return it.type!=='ad'&&it.type!=='advertorial'}
+  /* Krishak Jagat headlines arrive with every Refresh now (they also sit in the news list), newest first. */
+  function renderJagat(){
+    var box=$('jagat-list');clear(box);
+    var list=S.news.filter(function(n){return n.source==='Krishak Jagat'}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,20);
+    var last=S.run&&S.run.at;
+    $('jagat-hint').textContent=list.length?'Read from the public category pages on every Refresh now'+(last?' (last refresh '+last+')':'')+'. Newest '+list.length+' shown; all of them are also in the news list.':'';
+    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No Krishak Jagat headlines yet. Press Refresh now on the Updates tab.'}));return}
+    list.forEach(function(n){
+      var u=safeUrl(n.url),fresh=n.added&&dayDiff(n.added)>=-1;
+      box.appendChild(h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi',text:n.title||'Untitled'}):h('span',{lang:'hi',text:n.title||'Untitled'}),
+        h('span',{class:'note',text:[n.date,n.tag].filter(Boolean).join(' · ')}),fresh?h('span',{class:'pill new',text:'new'}):null));
+    });
+  }
   function renderPress(){
     var issues=pressIssues(),sel=$('press-issue');
     if(!sel.options.length||sel.options.length!==issues.length){clear(sel);issues.forEach(function(d){sel.appendChild(h('option',{value:d.issue_date,text:d.issue_date+' ('+(d.items||[]).length+' items)'}))})}
@@ -1110,7 +1129,7 @@ button.pillar small{color:var(--muted)}
     var box=$('press-kpis');clear(box);var bars=$('press-topics');clear(bars);var list=$('press-list');clear(list);
     if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Import a krishakdoot_*.json file on the Updates tab.'}));return}
     var mpOnly=$('press-scope').value==='mp',all=(cur.items||[]),body=all.filter(pressBody).filter(function(i){return!mpOnly||i.mp});
-    $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words.';
+    $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words. Refresh now does not read this weekly paper: a new issue appears after Claude reads it.';
     function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
     var ads=num((cur.ad_pages||[]).length)+num((cur.sponsored_pages||[]).length);
     kpi('News, advice and events',String(all.filter(pressBody).length),'of '+all.length+' items listed');
