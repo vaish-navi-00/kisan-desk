@@ -63,6 +63,22 @@ A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(40
 A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "has not been used in project" in r.json["error"] and "AIzaFAKEgemini123" not in r.json["error"], r.json
 A.requests.post = fake_post
+# a busy model (503 high demand): the next listed model answers, and the busy one stays remembered
+A._gemini_pick["model"] = "gemini-3.0-flash"
+busy = {"n": 0}
+def busy_post(url, timeout=None, headers=None, json=None):
+    seen.update(url=url)
+    if "/gemini-3.0-flash:" in url:
+        busy["n"] += 1; return FakeResp(503, {"error": {"message": "This model is currently experiencing high demand."}})
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "ठीक"}]}, "finishReason": "STOP"}]})
+A.requests.post = busy_post
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 200 and r.json["text"] == "ठीक" and busy["n"] == 1, r.json      # the busy model was tried once, then another answered
+assert A._gemini_pick["model"] == "gemini-2.0-flash", A._gemini_pick                   # the one that answered is used next
+A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(503, {"error": {"message": "high demand"}})
+A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 502 and "overloaded" in r.json["error"], r.json
+A.requests.post = fake_post
 os.environ["GEMINI_MODEL"] = "missing-model"
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "GEMINI_MODEL" in r.json["error"]

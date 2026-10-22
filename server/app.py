@@ -334,6 +334,8 @@ def _gemini(prompt, quick):
     def tries():   # the model list is only fetched when there is no remembered model, or it stopped working
         if fixed:
             yield fixed
+            for m in [m for m in _gemini_candidates() if m != fixed][:3]:   # only reached if the fixed model is busy
+                yield m
             return
         known = _gemini_pick.get("model")
         if known:
@@ -361,14 +363,17 @@ def _gemini(prompt, quick):
         except ValueError:
             why = ""
         last = (model, r.status_code, why)
-        if _gemini_pick.get("model") == model:
-            _gemini_pick.pop("model", None)
-        model_specific = r.status_code == 404 or (r.status_code == 403 and "denied access" not in why and "has not been used" not in why)
-        if fixed or not model_specific:   # a project-wide refusal will not change with another model
+        busy = r.status_code in (500, 502, 503, 504)   # overloaded or a hiccup on Google's side: another model may answer
+        if _gemini_pick.get("model") == model and not busy:
+            _gemini_pick.pop("model", None)            # refused for good; a busy model stays remembered for next time
+        model_specific = busy or r.status_code == 404 or (r.status_code == 403 and "denied access" not in why and "has not been used" not in why)
+        if (fixed and not busy) or not model_specific:   # a project-wide refusal will not change with another model
             break
     if not last:
         return None, "no Gemini model is available for this key"
     model, code, why = last
+    if code in (500, 502, 503, 504):
+        return None, "Gemini is overloaded right now (every model tried was busy). Wait a minute and try again."
     hint = "; remove GEMINI_MODEL on the server to let it choose" if fixed and code in (403, 404) else ""
     return None, "Gemini refused the request (%d, model %s)%s%s" % (code, model, ": " + why if why else "", hint)
 
@@ -441,7 +446,7 @@ def tts():
         last = "voice model %s refused (%d)%s" % (model, r.status_code, ": " + why if why else "")
         if _tts_pick.get("model") == model:
             _tts_pick.pop("model", None)
-        if r.status_code not in (403, 404) or "denied access" in why:
+        if r.status_code not in (403, 404, 500, 502, 503, 504) or "denied access" in why:
             break
     return jsonify(error=last), 502
 
