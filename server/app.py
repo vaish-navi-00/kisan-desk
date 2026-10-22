@@ -426,20 +426,41 @@ def _tts_candidates():
     return sorted(set(names), key=rank, reverse=True)
 
 def _smooth(pcm, rate):
-    """16-bit mono PCM: drop a half sample, fade in 10 ms and out 80 ms, and add 250 ms of silence, so playback does not
-    click or crack where the voice stops abruptly."""
+    """16-bit mono PCM from the speech model, cleaned for playback:
+    - lowers the level if it clips (clipping sounds harsh), peak about -3 dB;
+    - cuts the tail after the last spoken part (the model often ends with a short glitch that sounds like a crack);
+    - fades in 15 ms and out 200 ms, then adds 300 ms of silence."""
     import array
     pcm = pcm[: len(pcm) - len(pcm) % 2]
     a = array.array("h"); a.frombytes(pcm)
     if sys.byteorder == "big":
         a.byteswap()
-    n_in, n_out = min(len(a), rate // 100), min(len(a), rate * 8 // 100)
-    for i in range(n_in):
-        a[i] = int(a[i] * i / n_in)
-    for i in range(n_out):
-        k = len(a) - n_out + i
-        a[k] = int(a[k] * (n_out - i) / n_out)
-    a.extend([0] * (rate // 4))
+    if not a:
+        return pcm
+    peak = max(abs(x) for x in a)
+    if peak > 23000:
+        g = 23000 / peak
+        a = array.array("h", (int(x * g) for x in a))
+    win = max(1, rate // 50)   # 20 ms windows
+    rms = [(sum(x * x for x in a[k:k + win]) / len(a[k:k + win])) ** 0.5 for k in range(0, len(a), win)]
+    speech = max(rms) * 0.12 if rms else 0
+    # the last stretch of at least 120 ms of speech-level sound is the end of the voice; a short blip after it is not
+    end = len(rms)
+    run = 0
+    for k in range(len(rms) - 1, -1, -1):
+        run = run + 1 if rms[k] >= speech else 0
+        if run >= 6:
+            end = k + run
+            break
+    cut = min(len(a), end * win + rate * 15 // 100)   # keep 150 ms after the last word
+    a = a[:cut]
+    n_in, n_out = min(len(a), rate * 15 // 1000), min(len(a), rate // 5)
+    for k in range(n_in):
+        a[k] = int(a[k] * k / n_in)
+    for k in range(n_out):
+        q = len(a) - n_out + k
+        a[q] = int(a[q] * ((n_out - k) / n_out) ** 2)
+    a.extend([0] * (rate * 3 // 10))
     if sys.byteorder == "big":
         a.byteswap()
     return a.tobytes()
@@ -463,15 +484,15 @@ def tts():
     if not isinstance(text, str) or not text.strip() or len(text) > 2500:
         return jsonify(error="text missing or too long"), 400
     # Short style cue in the documented "Say ...: <text>" form, so the model speaks only the script, not the instruction.
-    say = ("Say in Hindi like an energetic Instagram reel narrator from a Madhya Pradesh village: fast, upbeat pace, lively voice "
-           "modulation, a punchy first line, short pauses, warm and friendly: " + " ".join(l.strip() for l in text.splitlines() if l.strip()))
+    say = ("Say in Hindi, warm and friendly like a young person from a Madhya Pradesh village talking to neighbours: brisk "
+           "natural pace, lively but gentle, soft voice, not loud: " + " ".join(l.strip() for l in text.splitlines() if l.strip()))
     known = _tts_pick.get("model")
     names = ([known] if known else []) + [m for m in (_tts_candidates() if not known else []) if m != known]
     if not names:
         names = _tts_candidates()
     last = "no speech model is available for this key"
     def speak(model, lang=True):
-        sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Kore")}}}
+        sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Sulafat")}}}
         if lang:
             sc["languageCode"] = "hi-IN"   # Hindi stated outright, so the voice does not guess the language
         return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,

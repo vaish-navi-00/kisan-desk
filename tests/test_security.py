@@ -116,9 +116,14 @@ A.requests.get, A.requests.post = tts_get, tts_post
 A._hits.clear()
 r = c.post("/api/tts", json={"text": "सोयाबीन का पंजीयन आज ही करा लो।"})
 assert r.status_code == 200 and r.headers["Content-Type"] == "audio/wav", (r.status_code, r.data[:200])
-w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() == 2400 + 6000   # + 250 ms silence
+w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() == 2400 + 7200   # + 300 ms silence
 import array as _arr; fr = _arr.array("h"); fr.frombytes(w.readframes(w.getnframes()))
-assert fr[0] == 0 and all(x == 0 for x in fr[-6000:]) and abs(fr[2399]) < abs(fr[1200]) + 1   # faded in, faded out, silent tail
+assert fr[0] == 0 and all(x == 0 for x in fr[-7200:]) and abs(fr[2399]) <= abs(fr[1200])   # faded in, faded out, silent tail
+# a glitch after the speech (the "crack") is cut, and a clipping level is brought down
+speech = _arr.array("h", [30000 if (i // 12) % 2 else -30000 for i in range(24000)])   # 1 s of loud, clipping sound
+blip = _arr.array("h", [0] * 7200 + [32000, -32000] * 480)                            # 300 ms gap, then a 40 ms crack
+out = _arr.array("h"); out.frombytes(A._smooth((speech + blip).tobytes(), 24000))
+assert len(out) <= 24000 + 3600 + 7200 and max(abs(x) for x in out) <= 23001, (len(out), max(abs(x) for x in out))
 assert A._tts_pick["model"] == "gemini-8.0-flash-tts"
 assert seen.get("tts_lang", "hi-IN") == "hi-IN"
 # the style cue is short and the script is read as one paragraph (no instruction text to be spoken)
@@ -129,7 +134,7 @@ def tts_post2(url, timeout=None, headers=None, json=None):
     return FakeResp(200, {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/L16;codec=pcm;rate=24000", "data": base64.b64encode(pcm).decode()}}]}}]})
 A.requests.post = tts_post2
 r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।"})
-assert r.status_code == 200 and said["text"].endswith(": पहली लाइन। दूसरी लाइन।") and said["text"].startswith("Say in Hindi like an energetic"), (r.status_code, said)
+assert r.status_code == 200 and said["text"].endswith(": पहली लाइन। दूसरी लाइन।") and said["text"].startswith("Say in Hindi, warm and friendly"), (r.status_code, said)
 assert c.post("/api/tts", json={"text": "x" * 3000}).status_code == 400
 c.post("/api/logout"); assert c.post("/api/tts", json={"text": "hi"}).status_code == 403
 print("tts ok")
