@@ -42,8 +42,8 @@ def seed_once():
             _log("seed.json", e)
     store.put("_seeded", "once", {"at": time.time()})
 
-COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta"}
-PRIVATE_COLLS = {"snapshots"}          # hidden from the public
+COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta", "scripts"}
+PRIVATE_COLLS = {"snapshots", "scripts"}   # hidden from the public (scripts: the team's work in the script writer)
 PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
 ID_RE = re.compile(r"^[\w.-]{1,100}$")
 seed_once()

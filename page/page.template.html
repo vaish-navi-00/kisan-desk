@@ -214,7 +214,8 @@ button.pillar small{color:var(--muted)}
     </div>
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>Reel script writer</h2><p class="hint">Pick a topic (or type one) and get a short Hindi reel script: a hook that fits the topic (urgency for a deadline, a question, a common mistake, a striking number, or an everyday comparison only where it explains something), exact numbers, one clear action and a "share it" ending, with an English version. Dates, amounts and scheme rules come only from this desk's data; farming numbers are listed to check before posting. Hashtags come from the posts logged or imported on the Compare tab, with how many posts back each one.</p></div>
-      <div class="row"><select id="rs-pick" aria-label="Pick a topic"><option value="">Pick from searches, schemes and news…</option></select></div>
+      <div class="row"><select id="rs-pick" aria-label="Pick a topic"><option value="">Pick from searches, schemes and news…</option></select>
+        <select id="rs-saved" aria-label="Saved scripts"><option value="">Saved scripts…</option></select></div>
       <div class="row"><input id="rs-topic" placeholder="Topic, e.g. सरसों की बुवाई में सही दूरी" aria-label="Topic" style="flex:1;min-width:0"></div>
       <div class="row"><textarea id="rs-facts" rows="2" placeholder="Facts to use (optional), e.g. from a KVK advisory" aria-label="Facts to use" style="flex:1;min-width:0"></textarea></div>
       <div class="row"><label class="note" for="rs-hook">Hook</label><select id="rs-hook"><option value="auto">Best fit for the topic</option><option value="urgency">Deadline or urgency</option><option value="question">Question farmers ask</option><option value="mistake">Common mistake</option><option value="number">Striking number or fact</option><option value="compare">Everyday comparison</option></select>
@@ -445,7 +446,7 @@ button.pillar small{color:var(--muted)}
 <script>
 /*__ANALYSIS__*/
 (function(){
-  var S={news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
+  var S={scripts:[],news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
   var db=null,sample=null;
   var $=function(id){return document.getElementById(id)};
 
@@ -861,7 +862,7 @@ button.pillar small{color:var(--muted)}
       var chip=$('runchip');clear(chip);
       chip.appendChild(document.createTextNode('Last refresh: '));
       chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
-      [renderFresh,renderTrends,renderDeadlines,renderIdeas,renderDrafts,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
+      [renderSavedScripts,renderFresh,renderTrends,renderDeadlines,renderIdeas,renderDrafts,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
         .forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});  // one failing panel must not blank the rest
     });
   }
@@ -1021,6 +1022,65 @@ button.pillar small{color:var(--muted)}
   $('rs-pick').addEventListener('focus',fillScriptPicks);
   $('rs-pick').addEventListener('change',function(){if(this.value)$('rs-topic').value=this.value});
   var rsctl=null;
+  /* The script on screen: editable, with undo/redo, and "Save changes" keeps it (with its edits) in the private
+     "scripts" collection, so it survives a reload or a new script. The last one worked on reopens by itself. */
+  var RS={dirty:null,shown:null,restored:false};
+  window.addEventListener('beforeunload',function(e){if(RS.dirty&&RS.dirty()){e.preventDefault();e.returnValue=''}});
+  function showScript(doc,saved){
+    var out=$('rs-out');clear(out);RS.shown=doc.id;
+    var ed=h('textarea',{lang:'hi','aria-label':'Script (editable)',rows:'8',style:'width:100%;font-size:1.05em;line-height:1.5;box-sizing:border-box;resize:vertical'});
+    ed.value=doc.text;
+    var hist=[doc.text],pos=0,typing=0,lastSaved=saved?doc.text:null;
+    var cur=function(){return ed.value};
+    var hookOf=function(){return(cur().split('\n').map(function(x){return x.trim()}).filter(Boolean)[0]||'')};
+    var stateEl=h('span',{class:'note',role:'status'});
+    var undoB=h('button',{class:'btn',type:'button',text:'Undo',disabled:true,onclick:function(){if(pos>0){pos--;ed.value=hist[pos];sync()}}});
+    var redoB=h('button',{class:'btn',type:'button',text:'Redo',disabled:true,onclick:function(){if(pos<hist.length-1){pos++;ed.value=hist[pos];sync()}}});
+    var resetB=h('button',{class:'btn',type:'button',text:'Reset to generated',onclick:function(){if(ed.value!==doc.gen){commit();ed.value=doc.gen;commit()}}});
+    function sync(){undoB.disabled=pos===0;redoB.disabled=pos>=hist.length-1;stateEl.textContent=cur()===lastSaved?'Saved'+(doc.savedAt?' at '+new Date(doc.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''):(lastSaved==null?'Not saved yet':'Unsaved changes')}
+    function commit(){clearTimeout(typing);if(ed.value!==hist[pos]){hist=hist.slice(0,pos+1);hist.push(ed.value);if(hist.length>100)hist.shift();pos=hist.length-1}sync()}
+    ed.addEventListener('input',function(){stateEl.textContent=cur()===lastSaved?stateEl.textContent:'Unsaved changes';clearTimeout(typing);typing=setTimeout(commit,600)});
+    ed.addEventListener('blur',commit);
+    RS.dirty=function(){return RS.shown===doc.id&&cur()!==lastSaved&&cur()!==doc.gen};
+    var saveB=h('button',{class:'btn primary',type:'button',text:'Save changes',disabled:S.canWrite===false,onclick:function(){
+      commit();saveB.disabled=true;saveB.textContent='Saving…';
+      var body=Object.assign({},doc,{text:cur().slice(0,6000),hook:hookOf().slice(0,300),savedAt:new Date().toISOString()});delete body.id;
+      db.doc('scripts/'+doc.id).set(body).then(function(){doc.savedAt=body.savedAt;lastSaved=body.text;saveB.textContent='Save changes';saveB.disabled=false;sync()})
+        .catch(function(e){saveB.textContent='Save changes';saveB.disabled=false;stateEl.textContent='Could not save ('+(e&&e.code||'error')+'). Your text is still here.'})}});
+    var tagsAll=arr2(doc.tags).map(function(t){return t.tag}).concat(arr2(doc.topic_tags));
+    var audioBox=h('div',{});
+    var natural=h('button',{class:'btn',type:'button',text:'Listen (natural voice)',onclick:function(){commit();naturalVoice(cur(),natural,audioBox)}});
+    var copy=h('button',{class:'btn',type:'button',text:'Copy',onclick:function(){commit();var t=cur()+'\n\n'+tagsAll.join(' ');try{navigator.clipboard.writeText(t).then(function(){copy.textContent='Copied'})}catch(e){}}});
+    var toIdea=h('button',{class:'btn',type:'button',text:'Save to ideas',disabled:S.canWrite===false,onclick:function(){
+      toIdea.disabled=true;toIdea.textContent='Saving…';
+      db.collection('ideas').add({format:'reel',topic:String(doc.topic).slice(0,120),hook:hookOf().slice(0,300),script:cur().slice(0,4000),hook_en:String(doc.hook_en||'').slice(0,300),script_en:String(doc.script_en||'').slice(0,4000),
+        hashtags:tagsAll,keywords:[],basis:'Reel script writer. Check before posting: '+arr2(doc.check).join('; ').slice(0,800),date:today(),status:'draft',origin:'page-ai'})
+        .then(function(){toIdea.textContent='Added to ideas'}).catch(function(e){toIdea.disabled=false;toIdea.textContent='Save to ideas';stateEl.textContent='Could not add to ideas ('+(e&&e.code||'error')+').'})}});
+    out.appendChild(h('div',{class:'idea'},
+      h('b',{lang:'hi',text:doc.title||doc.topic}),
+      ed,arr2(doc.alt_hooks).length?h('div',{class:'row'},h('span',{class:'note',text:'Other hooks (click to use):'}),arr2(doc.alt_hooks).map(function(x){x=String(x).trim();return h('button',{class:'btn',type:'button',lang:'hi',text:x,onclick:function(){commit();var L=ed.value.split('\n');var k=L.findIndex(function(y){return y.trim()});if(k<0)k=0;L[k]=x;ed.value=L.join('\n');commit()}})})):null,
+      h('div',{class:'row'},undoB,redoB,resetB,saveB,stateEl),
+      arr2(doc.onscreen).length?h('p',{class:'note',lang:'hi',text:'On screen: '+arr2(doc.onscreen).join(' · ')}):null,
+      h('details',{class:'acc'},h('summary',{},'English version'),h('pre',{style:'white-space:pre-wrap',text:(function(){var se=String(doc.script_en||''),he=String(doc.hook_en||'').trim();return he&&se.trim().indexOf(he)!==0?he+'\n\n'+se:se})()})),
+      h('div',{class:'tags'},arr2(doc.tags).map(function(k){return h('span',{class:'tag',title:k.n+' posts, '+k.accounts+' accounts, median performance '+num(k.medIdx).toFixed(2),text:k.tag+' ('+k.n+' posts, '+num(k.medIdx).toFixed(1)+'×)'})}),
+        arr2(doc.topic_tags).map(function(t){return h('span',{class:'tag',title:'Suggested for the topic; not measured yet',text:t+' (not measured)'})})),
+      doc.measured===false?h('p',{class:'note',text:'No measured hashtags yet: import Apify files on the Compare tab (tags need 3+ posts).'}):null,
+      arr2(doc.check).length?h('div',{},h('b',{text:'Check before posting'}),h('ul',{},arr2(doc.check).map(function(c){return h('li',{text:String(c)})}))):null,
+      h('div',{class:'row'},copy,natural,toIdea),audioBox));
+    sync();
+  }
+  function renderSavedScripts(){
+    var sel=$('rs-saved'),keep=sel.value;clear(sel);
+    sel.appendChild(h('option',{value:'',text:S.scripts.length?'Saved scripts ('+S.scripts.length+')…':'No saved scripts yet'}));
+    S.scripts.forEach(function(d){sel.appendChild(h('option',{value:d.id,text:String(d.title||d.topic||'Script').slice(0,60)+(d.savedAt?' · '+String(d.savedAt).slice(0,10):'')}))});
+    sel.value=keep;
+    if(!RS.restored&&S.scripts.length&&!$('rs-out').firstChild){RS.restored=true;showScript(S.scripts[0],true)}   // reopen the last one worked on
+  }
+  $('rs-saved').addEventListener('change',function(){
+    var d=S.scripts.filter(function(x){return x.id===this.value},this)[0];if(!d)return;
+    if(RS.dirty&&RS.dirty()&&!confirm('The script below has unsaved changes. Open the saved one anyway?')){this.value='';return}
+    showScript(d,true);this.value='';
+  });
   /* Natural voice: the server reads the script with a Gemini speech model and returns a WAV file to play or download. */
   function naturalVoice(text,btn,box){
     btn.disabled=true;btn.textContent='Making audio…';clear(box);
@@ -1058,6 +1118,7 @@ button.pillar small{color:var(--muted)}
     var btn=$('rs-go'),st=$('rs-status'),out=$('rs-out');
     if(rsctl){rsctl.abort();return}
     var topic=$('rs-topic').value.trim();if(!topic){st.textContent='Type or pick a topic first.';return}
+    if(RS.dirty&&RS.dirty()&&!confirm('The script below has unsaved changes. Write a new one anyway? (Press Cancel, then Save changes, to keep them.)'))return;
     var tags=A.hashtagStats(S.reels,3).slice(0,25);
     var sch=S.schemes.slice(0,8).map(function(s){return '- '+s.name+' | status: '+(s.status||'')+' | deadline: '+(s.deadline||'none')+' | farmer action: '+(s.action||'')+' | source: '+(s.sourceName||s.url||'')}).join('\n');
     var nw=S.news.slice(0,10).map(function(n){return '- '+n.title+' ('+(n.source||'')+', '+(n.date||'')+')'}).join('\n');
@@ -1090,40 +1151,11 @@ button.pillar small{color:var(--muted)}
     }).then(function(r){
       var known={};tags.forEach(function(t){known[t.tag]=t});
       var pick=arr2(r.hashtags).map(String).filter(function(t){return known[t.toLowerCase()]}).slice(0,5);
-      var own=arr2(r.topic_tags).map(String).filter(function(t){return /^#[\w\u0900-\u097F]{2,40}$/.test(t)}).slice(0,2);
-      var scriptHi=String(r.script_hi);
-      // Editable script with its own undo/redo history; Copy, Listen and Save use whatever is in the box now.
-      var ed=h('textarea',{lang:'hi','aria-label':'Script (editable)',rows:'8',style:'width:100%;font-size:1.05em;line-height:1.5;box-sizing:border-box;resize:vertical'});
-      ed.value=scriptHi;
-      var hist=[scriptHi],pos=0,typing=0;
-      var cur=function(){return ed.value};
-      var hookOf=function(){return(cur().split('\n').map(function(x){return x.trim()}).filter(Boolean)[0]||'')};
-      var undoB=h('button',{class:'btn',type:'button',text:'Undo',disabled:true,onclick:function(){if(pos>0){pos--;ed.value=hist[pos];sync()}}});
-      var redoB=h('button',{class:'btn',type:'button',text:'Redo',disabled:true,onclick:function(){if(pos<hist.length-1){pos++;ed.value=hist[pos];sync()}}});
-      var resetB=h('button',{class:'btn',type:'button',text:'Reset to generated',onclick:function(){if(ed.value!==scriptHi){commit();ed.value=scriptHi;commit()}}});
-      function sync(){undoB.disabled=pos===0;redoB.disabled=pos>=hist.length-1}
-      function commit(){clearTimeout(typing);if(ed.value===hist[pos])return;hist=hist.slice(0,pos+1);hist.push(ed.value);if(hist.length>100)hist.shift();pos=hist.length-1;sync()}
-      ed.addEventListener('input',function(){clearTimeout(typing);typing=setTimeout(commit,600)});   // a pause in typing makes one undo step
-      ed.addEventListener('blur',commit);
-      var audioBox=h('div',{});
-      var natural=h('button',{class:'btn',type:'button',text:'Listen (natural voice)',onclick:function(){commit();naturalVoice(cur(),natural,audioBox)}});
-      var copy=h('button',{class:'btn',type:'button',text:'Copy',onclick:function(){commit();var t=cur()+'\n\n'+pick.concat(own).join(' ');try{navigator.clipboard.writeText(t).then(function(){copy.textContent='Copied'})}catch(e){}}});
-      var save=h('button',{class:'btn primary',type:'button',text:'Save to ideas',disabled:S.canWrite===false,onclick:function(){
-        save.disabled=true;save.textContent='Saving…';
-        db.collection('ideas').add({format:'reel',topic:topic.slice(0,120),hook:hookOf().slice(0,300),script:cur().slice(0,4000),hook_en:String(r.hook_en||'').slice(0,300),script_en:String(r.script_en||'').slice(0,4000),
-          hashtags:pick.concat(own),keywords:[],basis:'Reel script writer. Check before posting: '+arr2(r.check).map(String).join('; ').slice(0,800),date:today(),status:'draft',origin:'page-ai'})
-          .then(function(){save.textContent='Saved'}).catch(function(e){save.disabled=false;save.textContent='Save to ideas';st.textContent='Could not save ('+(e&&e.code||'error')+').'})}});
-      out.appendChild(h('div',{class:'idea'},
-        h('b',{lang:'hi',text:String(r.title||topic)}),
-        ed,arr2(r.alt_hooks).length?h('div',{class:'row'},h('span',{class:'note',text:'Other hooks (click to use):'}),arr2(r.alt_hooks).slice(0,3).map(function(x){x=String(x).trim();return h('button',{class:'btn',type:'button',lang:'hi',text:x,onclick:function(){commit();var L=ed.value.split('\n');var k=L.findIndex(function(y){return y.trim()});if(k<0)k=0;L[k]=x;ed.value=L.join('\n');commit()}})})):null,
-        h('div',{class:'row'},undoB,redoB,resetB,h('span',{class:'note',text:'Edit the script freely. Ctrl+Z also works while typing.'})),
-        arr2(r.onscreen).length?h('p',{class:'note',lang:'hi',text:'On screen: '+arr2(r.onscreen).map(String).join(' · ')}):null,
-        h('details',{class:'acc'},h('summary',{},'English version'),h('pre',{style:'white-space:pre-wrap',text:(function(){var se=String(r.script_en||''),he=String(r.hook_en||'').trim();return he&&se.trim().indexOf(he)!==0?he+'\n\n'+se:se})()})),
-        h('div',{class:'tags'},pick.map(function(t){var k=known[t.toLowerCase()];return h('span',{class:'tag',title:k.n+' posts, '+k.accounts+' accounts, median performance '+k.medIdx.toFixed(2),text:t+' ('+k.n+' posts, '+k.medIdx.toFixed(1)+'×)'})}),
-          own.map(function(t){return h('span',{class:'tag',title:'Suggested for the topic; not measured yet',text:t+' (not measured)'})})),
-        !tags.length?h('p',{class:'note',text:'No measured hashtags yet: import Apify files on the Compare tab (tags need 3+ posts).'}):null,
-        arr2(r.check).length?h('div',{},h('b',{text:'Check before posting'}),h('ul',{},arr2(r.check).map(function(c){return h('li',{text:String(c)})}))):null,
-        h('div',{class:'row'},copy,natural,save),audioBox));
+      showScript({id:'sc-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),topic:topic.slice(0,200),title:String(r.title||topic).slice(0,200),
+        gen:String(r.script_hi),text:String(r.script_hi),alt_hooks:arr2(r.alt_hooks).map(String).slice(0,3),onscreen:arr2(r.onscreen).map(String).slice(0,6),
+        hook_en:String(r.hook_en||''),script_en:String(r.script_en||''),check:arr2(r.check).map(String).slice(0,12),
+        tags:pick.map(function(t){var k=known[t.toLowerCase()];return{tag:t,n:k.n,accounts:k.accounts,medIdx:k.medIdx}}),
+        topic_tags:arr2(r.topic_tags).map(String).filter(function(t){return /^#[\wऀ-ॿ]{2,40}$/.test(t)}).slice(0,2),measured:tags.length>0},false);
       st.textContent=r.truncated?'Cut short; try again.':'';
     }).catch(function(e){st.textContent=copyFor(e)}).then(function(){if(rsctl===my)rsctl=null;btn.textContent='Write script'});
   }
@@ -1440,6 +1472,7 @@ button.pillar small{color:var(--muted)}
     sub(db.collection('schemes').limit(60),'schemes');
     sub(db.collection('ideas').orderBy('date','desc').limit(90),'ideas');
     sub(db.collection('reels').limit(500),'reels');
+    sub(db.collection('scripts').orderBy('savedAt','desc').limit(30),'scripts');
     sub(db.collection('queries').limit(40),'queries');
     sub(db.collection('clusters').limit(20),'clusters');
     sub(db.collection('snapshots').limit(400),'snaps');
