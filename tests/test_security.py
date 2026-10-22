@@ -42,6 +42,18 @@ assert c.get("/api/me").json["claude"] is True
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 200 and r.json["text"] == "नमस्ते" and r.json["truncated"] is False, r.json
 assert "AIzaFAKEgemini123" not in seen["url"] and seen["headers"]["x-goog-api-key"] == "AIzaFAKEgemini123"
+# no GEMINI_MODEL: the server lists the key's models and picks the newest stable full Flash model
+def fake_get(url, timeout=None, params=None, headers=None):
+    assert headers["x-goog-api-key"] == "AIzaFAKEgemini123" and "key=" not in url
+    return FakeResp(200, {"models": [{"name": "models/gemini-2.0-flash", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.0-flash", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.0-flash-lite", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.0-flash-image", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.5-flash-preview", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]}]})
+A.requests.get = fake_get; A._gemini_pick.clear()
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 200 and "gemini-3.5-flash-preview" not in seen["url"] and "/gemini-3.0-flash:" in seen["url"], seen["url"]
 os.environ["GEMINI_MODEL"] = "missing-model"
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "GEMINI_MODEL" in r.json["error"]

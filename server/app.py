@@ -300,9 +300,32 @@ def _ai_provider():
     """Gemini when GEMINI_API_KEY is set (free tier), else Claude when ANTHROPIC_API_KEY is set, else none."""
     return "gemini" if os.environ.get("GEMINI_API_KEY") else "claude" if os.environ.get("ANTHROPIC_API_KEY") else ""
 
-def _gemini(prompt, quick):
-    """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line."""
-    model = os.environ.get("GEMINI_MODEL_QUICK" if quick else "GEMINI_MODEL", "gemini-2.5-flash")
+_gemini_pick = {}
+
+def _gemini_models():
+    """Asks Google which models this key can use and picks a Flash model that can generate text (stable before
+    preview, full before lite, then the newest version). Cached per process; None if the list cannot be read."""
+    if "model" in _gemini_pick:
+        return _gemini_pick["model"]
+    try:
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", timeout=30, params={"pageSize": 200},
+                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        models = r.json().get("models", []) if r.status_code == 200 else []
+    except (requests.RequestException, ValueError):
+        models = []
+    names = [m["name"].split("/", 1)[-1] for m in models
+             if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", "")
+             and not re.search(r"image|tts|audio|live|embedding|thinking", m.get("name", ""))]
+    def rank(n):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return ("preview" not in n and "exp" not in n, "lite" not in n, float(v.group(1)) if v else 0, n.endswith("latest"))
+    _gemini_pick["model"] = max(names, key=rank) if names else None
+    return _gemini_pick["model"]
+
+def _gemini(prompt, quick, _retry=True):
+    """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line.
+    Model: GEMINI_MODEL if set, else the best Flash model this key lists (Google retires model names over time)."""
+    model = os.environ.get("GEMINI_MODEL_QUICK" if quick else "GEMINI_MODEL") or os.environ.get("GEMINI_MODEL") or _gemini_models() or "gemini-flash-latest"
     if not re.match(r"^[\w.-]{1,60}$", model):
         return None, "bad GEMINI_MODEL"
     try:
@@ -313,7 +336,10 @@ def _gemini(prompt, quick):
     except requests.RequestException:
         return None, "the AI service is not reachable right now"
     if r.status_code == 404:
-        return None, "model %s not found: set GEMINI_MODEL on the server to a model your key can use" % model
+        if _retry and not os.environ.get("GEMINI_MODEL"):
+            _gemini_pick.clear()   # the cached pick was retired: look again once
+            return _gemini(prompt, quick, _retry=False)
+        return None, "model %s not found for this key; remove GEMINI_MODEL on the server to let it choose, or set one listed in AI Studio" % model
     if r.status_code == 429:
         return None, "the free Gemini limit is used up for now; try again later"
     if r.status_code != 200:
