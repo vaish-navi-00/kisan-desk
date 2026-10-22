@@ -302,6 +302,21 @@ def _ai_provider():
 
 _gemini_pick = {}
 
+def _next_pacific_midnight(now=None):
+    """Google resets free daily limits at midnight US Pacific time. US daylight time runs from 2 am on the second Sunday
+    of March to 2 am on the first Sunday of November (UTC-7), otherwise UTC-8. Returns the next reset in India time."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    def sunday(year, month, nth):
+        d = dt.date(year, month, 1)
+        return d + dt.timedelta(days=(6 - d.weekday()) % 7 + 7 * (nth - 1))
+    def offset(day):   # Pacific offset in force at the midnight that starts `day`
+        return -7 if sunday(day.year, 3, 2) < day <= sunday(day.year, 11, 1) else -8
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    local_day = (now + dt.timedelta(hours=offset(now.date()))).date()
+    nxt = local_day + dt.timedelta(days=1)
+    reset = dt.datetime(nxt.year, nxt.month, nxt.day, tzinfo=dt.timezone(dt.timedelta(hours=offset(nxt))))
+    return reset.astimezone(ist), reset - now
+
 def _quota_msg(r, what="Gemini"):
     """Turns Google's 429 into a plain message: per-minute or per-day limit, and how long to wait if Google says."""
     try:
@@ -311,8 +326,11 @@ def _quota_msg(r, what="Gemini"):
     text = json.dumps(err).lower()
     wait = re.search(r'"retrydelay": "(\d+)', text)
     if "perday" in text or "per_day" in text or "per day" in text:
-        return ("the free %s limit for today is used up. It resets at midnight Pacific time (12:30 pm India time until "
-                "1 Nov, 1:30 pm after). More: turn on billing for the Google Cloud project." % what)
+        when, left = _next_pacific_midnight()
+        h, m = divmod(int(left.total_seconds()) // 60, 60)
+        return ("the free %s limit for today is used up. Google resets it every day at midnight US Pacific time: next reset "
+                "%s India time (in %d h %02d min). For more, turn on billing for the Google Cloud project."
+                % (what, when.strftime("%a %d %b, %I:%M %p").replace(" 0", " "), h, m))
     return "the free %s per-minute limit is reached; wait %s and try again." % (what, ("%s seconds" % wait.group(1)) if wait else "a minute")
 
 

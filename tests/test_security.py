@@ -83,7 +83,17 @@ assert r.status_code == 502 and "overloaded" in r.json["error"], r.json
 # a used-up limit says which one and when to retry
 A._gemini_pick["model"] = "gemini-2.0-flash"
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}})
-r = c.post("/api/sample", json={"prompt": "hi"}); assert "for today" in r.json["error"] and "12:30 pm" in r.json["error"], r.json
+r = c.post("/api/sample", json={"prompt": "hi"}); assert "for today" in r.json["error"] and "India time (in " in r.json["error"], r.json
+import datetime as _dt
+U = lambda *a: _dt.datetime(*a, tzinfo=_dt.timezone.utc)
+w, left = A._next_pacific_midnight(U(2026, 10, 22, 8, 0))     # 1:30 pm IST on 22 Oct: next reset 23 Oct 12:30 pm IST (PDT)
+assert w.strftime("%d %b %H:%M") == "23 Oct 12:30" and left == _dt.timedelta(hours=23), (w, left)
+w, _ = A._next_pacific_midnight(U(2026, 10, 31, 12, 0))       # resets at midnight 1 Nov, still PDT
+assert w.strftime("%d %b %H:%M") == "01 Nov 12:30", w
+w, _ = A._next_pacific_midnight(U(2026, 11, 1, 12, 0))        # after the clock change: 2 Nov 1:30 pm IST (PST)
+assert w.strftime("%d %b %H:%M") == "02 Nov 13:30", w
+w, _ = A._next_pacific_midnight(U(2026, 3, 8, 12, 0))         # after spring forward: 9 Mar 12:30 pm IST
+assert w.strftime("%d %b %H:%M") == "09 Mar 12:30", w
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}, {"retryDelay": "37s"}]}})
 r = c.post("/api/sample", json={"prompt": "hi"}); assert "per-minute" in r.json["error"] and "37 seconds" in r.json["error"], r.json
 A.requests.post = fake_post
