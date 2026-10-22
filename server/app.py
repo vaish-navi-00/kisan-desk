@@ -319,7 +319,9 @@ def _gemini_models():
     def rank(n):
         v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
         return ("preview" not in n and "exp" not in n, "lite" not in n, float(v.group(1)) if v else 0, n.endswith("latest"))
-    _gemini_pick["model"] = max(names, key=rank) if names else None
+    if not names:
+        return None   # not cached: the key may be refused only until the API is switched on, so look again next time
+    _gemini_pick["model"] = max(names, key=rank)
     return _gemini_pick["model"]
 
 def _gemini(prompt, quick, _retry=True):
