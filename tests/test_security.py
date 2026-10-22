@@ -100,6 +100,17 @@ A.requests.post = lambda url, timeout=None, headers=None, json=None: NotJSON(200
 r = c.post("/api/sample", json={"prompt": "hi"}); assert r.status_code == 502 and "unreadable" in r.json["error"], r.json
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, [1, 2])   # odd body: no crash
 A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"}); assert r.status_code == 502 and "limit" in r.json["error"], r.json
+# a model that does not answer in time is skipped; if none answers, the message says Google is busy
+def slow_first(url, timeout=None, headers=None, json=None):
+    seen.update(url=url, timeout=timeout)
+    if "/gemini-2.0-flash:" in url: raise requests.exceptions.ReadTimeout("slow")
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "हाँ"}]}, "finishReason": "STOP"}]})
+A.requests.get = fake_get; A.requests.post = slow_first; A._gemini_pick["model"] = "gemini-2.0-flash"
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 200 and r.json["text"] == "हाँ" and seen["timeout"][1] <= 45, (r.json, seen.get("timeout"))
+def always_slow(url, timeout=None, headers=None, json=None): raise requests.exceptions.ConnectTimeout("down")
+A.requests.post = always_slow; A._gemini_pick.clear()
+r = c.post("/api/sample", json={"prompt": "hi"}); assert r.status_code == 502 and "did not answer in time" in r.json["error"], r.json
 # a used-up limit says which one and when to retry (every model limited)
 A._gemini_pick["model"] = "gemini-2.0-flash"
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}})

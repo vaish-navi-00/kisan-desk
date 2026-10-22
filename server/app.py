@@ -353,8 +353,11 @@ def _gemini_candidates():
     out = sorted(set(names), key=rank, reverse=True)
     return out + [m for m in ("gemini-flash-latest", "gemini-flash-lite-latest") if m not in out]
 
-def _gemini_call(model, prompt, quick):
-    return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
+AI_DEADLINE = 120   # whole request, under gunicorn's 150 s
+AI_TRY = 45         # one model; a slow or unreachable one is skipped for the next
+
+def _gemini_call(model, prompt, quick, timeout=AI_TRY):
+    return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=(10, timeout),
                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                          json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                                "generationConfig": {"maxOutputTokens": 4096 if quick else 8192, "temperature": 0.8}})
@@ -375,14 +378,18 @@ def _gemini(prompt, quick):
             yield known
         for m in [m for m in _gemini_candidates() if m != known][:4]:
             yield m
-    last, limited_by = None, None
+    last, limited_by, slow, t0 = None, None, None, time.time()
     for model in tries():
+        left = AI_DEADLINE - (time.time() - t0)
+        if left < 15:   # not enough time for another try before the server would cut the request
+            break
         if not re.match(r"^[\w.-]{1,60}$", model):
             continue
         try:
-            r = _gemini_call(model, prompt, quick)
-        except requests.RequestException:
-            return None, "the AI service is not reachable right now"
+            r = _gemini_call(model, prompt, quick, timeout=min(AI_TRY, left))
+        except requests.RequestException as e:   # slow or unreachable: try the next model
+            slow = slow or type(e).__name__
+            continue
         if r.status_code == 429:   # free limits are per model: another model usually still has allowance
             limited_by = limited_by or r
             if _gemini_pick.get("model") == model:
@@ -413,7 +420,11 @@ def _gemini(prompt, quick):
         if (fixed and not busy) or not model_specific:   # a project-wide refusal will not change with another model
             break
     if not last:
-        return None, _quota_msg(limited_by) if limited_by else "no Gemini model is available for this key"
+        if limited_by:
+            return None, _quota_msg(limited_by)
+        if slow:
+            return None, "Gemini did not answer in time (%s); Google is probably busy. Wait a minute and try again." % slow
+        return None, "no Gemini model is available for this key"
     model, code, why = last
     if code in (500, 502, 503, 504):
         return None, "Gemini is overloaded right now (every model tried was busy). Wait a minute and try again."
@@ -505,11 +516,13 @@ def tts():
             yield m
     limited_by = None
     last = "no speech model is available for this key"
+    t0 = time.time()
     def speak(model, lang=True):
         sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Sulafat")}}}
         if lang:
             sc["languageCode"] = "hi-IN"   # Hindi stated outright, so the voice does not guess the language
-        return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
+        return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model,
+                             timeout=(10, max(10, min(60, AI_DEADLINE - (time.time() - t0)))),
                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                              json={"contents": [{"parts": [{"text": say}]}],
                                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}})
@@ -518,8 +531,11 @@ def tts():
             r = speak(model)
             if r.status_code == 400 and "language" in r.text.lower():   # a model that does not take the setting: once without it
                 r = speak(model, lang=False)
-        except requests.RequestException:
-            return jsonify(error="the voice service is not reachable right now"), 502
+        except requests.RequestException as e:   # slow or unreachable: try the next voice model if there is time
+            last = "the voice service did not answer in time (%s); Google is probably busy, try again in a minute" % type(e).__name__
+            if AI_DEADLINE - (time.time() - t0) < 20:
+                break
+            continue
         if r.status_code == 429:   # per-model limit: try the next voice model
             limited_by = limited_by or r
             if _tts_pick.get("model") == model:
