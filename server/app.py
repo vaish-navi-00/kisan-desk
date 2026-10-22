@@ -320,7 +320,8 @@ def _next_pacific_midnight(now=None):
 def _quota_msg(r, what="Gemini"):
     """Turns Google's 429 into a plain message: per-minute or per-day limit, and how long to wait if Google says."""
     try:
-        err = r.json().get("error") or {}
+        j = r.json()
+        err = (j.get("error") if isinstance(j, dict) else None) or {}
     except ValueError:
         err = {}
     text = json.dumps(err).lower()
@@ -374,7 +375,7 @@ def _gemini(prompt, quick):
             yield known
         for m in [m for m in _gemini_candidates() if m != known][:4]:
             yield m
-    last = None
+    last, limited_by = None, None
     for model in tries():
         if not re.match(r"^[\w.-]{1,60}$", model):
             continue
@@ -382,13 +383,23 @@ def _gemini(prompt, quick):
             r = _gemini_call(model, prompt, quick)
         except requests.RequestException:
             return None, "the AI service is not reachable right now"
-        if r.status_code == 429:
-            return None, _quota_msg(r)
+        if r.status_code == 429:   # free limits are per model: another model usually still has allowance
+            limited_by = limited_by or r
+            if _gemini_pick.get("model") == model:
+                _gemini_pick.pop("model", None)
+            continue
         if r.status_code == 200:
             if not fixed:
                 _gemini_pick["model"] = model
-            cand = (r.json().get("candidates") or [{}])[0]
+            try:
+                j = r.json()
+            except ValueError:
+                return None, "the AI service sent an unreadable reply; try again"
+            cand = ((j.get("candidates") if isinstance(j, dict) else None) or [{}])[0]
             text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
+            if not text.strip():
+                why = cand.get("finishReason") or ((j.get("promptFeedback") or {}).get("blockReason") if isinstance(j, dict) else "") or "empty answer"
+                return None, "the AI gave no text (%s); try rewording the topic" % why
             return {"text": text, "truncated": cand.get("finishReason") == "MAX_TOKENS"}, None
         try:   # Google's own reason; never contains the key, blanked anyway
             why = str((r.json().get("error") or {}).get("message", ""))[:220].replace(os.environ["GEMINI_API_KEY"], "***")
@@ -402,7 +413,7 @@ def _gemini(prompt, quick):
         if (fixed and not busy) or not model_specific:   # a project-wide refusal will not change with another model
             break
     if not last:
-        return None, "no Gemini model is available for this key"
+        return None, _quota_msg(limited_by) if limited_by else "no Gemini model is available for this key"
     model, code, why = last
     if code in (500, 502, 503, 504):
         return None, "Gemini is overloaded right now (every model tried was busy). Wait a minute and try again."
@@ -487,9 +498,12 @@ def tts():
     say = ("Say in Hindi, warm and friendly like a young person from a Madhya Pradesh village talking to neighbours: brisk "
            "natural pace, lively but gentle, soft voice, not loud: " + " ".join(l.strip() for l in text.splitlines() if l.strip()))
     known = _tts_pick.get("model")
-    names = ([known] if known else []) + [m for m in (_tts_candidates() if not known else []) if m != known]
-    if not names:
-        names = _tts_candidates()
+    def names():   # remembered model first; the list is only fetched if that one is missing or fails
+        if known:
+            yield known
+        for m in [m for m in _tts_candidates() if m != known][:3]:
+            yield m
+    limited_by = None
     last = "no speech model is available for this key"
     def speak(model, lang=True):
         sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Sulafat")}}}
@@ -499,17 +513,23 @@ def tts():
                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                              json={"contents": [{"parts": [{"text": say}]}],
                                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}})
-    for model in names[:4]:
+    for model in names():
         try:
             r = speak(model)
             if r.status_code == 400 and "language" in r.text.lower():   # a model that does not take the setting: once without it
                 r = speak(model, lang=False)
         except requests.RequestException:
             return jsonify(error="the voice service is not reachable right now"), 502
-        if r.status_code == 429:
-            return jsonify(error=_quota_msg(r, "voice")), 429
+        if r.status_code == 429:   # per-model limit: try the next voice model
+            limited_by = limited_by or r
+            if _tts_pick.get("model") == model:
+                _tts_pick.pop("model", None)
+            continue
         if r.status_code == 200:
-            parts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+            try:
+                parts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+            except (ValueError, AttributeError):
+                parts = []
             data = next((p["inlineData"] for p in parts if p.get("inlineData", {}).get("data")), None)
             if not data:
                 last = "the voice service sent no audio"
@@ -528,6 +548,8 @@ def tts():
             _tts_pick.pop("model", None)
         if r.status_code not in (403, 404, 500, 502, 503, 504) or "denied access" in why:
             break
+    if limited_by is not None and last == "no speech model is available for this key":
+        return jsonify(error=_quota_msg(limited_by, "voice")), 429
     return jsonify(error=last), 502
 
 @app.post("/api/sample")

@@ -80,7 +80,27 @@ assert A._gemini_pick["model"] == "gemini-2.0-flash", A._gemini_pick            
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(503, {"error": {"message": "high demand"}})
 A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "overloaded" in r.json["error"], r.json
-# a used-up limit says which one and when to retry
+# free limits are per model: a model at its daily limit is skipped and the next one answers
+A.requests.get = fake_get
+day_limit = {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}}
+def one_limited(url, timeout=None, headers=None, json=None):
+    seen.update(url=url)
+    if "/gemini-2.0-flash:" in url: return FakeResp(429, day_limit)
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "चलो"}]}, "finishReason": "STOP"}]})
+A.requests.post = one_limited; A._gemini_pick["model"] = "gemini-2.0-flash"
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 200 and r.json["text"] == "चलो" and A._gemini_pick["model"] != "gemini-2.0-flash", (r.json, A._gemini_pick)
+# a blocked or empty answer is reported, not shown as a blank script; a non-JSON 200 does not crash
+A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(200, {"candidates": [{"finishReason": "SAFETY"}]})
+A._gemini_pick["model"] = "gemini-2.0-flash"; r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 502 and "SAFETY" in r.json["error"], r.json
+class NotJSON(FakeResp):
+    def json(self): raise ValueError("html")
+A.requests.post = lambda url, timeout=None, headers=None, json=None: NotJSON(200, None)
+r = c.post("/api/sample", json={"prompt": "hi"}); assert r.status_code == 502 and "unreadable" in r.json["error"], r.json
+A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, [1, 2])   # odd body: no crash
+A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"}); assert r.status_code == 502 and "limit" in r.json["error"], r.json
+# a used-up limit says which one and when to retry (every model limited)
 A._gemini_pick["model"] = "gemini-2.0-flash"
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}})
 r = c.post("/api/sample", json={"prompt": "hi"}); assert "for today" in r.json["error"] and "India time (in " in r.json["error"], r.json

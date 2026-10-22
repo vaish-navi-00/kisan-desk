@@ -35,7 +35,23 @@
       .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||'AI error');e.code=j.error||'error';throw e}return j})})
       .then(function(j){if(opts.onText)opts.onText({text:j.text});return{text:j.text,truncated:!!j.truncated}});
   }
-  sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){var t=r.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');var s=t.search(/[\[{]/);if(s<0)throw new Error('no JSON');return JSON.parse(t.slice(s))})};
+  /* AI replies sometimes wrap the JSON in prose or code fences ("Here it is: {...} Hope this helps!"). Read the first
+     complete JSON object or array: scan from each { or [ to its matching bracket (ignoring brackets inside strings). */
+  function firstJSON(text){
+    var t=String(text||'');
+    for(var i=0;i<t.length;i++){
+      var c=t[i];if(c!=='{'&&c!=='[')continue;
+      var depth=0,inStr=false,esc=false;
+      for(var j=i;j<t.length;j++){
+        var d=t[j];
+        if(inStr){if(esc)esc=false;else if(d==='\\')esc=true;else if(d==='"')inStr=false;continue}
+        if(d==='"')inStr=true;else if(d==='{'||d==='[')depth++;else if(d==='}'||d===']'){depth--;if(depth===0){try{return JSON.parse(t.slice(i,j+1))}catch(e){break}}}
+      }
+    }
+    throw new Error('no JSON');
+  }
+  sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){return firstJSON(r.text)})};
+  window.__kdFirstJSON=firstJSON;
   window.claude={use:function(n){
     if(n==='db')return Promise.resolve(db);
     if(n==='user')return window.__kdReady.then(function(){return{can:function(){return Promise.resolve(admin)}}});

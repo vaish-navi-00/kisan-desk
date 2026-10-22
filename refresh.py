@@ -46,15 +46,31 @@ NEWS_QUERIES = [
     ("site:bhaskar.com मध्य प्रदेश किसान", "hi"), ("site:bhaskar.com मध्यप्रदेश किसान", "hi"),
     ("site:bhaskar.com मध्य प्रदेश मंडी भाव", "hi"), ("site:bhaskar.com मध्य प्रदेश खेती फसल", "hi"),
 ]
-MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "madhya pradesh", "mp", "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर",
-            "रीवा", "नीमच", "मंदसौर", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा", "नर्मदापुरम", "होशंगाबाद", "छिंदवाड़ा", "बैतूल",
-            "खरगोन", "खंडवा", "धार", "झाबुआ", "सतना", "कटनी", "शिवपुरी", "गुना", "अशोकनगर", "टीकमगढ़", "छतरपुर", "दमोह", "बालाघाट", "मोहन यादव", "भावांतर"]
+MP_TERMS = ["मध्य प्रदेश", "मध्यप्रदेश", "एमपी", "मप्र", "म.प्र.", "म. प्र.", "म.प्र", "madhya pradesh", "mp", "m.p.", "मोहन यादव", "भावांतर",
+            # all districts (Hindi), including old and new names
+            "भोपाल", "इंदौर", "उज्जैन", "जबलपुर", "ग्वालियर", "रीवा", "नीमच", "मंदसौर", "सीहोर", "विदिशा", "रतलाम", "देवास", "हरदा",
+            "नर्मदापुरम", "होशंगाबाद", "छिंदवाड़ा", "बैतूल", "खरगोन", "खंडवा", "धार", "झाबुआ", "सतना", "कटनी", "शिवपुरी", "गुना",
+            "अशोकनगर", "टीकमगढ़", "छतरपुर", "दमोह", "बालाघाट", "शाजापुर", "मुरैना", "राजगढ़", "सिवनी", "मंडला", "भिंड", "दतिया",
+            "शहडोल", "सिंगरौली", "उमरिया", "अनूपपुर", "डिंडोरी", "डिंडौरी", "नरसिंहपुर", "रायसेन", "आगर मालवा", "बड़वानी", "अलीराजपुर",
+            "बुरहानपुर", "श्योपुर", "निवाड़ी", "मैहर", "पांढुर्णा", "मऊगंज", "मालवा", "निमाड़", "बुंदेलखंड", "चंबल",
+            # English spellings used in English and Hinglish headlines
+            "indore", "bhopal", "ujjain", "jabalpur", "gwalior", "dewas", "ratlam", "mandsaur", "neemuch", "sehore", "vidisha",
+            "hoshangabad", "narmadapuram", "chhindwara", "betul", "khargone", "khandwa", "rewa", "satna", "katni", "shivpuri",
+            "morena", "bhind", "datia", "shajapur", "rajgarh", "raisen", "damoh", "chhatarpur", "tikamgarh", "balaghat", "seoni",
+            "mandla", "shahdol", "singrauli", "umaria", "anuppur", "dindori", "narsinghpur", "harda", "barwani", "burhanpur",
+            "jhabua", "alirajpur", "sheopur", "niwari", "maihar", "ashoknagar", "malwa"]
 # Strict whole words (no endings): "धार" must not match "आधार", "धार्मिक" or "धारा", nor "एमपी" inside "एमपीएल".
 _MP_RE = TM.compile_words(MP_TERMS, endings=False)
+# Names that are also everyday words count only when used as a place: "सागर" (sea, a first name), "सीधी" (straight, as in
+# सीधी बुवाई), "पन्ना" (page), "आगर", "sagar". As a place they are followed by में / जिले / की मंडी / संभाग / a comma, or
+# another MP place is named.
+_PLACE_ONLY = TM.compile_words(["सागर", "सीधी", "पन्ना", "आगर", "sagar", "sidhi", "panna"], endings=False)
+_AS_PLACE = re.compile(r"\s*(?:में|जिले|जिला|जिल|के किसान|की मंडी|मंडी|संभाग|शहर|के |की |का |[:,।|-]|district|mandi|division|,)", re.I)
 # Words that are also ordinary words, removed before matching: "दो गुना" (twice), "Kerala MP" (member of parliament).
+# ("UP MP" is not removed: it names both states.)
 _NOT_PLACE = re.compile(r"(?:दो|तीन|चार|पांच|पाँच|दस|सौ|कई|\d+)\s*गुना|"
-                        r"\b(?:bjp|congress|aap|tmc|dmk|sp|bsp|ncp|rjd|jdu|lok sabha|rajya sabha|former|ex|sitting|local|"
-                        r"kerala|punjab|bihar|rajasthan|gujarat|maharashtra|karnataka|haryana|delhi|up|odisha|assam|bengal)[\s-]+mp\b", re.I)
+                        r"\b(?:bjp|congress|aap|tmc|dmk|bsp|ncp|rjd|jdu|lok sabha|rajya sabha|former|ex|sitting|local|"
+                        r"kerala|punjab|bihar|rajasthan|gujarat|maharashtra|karnataka|haryana|delhi|odisha|assam|bengal)[\s-]+mp\b", re.I)
 # Bhavantar alone also names Haryana's scheme: it counts for MP only if no other state is named.
 _OTHER_STATE = TM.compile_words(["हरियाणा", "राजस्थान", "गुजरात", "महाराष्ट्र", "पंजाब", "बिहार", "उत्तर प्रदेश", "छत्तीसगढ़",
                                  "haryana", "rajasthan", "gujarat", "maharashtra", "punjab", "bihar", "uttar pradesh", "chhattisgarh"])
@@ -63,10 +79,13 @@ _OTHER_STATE = TM.compile_words(["हरियाणा", "राजस्था
 def is_mp(text):
     """True if the text names Madhya Pradesh, an MP district or MP-only terms as a whole word."""
     t = _NOT_PLACE.sub(" ", TM.norm(text))
-    hits = {m.group(0) for m in _MP_RE.finditer(t)}
+    hits = {m.group(0).lower() for m in _MP_RE.finditer(t)}
     if hits == {"भावांतर"} and _OTHER_STATE.search(t):
         return False
-    return bool(hits)
+    if hits:
+        return True
+    # a place name that is also an everyday word: only as a place, and not when another state is named
+    return any(_AS_PLACE.match(t, m.end()) for m in _PLACE_ONLY.finditer(t)) and not _OTHER_STATE.search(t)
 
 
 TAGS = [
