@@ -90,10 +90,10 @@ def is_mp(text):
 
 TAGS = [
     ("procurement", ["खरीदी", "उपार्जन", "एमएसपी", "msp", "procurement", "पंजीयन", "समर्थन मूल्य"]),
-    ("scheme", ["योजना", "भावांतर", "सब्सिडी", "अनुदान", "सम्मान निधि", "scheme", "subsidy", "लाभ", "लाभार्थी"]),
-    ("inputs", ["खाद", "डीएपी", "dap", "यूरिया", "urea", "बीज", "fertili*", "उर्वरक"]),
+    ("scheme", ["योजना", "भावांतर", "सब्सिडी", "अनुदान", "सम्मान निधि", "scheme", "subsidy", "लाभार्थी"]),
+    ("inputs", ["खाद", "डीएपी", "dap", "यूरिया", "urea", "बीज", "fertili*", "उर्वरक", "फर्टिलाइजर", "फर्टिलाइज़र"]),
     ("pest", ["कीट", "रोग", "इल्ली", "मोजेक", "pest", "disease", "टिड्डी"]),
-    ("weather", ["बारिश", "मौसम", "ओला", "पाला", "imd", "बाढ़", "सूखा", "weather", "rain"]),
+    ("weather", ["बारिश", "मौसम", "ओला", "ओलावृष्टि", "अतिवृष्टि", "जलभराव", "पाला", "imd", "बाढ़", "सूखा", "weather", "rain"]),
     ("market", ["मंडी", "मंडियों", "भाव", "दाम", "rate", "price", "कीमत"]),
 ]
 TAG_RX = [(name, TM.compile_words(words)) for name, words in TAGS]   # whole words: "बीजेपी" is not "बीज", "corporate" not "rate"
@@ -101,12 +101,16 @@ TAG_RX = [(name, TM.compile_words(words)) for name, words in TAGS]   # whole wor
 
 def news_key(title):
     """Same headline, same key. Keeps Hindi vowel signs (plain \\W drops them, so "का भाव गिरा" = "की भाव गिरी")."""
-    return re.sub(r"[^\w\u0900-\u0963\u0966-\u097F]+", "", TM.norm(title).lower())[:80]
+    t = TM.norm(title).lower().translate(str.maketrans("०१२३४५६७८९", "0123456789"))   # ४००० and 4000 are the same story
+    return re.sub(r"[^\w\u0900-\u0963\u0966-\u097F]+", "", t)[:80]
 
 
 def tag_of(title):
+    """The topic whose word appears first in the headline ("मंडी भाव ... योजना" is market, "योजना ... मंडी" is scheme);
+    on the same position the list order decides."""
     t = TM.norm(title)
-    return next((name for name, rx in TAG_RX if rx.search(t)), "other")
+    best = min(((m.start(), k, name) for k, (name, rx) in enumerate(TAG_RX) for m in [rx.search(t)] if m), default=None)
+    return best[2] if best else "other"
 
 
 

@@ -60,15 +60,22 @@ GENERAL = ("general", "Broad searches", "सामान्य खोज", "navi
 # Not here on purpose: "बनाते" (जैविक खाद कैसे बनाते हैं is a farm search) and "कोटा" (also means a fertiliser quota).
 JUNK_WORDS = TM.compile_words([
     "mp3", "गाना", "गाने", "मूवी", "सॉन्ग", "song", "पिक्चर", "कबड्डी", "कबूतर", "कैसेट", "कहानी", "नंबर वन", "लिस्टर", "आवेदनाथ",
-    "आजा", "आजचा", "आजचे", "कबाब", "सब्जी", "रेसिपी", "मसाला", "खाएं", "खाना", "प्रोटीन", "protein", "kyu nahi khana", "सीतापुर",
-    "मैनपुरी", "राजस्थान", "rajasthan", "gujarat", "गुजरात", "उत्तर प्रदेश", "यूपी", "up", "delhi", "दिल्ली", "maharashtra",
+    "आजा", "आजचा", "आजचे", "कबाब", "रेसिपी", "खाएं", "खाना", "प्रोटीन", "protein", "kyu nahi khana", "सीतापुर",
+    "मैनपुरी", "राजस्थान", "rajasthan", "gujarat", "गुजरात", "उत्तर प्रदेश", "यूपी", "delhi", "दिल्ली", "maharashtra",
     "महाराष्ट्र", "bihar", "बिहार", "हरियाणा", "पंजाब", "प्रतापगढ़", "क्योंकि", "आवेदना", "न्यूज़", "ताजा खबर", "समाचार",
-    "आज का न्यूज़", "नंबरी", "karnataka", "कर्नाटक", "birsa", "भामाशाह", "फ्री"])
+    "आज का न्यूज़", "नंबरी", "karnataka", "कर्नाटक", "birsa", "भामाशाह"])
+# Kitchen and shopping words that are junk only when nothing in the search is about farming ("सब्जी रेसिपी" is junk,
+# "सब्जी की खेती" is not; "फ्री बिजली किसान" is a farm search).
+KITCHEN_WORDS = TM.compile_words(["सब्जी", "मसाला", "फ्री", "free"])
+FARM_WORDS = TM.compile_words(["खेती", "किसान", "फसल", "बुवाई", "बीज", "खाद", "मंडी", "सिंचाई", "बिजली", "योजना", "kheti", "kisan",
+                               "farming", "farmer", "crop", "seed"])
 JUNK_PATTERNS = re.compile(r"नंबर\s?\d|\d+\s?नंबर")
 
 
 def _junk(q):
-    return bool(JUNK_WORDS.search(q) or JUNK_PATTERNS.search(q))
+    if JUNK_WORDS.search(q) or JUNK_PATTERNS.search(q):
+        return True
+    return bool(KITCHEN_WORDS.search(q)) and not FARM_WORDS.search(q)
 
 
 MONEY_TOPICS = {"bhavantar", "pm-kisan", "crop-insurance", "kisan-portal", "msp-procure", "irrigation-subsidy"}

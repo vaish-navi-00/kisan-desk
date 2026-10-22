@@ -58,4 +58,9 @@ store.init()
 store.put("news", "2026-10-14-oldid", {"title": "धार में चना बुवाई", "date": "2026-10-14"})
 importer.import_data({"news": [{"id": "2026-10-14-newid", "title": "धार  में चना बुवाई", "date": "2026-10-14"}], "queries": []})
 assert [d["id"] for d in store.all_docs("news")] == ["2026-10-14-oldid"]
+# kitchen words are junk only without a farm word; tags follow the first topic word; Hindi digits dedupe
+assert not C._junk("सब्जी की खेती") and C._junk("सब्जी रेसिपी") and not C._junk("फ्री बिजली किसान") and not C._junk("pm kisan sign up")
+assert R.tag_of("ओलावृष्टि से फसल खराब") == "weather" and R.tag_of("फर्टिलाइजर की कमी") == "inputs"
+assert R.tag_of("मंडी में भाव गिरे, योजना का लाभ नहीं") == "market" and R.tag_of("योजना में बदलाव, मंडी बंद") == "scheme"
+assert R.news_key("सोयाबीन 4000 रु.") == R.news_key("सोयाबीन ४००० रु.")
 print("textmatch ok")

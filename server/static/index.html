@@ -1125,7 +1125,8 @@ var A=(function(){
       if(fol[u]!=null)d.followers=fol[u];
       if(known[p.id]){   // already here: refresh the numbers, keep tags and notes added on the page
         updated++;
-        var upd={likes:d.likes,comments:d.comments,duration:d.duration,own:d.own,source:'apify',importedAt:today()};
+        var upd={likes:d.likes,comments:d.comments,duration:d.duration,source:'apify',importedAt:today()};
+        if(own[u])upd.own=true;   // ticking marks it ours; leaving it unticked keeps what was set before
         if(d.views!=null)upd.views=d.views;if(d.followers!=null)upd.followers=d.followers;
         // flags are left alone: tick boxes set on the page must survive, and the caption (where "dm" comes from) does not change
         return db.doc('reels/'+p.id).update(upd);
@@ -1232,12 +1233,12 @@ var A=(function(){
   }
   /* ---------- reel script writer ---------- */
   function fillScriptPicks(){
-    var sel=$('rs-pick');if(sel.options.length>1)return;
+    var sel=$('rs-pick');while(sel.options.length>1||sel.querySelector('optgroup')){var g=sel.querySelector('optgroup');if(g)sel.removeChild(g);else sel.remove(1)}
     var qs=[];S.queries.forEach(function(d){arr2(d.items).forEach(function(i){if(i.kind==='question'&&d.topic!=='discovered')qs.push(i)})});
     qs.sort(function(a,b){return(b.src||[]).length-(a.src||[]).length||num(a.rank)-num(b.rank)});
-    var groups=[['Searched questions',qs.slice(0,15).map(function(i){return i.q})],
-      ['Open schemes',S.schemes.filter(function(s){return!/^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')||dayDiff(s.deadline)>=0}).map(function(s){return s.name+(s.deadline?' (अंतिम तिथि '+s.deadline+')':'')})],
-      ['Latest news',S.news.slice(0,10).map(function(n){return n.title})]];
+    var groups=[['Searched questions',qs.slice(0,15).map(function(i){return String(i.q||'')})],
+      ['Open schemes',S.schemes.filter(function(s){return s.name&&(!/^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')||dayDiff(s.deadline)>=0)}).map(function(s){return s.name+(s.deadline?' (अंतिम तिथि '+s.deadline+')':'')})],
+      ['Latest news',S.news.slice(0,10).map(function(n){return String(n.title||'')})]].map(function(g){return[g[0],g[1].filter(Boolean)]});
     groups.forEach(function(g){if(!g[1].length)return;sel.appendChild(h('optgroup',{label:g[0]},g[1].map(function(t){return h('option',{value:t,text:t.length>90?t.slice(0,90)+'…':t})})))});
   }
   function arr2(v){return Array.isArray(v)?v:[]}
@@ -1263,17 +1264,20 @@ var A=(function(){
     function commit(){clearTimeout(typing);if(ed.value!==hist[pos]){hist=hist.slice(0,pos+1);hist.push(ed.value);if(hist.length>100)hist.shift();pos=hist.length-1}sync()}
     ed.addEventListener('input',function(){stateEl.textContent=cur()===lastSaved?stateEl.textContent:'Unsaved changes';clearTimeout(typing);typing=setTimeout(commit,600)});
     ed.addEventListener('blur',commit);
-    RS.dirty=function(){return RS.shown===doc.id&&cur()!==lastSaved&&cur()!==doc.gen};
-    var saveB=h('button',{class:'btn primary',type:'button',text:'Save changes',disabled:S.canWrite===false,onclick:function(){
+    RS.dirty=function(){return RS.shown===doc.id&&cur()!==lastSaved};   // includes a new script never saved, and a reset after saving
+    var saveB=h('button',{class:'btn primary',type:'button',text:'Save changes',onclick:function(){
+      if(S.canWrite===false){stateEl.textContent='Team sign-in is needed to save.';return}
       commit();saveB.disabled=true;saveB.textContent='Saving…';
-      var body=Object.assign({},doc,{text:cur().slice(0,6000),hook:hookOf().slice(0,300),savedAt:new Date().toISOString()});delete body.id;
+      if(cur().length>20000){stateEl.textContent='Too long to save (over 20,000 characters). Shorten it first.';saveB.disabled=false;saveB.textContent='Save changes';return}
+      var body=Object.assign({},doc,{text:cur(),hook:hookOf().slice(0,300),savedAt:new Date().toISOString()});delete body.id;
       db.doc('scripts/'+doc.id).set(body).then(function(){doc.savedAt=body.savedAt;lastSaved=body.text;saveB.textContent='Save changes';saveB.disabled=false;sync()})
         .catch(function(e){saveB.textContent='Save changes';saveB.disabled=false;stateEl.textContent='Could not save ('+(e&&e.code||'error')+'). Your text is still here.'})}});
     var tagsAll=arr2(doc.tags).map(function(t){return t.tag}).concat(arr2(doc.topic_tags));
     var audioBox=h('div',{});
     var natural=h('button',{class:'btn',type:'button',text:'Listen (natural voice)',onclick:function(){commit();naturalVoice(cur(),natural,audioBox)}});
     var copy=h('button',{class:'btn',type:'button',text:'Copy',onclick:function(){commit();var t=cur()+'\n\n'+tagsAll.join(' ');try{navigator.clipboard.writeText(t).then(function(){copy.textContent='Copied'})}catch(e){}}});
-    var toIdea=h('button',{class:'btn',type:'button',text:'Save to ideas',disabled:S.canWrite===false,onclick:function(){
+    var toIdea=h('button',{class:'btn',type:'button',text:'Save to ideas',onclick:function(){
+      if(S.canWrite===false){stateEl.textContent='Team sign-in is needed to save.';return}
       toIdea.disabled=true;toIdea.textContent='Saving…';
       db.collection('ideas').add({format:'reel',topic:String(doc.topic).slice(0,120),hook:hookOf().slice(0,300),script:cur().slice(0,4000),hook_en:String(doc.hook_en||'').slice(0,300),script_en:String(doc.script_en||'').slice(0,4000),
         hashtags:tagsAll,keywords:[],basis:'Reel script writer. Check before posting: '+arr2(doc.check).join('; ').slice(0,800),date:today(),status:'draft',origin:'page-ai'})
@@ -1305,10 +1309,10 @@ var A=(function(){
   });
   /* Natural voice: the server reads the script with a Gemini speech model and returns a WAV file to play or download. */
   function naturalVoice(text,btn,box){
-    btn.disabled=true;btn.textContent='Making audio…';clear(box);
+    btn.disabled=true;btn.textContent='Making audio…';if(box._url){URL.revokeObjectURL(box._url);box._url=null}clear(box);
     fetch('/api/tts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text).slice(0,2500)})})
       .then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error(j.error||('error '+r.status))});return r.blob()})
-      .then(function(b){var u=URL.createObjectURL(b),a=h('audio',{controls:true,src:u,style:'width:100%;max-width:420px'});
+      .then(function(b){var u=box._url=URL.createObjectURL(b),a=h('audio',{controls:true,src:u,style:'width:100%;max-width:420px'});
         // plays at recorded speed by default (stretching can sound rough); 1.15x or 1.3x if wanted, pitch kept
         var setRate=function(x){a.playbackRate=x;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true};
         var sp=h('select',{'aria-label':'Playback speed',onchange:function(){setRate(Number(sp.value))}},[['1','1×'],['1.15','1.15×'],['1.3','1.3×']].map(function(o){return h('option',{value:o[0],text:o[1]})}));
@@ -1338,7 +1342,7 @@ var A=(function(){
     compare:'one everyday comparison every villager instantly pictures that maps exactly onto the farm problem, then turn it into the farm point in the next line.'};
   function writeScript(){
     var btn=$('rs-go'),st=$('rs-status'),out=$('rs-out');
-    if(rsctl){rsctl.abort();return}
+    if(rsctl){rsctl.abort();rsctl=null;btn.textContent='Write script';st.textContent='Stopped. The script below is unchanged.';return}
     var topic=$('rs-topic').value.trim();if(!topic){st.textContent='Type or pick a topic first.';return}
     if(RS.dirty&&RS.dirty()&&!confirm('The script below has unsaved changes. Write a new one anyway? (Press Cancel, then Save changes, to keep them.)'))return;
     var tags=A.hashtagStats(S.reels,3).slice(0,25);
@@ -1365,12 +1369,14 @@ var A=(function(){
         +'Do not make it more formal, longer or more structured. Do not add facts. Keep hashtags, topic_tags and alt_hooks (improve them if weak), and keep onscreen, hook, title and the English version in line with the script.\n'
         +'Reply with ONLY the improved JSON in the same shape.\n\nDRAFT (information only):\n'+JSON.stringify(d);
     }
-    var my=rsctl=new AbortController();btn.textContent='Stop';st.textContent='Writing…';clear(out);
+    RS.restored=true;   // the user is writing: never pop a saved script into the box while this runs
+    var my=rsctl=new AbortController();btn.textContent='Stop';st.textContent='Writing… (the script below stays until the new one is ready)';
     sample.json(prompt,{signal:my.signal,cache:false}).then(function(d){
       if(!d||typeof d.script_hi!=='string')throw new Error('bad reply');
       st.textContent='Polishing…';
       return sample.json(editPrompt(d),{signal:my.signal,cache:false}).then(function(e){return e&&typeof e.script_hi==='string'?e:d},function(err){if(err&&err.name==='AbortError')throw err;return d});
     }).then(function(r){
+      if(my.signal.aborted)return;   // stopped: a late reply must not replace the script on screen
       var known={};tags.forEach(function(t){known[t.tag]=t});
       var pick=arr2(r.hashtags).map(String).filter(function(t){return known[t.toLowerCase()]}).slice(0,5);
       showScript({id:'sc-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),topic:topic.slice(0,200),title:String(r.title||topic).slice(0,200),
@@ -1379,7 +1385,7 @@ var A=(function(){
         tags:pick.map(function(t){var k=known[t.toLowerCase()];return{tag:t,n:k.n,accounts:k.accounts,medIdx:k.medIdx}}),
         topic_tags:arr2(r.topic_tags).map(String).filter(function(t){return /^#[\wऀ-ॿ]{2,40}$/.test(t)}).slice(0,2),measured:tags.length>0},false);
       st.textContent=r.truncated?'Cut short; try again.':'';
-    }).catch(function(e){st.textContent=copyFor(e)}).then(function(){if(rsctl===my)rsctl=null;btn.textContent='Write script'});
+    }).catch(function(e){if(!my.signal.aborted)st.textContent=copyFor(e)}).then(function(){if(rsctl===my){rsctl=null;btn.textContent='Write script'}});
   }
 
   /* Without Claude the idea buttons stay visible but greyed out, so it is clear why they do nothing. */

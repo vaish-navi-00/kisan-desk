@@ -77,7 +77,7 @@ def attach(clusters, key=None, max_clusters=25, days=90, session=None, today=Non
     if not key:
         raise SystemExit("YOUTUBE_API_KEY is not set in the environment.")
     session = session or requests.Session()
-    today = today or dt.date.today()
+    today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date()   # India date, like refresh.py
     flat = [(p, c) for p in clusters for c in p["clusters"] if c["id"] != "general"]
     flat.sort(key=lambda pc: -pc[1]["demand"])
     done = failed = 0
