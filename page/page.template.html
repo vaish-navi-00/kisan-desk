@@ -1031,10 +1031,12 @@ button.pillar small{color:var(--muted)}
     if(!('speechSynthesis' in window)){btn.textContent='No voice in this browser';return}
     if(btn._on){speechSynthesis.cancel();btn._on=false;btn.textContent='Quick listen (browser voice)';return}
     hindiVoice().then(function(v){
+      // Without a Hindi voice the browser reads Devanagari with an English voice, which comes out as gibberish: do not play.
+      if(!v){btn.textContent='This device has no Hindi voice: use Listen (natural voice)';btn.disabled=true;return}
       speechSynthesis.cancel();btn._on=true;btn.textContent='Stop';
       var lines=String(text).split(/\n+|(?<=[।!?])\s+/).map(function(x){return x.trim()}).filter(Boolean),k=0;
       (function next(){
-        if(!btn._on||k>=lines.length){btn._on=false;btn.textContent=v?'Quick listen (browser voice)':'Quick listen (no Hindi voice on this device)';return}
+        if(!btn._on||k>=lines.length){btn._on=false;btn.textContent='Quick listen (browser voice)';return}
         var u=new SpeechSynthesisUtterance(lines[k++]);u.lang='hi-IN';u.rate=1;if(v)u.voice=v;u.onend=next;u.onerror=function(){btn._on=false;btn.textContent='Quick listen (browser voice)'};speechSynthesis.speak(u);
       })();
     });

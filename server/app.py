@@ -410,20 +410,26 @@ def tts():
     text = (request.get_json(silent=True) or {}).get("text")
     if not isinstance(text, str) or not text.strip() or len(text) > 2500:
         return jsonify(error="text missing or too long"), 400
-    say = ("Read this Hindi reel voiceover aloud the way a warm, lively young farmer from a Madhya Pradesh village talks to "
-           "neighbours: natural pace, clear, friendly, a little energy on the first line, short pauses between lines.\n\n" + text)
+    # Short style cue in the documented "Say ...: <text>" form, so the model speaks only the script, not the instruction.
+    say = "Say in a warm, friendly, natural Hindi voice: " + " ".join(l.strip() for l in text.splitlines() if l.strip())
     known = _tts_pick.get("model")
     names = ([known] if known else []) + [m for m in (_tts_candidates() if not known else []) if m != known]
     if not names:
         names = _tts_candidates()
     last = "no speech model is available for this key"
+    def speak(model, lang=True):
+        sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Kore")}}}
+        if lang:
+            sc["languageCode"] = "hi-IN"   # Hindi stated outright, so the voice does not guess the language
+        return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
+                             headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
+                             json={"contents": [{"parts": [{"text": say}]}],
+                                   "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}})
     for model in names[:4]:
         try:
-            r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
-                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
-                              json={"contents": [{"parts": [{"text": say}]}],
-                                    "generationConfig": {"responseModalities": ["AUDIO"],
-                                                         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Kore")}}}}})
+            r = speak(model)
+            if r.status_code == 400 and "language" in r.text.lower():   # a model that does not take the setting: once without it
+                r = speak(model, lang=False)
         except requests.RequestException:
             return jsonify(error="the voice service is not reachable right now"), 502
         if r.status_code == 429:

@@ -31,6 +31,8 @@ seen = {}
 class FakeResp:
     def __init__(self, code, body): self.status_code, self._b = code, body
     def json(self): return self._b
+    @property
+    def text(self): return __import__("json").dumps(self._b)
 def fake_post(url, timeout=None, headers=None, json=None):
     seen.update(url=url, headers=headers, body=json)
     if "missing-model" in url: return FakeResp(404, {})
@@ -100,6 +102,16 @@ r = c.post("/api/tts", json={"text": "सोयाबीन का पंजी�
 assert r.status_code == 200 and r.headers["Content-Type"] == "audio/wav", (r.status_code, r.data[:200])
 w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() == 2400
 assert A._tts_pick["model"] == "gemini-8.0-flash-tts"
+assert seen.get("tts_lang", "hi-IN") == "hi-IN"
+# the style cue is short and the script is read as one paragraph (no instruction text to be spoken)
+said = {}
+def tts_post2(url, timeout=None, headers=None, json=None):
+    said["text"] = json["contents"][0]["parts"][0]["text"]; sc = json["generationConfig"]["speechConfig"]
+    if "languageCode" in sc: return FakeResp(400, {"error": {"message": "Invalid value at 'language_code'"}})
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/L16;codec=pcm;rate=24000", "data": base64.b64encode(pcm).decode()}}]}}]})
+A.requests.post = tts_post2
+r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।"})
+assert r.status_code == 200 and said["text"] == "Say in a warm, friendly, natural Hindi voice: पहली लाइन। दूसरी लाइन।", (r.status_code, said)
 assert c.post("/api/tts", json={"text": "x" * 3000}).status_code == 400
 c.post("/api/logout"); assert c.post("/api/tts", json={"text": "hi"}).status_code == 403
 print("tts ok")
