@@ -61,6 +61,7 @@ Freshness chips at the top show how old each source is (News, Searches, Our acco
 - **MP news now.** The newest MP farm headlines, Dainik Bhaskar first within a day.
 - **Deadlines to post about.** Schemes with a deadline, soonest first, with the action a farmer must take. Always check the official notice before posting.
 - **Content ideas.** Saved hooks and scripts, English first and Hindi below (language selector), each with "Copy script".
+- **Reel script writer** (AI). Type or pick a topic (searched questions, open schemes, news) and get a 30 or 45 second Hindi voiceover: an everyday comparison as the hook, exact numbers, 2-3 steps and a "share it" close, plus on-screen lines, an English version, a "check before posting" list and hashtags picked from the measured list (each with its post count; tags the AI adds are marked "not measured"). **Listen** reads it in the browser's Hindi voice; **Save to ideas** keeps it.
 - **Draft ideas now** (Claude). Three ideas based only on the schemes, news and logged posts in the database; no invented dates, amounts or eligibility; each ends with a next step and "the department decides".
 
 ### Updates
@@ -101,7 +102,8 @@ Krishak Doot weekly issues: topic counts (ads left out) and the items, by issue.
 
 ## Claude
 
-- **Buttons on the page** call Claude through the server, only for signed-in team members, and only when `ANTHROPIC_API_KEY` is set on Render (it is not set today, so the buttons are off). Models: `CLAUDE_MODEL` (default claude-sonnet-4-5) and `CLAUDE_MODEL_QUICK` (default claude-haiku-4-5); at most `SAMPLE_DAILY_LIMIT` calls a day (default 150).
+- **AI buttons on the page** (script writer, draft ideas, briefs, explain, diagnose, tagging) go through the server, only for signed-in team members. With `GEMINI_API_KEY` set on Render they use Google Gemini (free tier; `GEMINI_MODEL`, default gemini-2.5-flash; the key is sent in a header, never in a URL). Otherwise `ANTHROPIC_API_KEY` uses Claude (`CLAUDE_MODEL`, `CLAUDE_MODEL_QUICK`). Without either, the buttons are greyed out. At most `SAMPLE_DAILY_LIMIT` calls a day (default 150). On Gemini's free tier Google may use prompts to improve its models, so only public farm information is sent.
+- **Hashtags** are not invented by the AI: they are ranked from posts logged or imported on the Compare tab (`A.hashtagStats`: posts, accounts, median performance index, tags with 3+ posts), so they get better as more Apify files are imported.
 - **Without an API key**, Claude Code does the work and pushes the result (steps in CLAUDE.md):
   - "read this week's Krishak Doot" writes `data/press/krishakdoot_<date>.json`;
   - "draft content ideas" writes `data/ideas/ideas_<date>.json`;

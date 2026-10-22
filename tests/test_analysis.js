@@ -60,3 +60,15 @@ const fa=st.find(r=>r.account==='@farma');
 assert.strictEqual(fa.n,2); assert.strictEqual(fa.medViews,60000); assert.strictEqual(fa.viewsPerFollower,1); assert.strictEqual(fa.dm,1);
 assert.strictEqual(st.find(r=>r.account==='@farmb').viewsPerFollower,null);
 console.log('apify import ok');
+// Hashtags ranked by performance index (views / the account's median), not by raw views
+const hr=[];
+for(let i=0;i<4;i++)hr.push({account:'@big',views:100000+i*1000,hashtags:['#farming','#trending']});
+for(let i=0;i<3;i++)hr.push({account:'@small',views:3000+i*100,hashtags:['#Kheti','farming']});
+hr.push({account:'@small',views:9000,hashtags:['#kheti']});
+const hs=A.hashtagStats(hr,3);
+const tg=Object.fromEntries(hs.map(t=>[t.tag,t]));
+assert.strictEqual(tg['#farming'].n,7); assert.strictEqual(tg['#farming'].accounts,2);
+assert.strictEqual(tg['#kheti'].n,4);                                  // '#Kheti' and '#kheti' are one tag
+assert.ok(tg['#kheti'].medIdx>=tg['#trending'].medIdx);              // a small account's tag is not beaten by size alone
+assert.ok(!('#rare' in tg));
+console.log('hashtag stats ok');

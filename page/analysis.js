@@ -208,5 +208,16 @@ var A=(function(){
         dm:l.filter(function(r){return r.flags&&r.flags.dm}).length};
     }).sort(function(x,y){return y.medViews-x.medViews});
   }
-  return{fromApify:fromApify,accountStats:accountStats,istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
+  /* Hashtags measured on logged and imported posts: for each tag, posts, accounts and the median performance index
+     (views / that account's median, so big accounts do not win by size). Tags on fewer than minN posts are left out. */
+  function hashtagStats(rows,minN){
+    var I=withIndex(rows.filter(function(r){return num(r.views)>0})),by={};
+    I.forEach(function(r){var seen={};arr(r.hashtags).forEach(function(t){t=String(t).trim().toLowerCase().replace(/^#*/,'#');if(t.length<2||seen[t])return;seen[t]=1;(by[t]=by[t]||[]).push(r)})});
+    var base=median(I.map(function(r){return r.idx}));
+    return Object.keys(by).filter(function(t){return by[t].length>=(minN||3)}).map(function(t){
+      var l=by[t],acc={};l.forEach(function(r){acc[acct(r)]=1});
+      return{tag:t,n:l.length,accounts:Object.keys(acc).length,medIdx:median(l.map(function(r){return r.idx})),base:base};
+    }).sort(function(a,b){return b.medIdx-a.medIdx||b.n-a.n});
+  }
+  return{hashtagStats:hashtagStats,fromApify:fromApify,accountStats:accountStats,istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
 })();

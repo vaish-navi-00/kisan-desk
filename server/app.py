@@ -181,7 +181,7 @@ def healthz():
 
 @app.get("/api/me")
 def me():
-    return jsonify(admin=is_admin(), claude=bool(os.environ.get("ANTHROPIC_API_KEY")) and is_admin())
+    return jsonify(admin=is_admin(), claude=bool(_ai_provider()) and is_admin())
 
 @app.post("/api/login")
 def login():
@@ -296,26 +296,56 @@ def prev():
                    press=[{"issue_date": d["data"].get("issue_date"), "pdf_sha": d["data"].get("pdf_sha", "")} for d in store.all_docs("press")])
 
 _used = {"day": "", "n": 0}
+def _ai_provider():
+    """Gemini when GEMINI_API_KEY is set (free tier), else Claude when ANTHROPIC_API_KEY is set, else none."""
+    return "gemini" if os.environ.get("GEMINI_API_KEY") else "claude" if os.environ.get("ANTHROPIC_API_KEY") else ""
+
+def _gemini(prompt, quick):
+    """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line."""
+    model = os.environ.get("GEMINI_MODEL_QUICK" if quick else "GEMINI_MODEL", "gemini-2.5-flash")
+    if not re.match(r"^[\w.-]{1,60}$", model):
+        return None, "bad GEMINI_MODEL"
+    try:
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
+                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
+                          json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                                "generationConfig": {"maxOutputTokens": 4096 if quick else 8192, "temperature": 0.8}})
+    except requests.RequestException:
+        return None, "the AI service is not reachable right now"
+    if r.status_code == 404:
+        return None, "model %s not found: set GEMINI_MODEL on the server to a model your key can use" % model
+    if r.status_code == 429:
+        return None, "the free Gemini limit is used up for now; try again later"
+    if r.status_code != 200:
+        return None, "the AI service returned an error (%d)" % r.status_code
+    cand = (r.json().get("candidates") or [{}])[0]
+    text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
+    return {"text": text, "truncated": cand.get("finishReason") == "MAX_TOKENS"}, None
+
 @app.post("/api/sample")
 def sample():
     need_admin()
-    key = os.environ.get("ANTHROPIC_API_KEY", "")
-    if not key:
-        return jsonify(error="Claude is not set up on this server"), 503
+    provider = _ai_provider()
+    if not provider:
+        return jsonify(error="AI is not set up on this server"), 503
     if limited("sample:" + ip(), 20, 60):
         return jsonify(error="slow down"), 429
     day = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")  # the daily limit resets at midnight India time
     if _used["day"] != day:
         _used.update(day=day, n=0)
     if _used["n"] >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):
-        return jsonify(error="daily Claude limit reached"), 429
+        return jsonify(error="daily AI limit reached"), 429
     b = request.get_json(silent=True) or {}
     prompt = b.get("prompt")
     if not isinstance(prompt, str) or not prompt or len(prompt) > 80_000:
         return jsonify(error="bad prompt"), 400
     quick = b.get("modelTier") == "quick"
-    model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
     _used["n"] += 1
+    if provider == "gemini":
+        out, err = _gemini(prompt, quick)
+        return jsonify(out) if out else (jsonify(error=err), 502)
+    key = os.environ["ANTHROPIC_API_KEY"]
+    model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
     try:
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
                           headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},

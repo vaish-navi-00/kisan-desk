@@ -24,3 +24,25 @@ A._hits.clear()
 codes = [c.post("/api/login", json={"password": "nope"}, headers={"X-Forwarded-For": f"198.51.100.{i}"}).status_code for i in range(45)]
 assert codes.count(401) == 40 and codes[-1] == 429, codes                  # every address different: the overall cap stops it
 print("security ok")
+
+# Gemini: the key travels in a header, never in the URL; replies and errors come back as plain messages
+os.environ["GEMINI_API_KEY"] = "AIzaFAKEgemini123"
+seen = {}
+class FakeResp:
+    def __init__(self, code, body): self.status_code, self._b = code, body
+    def json(self): return self._b
+def fake_post(url, timeout=None, headers=None, json=None):
+    seen.update(url=url, headers=headers, body=json)
+    if "missing-model" in url: return FakeResp(404, {})
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "think", "thought": True}, {"text": "नमस्ते"}]}, "finishReason": "STOP"}]})
+A.requests.post = fake_post
+A._hits.clear()
+assert c.post("/api/login", json={"password": "pw-test-1234"}, headers={"X-Forwarded-For": "192.0.2.9"}).status_code == 200
+assert c.get("/api/me").json["claude"] is True
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 200 and r.json["text"] == "नमस्ते" and r.json["truncated"] is False, r.json
+assert "AIzaFAKEgemini123" not in seen["url"] and seen["headers"]["x-goog-api-key"] == "AIzaFAKEgemini123"
+os.environ["GEMINI_MODEL"] = "missing-model"
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 502 and "GEMINI_MODEL" in r.json["error"]
+print("gemini ok")

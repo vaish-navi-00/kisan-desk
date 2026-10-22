@@ -14,7 +14,7 @@ Free-plan limits: Render's free web service sleeps after about 15 minutes withou
    - `DATABASE_URL`: the Neon connection string (required: without it the server will not start on Render)
    - `ADMIN_PASSWORD`: the team password
    - `IMPORT_TOKEN`: a long random string (30+ characters)
-   - optional: `YOUTUBE_API_KEY` (YouTube evidence for the top 40 search groups), `APIFY_TOKEN` (Google results for top questions, about $0.09 a refresh), `IG_ACCESS_TOKEN` (our Instagram), `ANTHROPIC_API_KEY` (Claude buttons for signed-in team members), `CLAUDE_MODEL`, `CLAUDE_MODEL_QUICK`, `SAMPLE_DAILY_LIMIT`
+   - optional: `YOUTUBE_API_KEY` (YouTube evidence for the top 40 search groups), `APIFY_TOKEN` (Google results for top questions, about $0.09 a refresh), `IG_ACCESS_TOKEN` (our Instagram), `GEMINI_API_KEY` (free key from aistudio.google.com: turns on the reel script writer and the other AI buttons), `GEMINI_MODEL`, `ANTHROPIC_API_KEY` (alternative to Gemini), `CLAUDE_MODEL`, `CLAUDE_MODEL_QUICK`, `SAMPLE_DAILY_LIMIT`
    The optional keys are not in `render.yaml`; add them in the Render dashboard (Environment).
 4. **Only if you add the GitHub workflow:** repository Settings > Secrets and variables > Actions: `SITE_URL` (the Render address, no trailing slash), `IMPORT_TOKEN` (same value as on Render), and optionally `YOUTUBE_API_KEY`, `IG_ACCESS_TOKEN`, `ANTHROPIC_API_KEY`.
 5. **First data.** Open the site, sign in, Updates > **Refresh now**.

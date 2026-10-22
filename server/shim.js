@@ -29,7 +29,7 @@
   function sample(prompt,opts){
     opts=opts||{};
     return fetch('/api/sample',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,modelTier:opts.modelTier||'default'}),signal:opts.signal})
-      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Claude error');return j})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||'AI error');e.code=j.error||'error';throw e}return j})})
       .then(function(j){if(opts.onText)opts.onText({text:j.text});return{text:j.text,truncated:!!j.truncated}});
   }
   sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){var t=r.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');var s=t.search(/[\[{]/);if(s<0)throw new Error('no JSON');return JSON.parse(t.slice(s))})};
