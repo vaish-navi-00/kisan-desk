@@ -393,7 +393,27 @@ def _tts_candidates():
         return ("preview" not in n, "flash" in n, float(v.group(1)) if v else 0)
     return sorted(set(names), key=rank, reverse=True)
 
+def _smooth(pcm, rate):
+    """16-bit mono PCM: drop a half sample, fade in 10 ms and out 80 ms, and add 250 ms of silence, so playback does not
+    click or crack where the voice stops abruptly."""
+    import array
+    pcm = pcm[: len(pcm) - len(pcm) % 2]
+    a = array.array("h"); a.frombytes(pcm)
+    if sys.byteorder == "big":
+        a.byteswap()
+    n_in, n_out = min(len(a), rate // 100), min(len(a), rate * 8 // 100)
+    for i in range(n_in):
+        a[i] = int(a[i] * i / n_in)
+    for i in range(n_out):
+        k = len(a) - n_out + i
+        a[k] = int(a[k] * (n_out - i) / n_out)
+    a.extend([0] * (rate // 4))
+    if sys.byteorder == "big":
+        a.byteswap()
+    return a.tobytes()
+
 def _wav(pcm, rate=24000):
+    pcm = _smooth(pcm, rate)
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)

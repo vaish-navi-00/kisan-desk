@@ -100,7 +100,9 @@ A.requests.get, A.requests.post = tts_get, tts_post
 A._hits.clear()
 r = c.post("/api/tts", json={"text": "सोयाबीन का पंजीयन आज ही करा लो।"})
 assert r.status_code == 200 and r.headers["Content-Type"] == "audio/wav", (r.status_code, r.data[:200])
-w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() == 2400
+w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() == 2400 + 6000   # + 250 ms silence
+import array as _arr; fr = _arr.array("h"); fr.frombytes(w.readframes(w.getnframes()))
+assert fr[0] == 0 and all(x == 0 for x in fr[-6000:]) and abs(fr[2399]) < abs(fr[1200]) + 1   # faded in, faded out, silent tail
 assert A._tts_pick["model"] == "gemini-8.0-flash-tts"
 assert seen.get("tts_lang", "hi-IN") == "hi-IN"
 # the style cue is short and the script is read as one paragraph (no instruction text to be spoken)
