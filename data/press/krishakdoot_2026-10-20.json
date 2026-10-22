@@ -1,0 +1,718 @@
+{
+ "source": "krishakdoot",
+ "issue_date": "2026-10-20",
+ "period": "2026-10-20 to 2026-10-26",
+ "pages": 16,
+ "pdf": "https://krishakdoot.org/wp-content/uploads/2026/10/weekly-news-paper.pdf",
+ "page_url": "https://krishakdoot.org/weekly-news-paper/",
+ "pdf_sha": "02a36cf4e28363444ba510f0609e39d6218ea7cd088747399e295f25772bd5b9",
+ "ad_pages": [
+  3,
+  16
+ ],
+ "sponsored_pages": [
+  5
+ ],
+ "note": "Read from page images by Claude Code on 22 Oct 2026; headlines as printed, summaries in our own words. Pages 3 and 16 are full-page ads and page 5 is a sponsored page. Figures are as the paper prints them, not verified. Advertised prices, income promises and phone numbers are left out.",
+ "items": [
+  {
+   "id": "kd-2026-10-20-01",
+   "page": 1,
+   "section": "national",
+   "type": "news",
+   "headline": "फर्जी प्राइवेट कृषि कॉलेजों पर लगेगी लगाम",
+   "summary": "Union agriculture minister says an Agriculture Council will be set up to stop private agriculture colleges that run without standards; spoke at the 10th national Agrivision session in New Delhi.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": false,
+   "place": "New Delhi",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-02",
+   "page": 1,
+   "section": "state",
+   "type": "news",
+   "headline": "भरत यादव ने संभाला सचिव जनसंपर्क का कार्यभार",
+   "summary": "Senior IAS officer Bharat Yadav takes charge as secretary of MP's public relations department after a state reshuffle.",
+   "topics": [
+    "administration"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-03",
+   "page": 1,
+   "section": "ad",
+   "type": "ad",
+   "headline": "इफको के उत्पादों की उत्कृष्ट श्रृंखला",
+   "summary": "IFFCO advertisement for nano urea, nano DAP and other products.",
+   "topics": [
+    "fertiliser"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-04",
+   "page": 1,
+   "section": "ad",
+   "type": "ad",
+   "headline": "रबी की बुवाई का पहला कदम",
+   "summary": "Fertiliser advertisement aimed at rabi sowing.",
+   "topics": [
+    "fertiliser",
+    "rabi-sowing"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-05",
+   "page": 2,
+   "section": "national",
+   "type": "news",
+   "headline": "पराली जलाने पर रोक के लिए युद्धस्तर पर जुटें राज्यः श्री चौहान",
+   "summary": "Union agriculture and environment ministers review stubble burning with states; states asked to monitor districts and offer farmers cheap alternatives. The paper reports over 3.5 lakh residue machines supplied so far, 26,109 of them this year.",
+   "topics": [
+    "crop-residue",
+    "machinery"
+   ],
+   "mp": false,
+   "place": "New Delhi",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-06",
+   "page": 2,
+   "section": "national",
+   "type": "event",
+   "headline": "महिला किसानों को मिलेगी औपचारिक पहचानः श्री चौहान",
+   "summary": "On Women Farmers' Day in Sanchi, the Union minister promises formal recognition for women farmers and a pilot to link at least one person per family in every village of Raisen and Vidisha to a livelihood.",
+   "topics": [
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "Raisen",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-07",
+   "page": 2,
+   "section": "national",
+   "type": "advisory",
+   "headline": "रबी फसलों के लिए क्रॉपलाइफ इंडिया की चार-सूत्रीय सलाह",
+   "summary": "Industry body CropLife India gives four rabi tips after a weak monsoon: treat seed, sow by local conditions, watch fields before spraying, and buy only genuine plant-protection products with a bill.",
+   "topics": [
+    "rabi-sowing",
+    "pest-management"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-08",
+   "page": 2,
+   "section": "national",
+   "type": "news",
+   "headline": "कृषि को बाजार और मूल्य संवर्धन से जोड़ना जरूरीः डॉ. जाट",
+   "summary": "ICAR's director general tells students at Agrivision 2026 that farming must be linked to markets and value addition to raise income.",
+   "topics": [
+    "market",
+    "extension-training"
+   ],
+   "mp": false,
+   "place": "New Delhi",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-09",
+   "page": 2,
+   "section": "national",
+   "type": "event",
+   "headline": "महिला किसानों के योगदान को मान्यता, सशक्तिकरण पर सरकार का जोर",
+   "summary": "Union agriculture ministry marks Women Farmers' Day 2026 in Delhi, honours women farmers and releases a book of their stories.",
+   "topics": [
+    "schemes-govt"
+   ],
+   "mp": false,
+   "place": "New Delhi",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-10",
+   "page": 3,
+   "section": "ad",
+   "type": "ad",
+   "headline": "ACE Tractors",
+   "summary": "Full-page tractor advertisement.",
+   "topics": [
+    "machinery"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-11",
+   "page": 4,
+   "section": "editorial",
+   "type": "editorial",
+   "headline": "रबी की आकस्मिक कार्य योजना",
+   "summary": "Editorial: rain in parts of Malwa and Nimar (and Harda, Narmadapuram, Betul) was about 40% below normal, so rabi sowing is at risk; it asks the department for a district-wise contingency plan, low-water wheat varieties and pulses and oilseeds.",
+   "topics": [
+    "rainfall-drought",
+    "rabi-sowing",
+    "wheat",
+    "pulses",
+    "oilseeds"
+   ],
+   "mp": true,
+   "place": "Malwa, Nimar",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-12",
+   "page": 4,
+   "section": "news",
+   "type": "event",
+   "headline": "आधुनिक कृषि यंत्रों से करें अवशेषों का वैज्ञानिक प्रबंधन",
+   "summary": "KVK Raisen holds stubble-management awareness camps in Sanchi block villages, showing super seeder, straw reaper, baler and mulcher instead of burning.",
+   "topics": [
+    "crop-residue",
+    "machinery"
+   ],
+   "mp": true,
+   "place": "Raisen",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-13",
+   "page": 4,
+   "section": "news",
+   "type": "event",
+   "headline": "महिला किसान दिवस एवं रबी किसान वैज्ञानिक परिचर्चा आयोजित",
+   "summary": "KVK Jaora holds a Women Farmers' Day and rabi farmer-scientist meeting with 65 farmers.",
+   "topics": [
+    "extension-training",
+    "rabi-sowing"
+   ],
+   "mp": true,
+   "place": "Ratlam",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-14",
+   "page": 4,
+   "section": "news",
+   "type": "event",
+   "headline": "महिला किसानों को किया प्रेरित",
+   "summary": "KVK Shajapur Women Farmers' Day programme with more than 30 women and trainees.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Shajapur",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-15",
+   "page": 5,
+   "section": "sponsored",
+   "type": "advertorial",
+   "headline": "आलू से भरपूर पैदावार की बताई उन्नत तकनीक",
+   "summary": "Sponsored page from a fertiliser company's potato webinar: potato sowing from 15 Oct to 15 Nov, Kufri varieties, seed treatment and spacing, built around its own fertiliser.",
+   "topics": [
+    "potato",
+    "fertiliser"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-16",
+   "page": 6,
+   "section": "farming",
+   "type": "advisory",
+   "headline": "बीज उपचार अच्छी फसल की पहली सीढ़ी",
+   "summary": "Guide to chemical, biological and home seed treatment before sowing, with example treatments for paddy, chilli, wheat and vegetables, and cautions on dose and drying.",
+   "topics": [
+    "varieties",
+    "pest-management",
+    "rabi-sowing"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-17",
+   "page": 6,
+   "section": "news",
+   "type": "event",
+   "headline": "पोषण सुरक्षा, पोषण वाटिका के महत्व के प्रति किया जागरूक",
+   "summary": "KVK Shivpuri marks Nutrition Month with kitchen-garden and millet awareness events, about 250 people.",
+   "topics": [
+    "extension-training",
+    "horticulture"
+   ],
+   "mp": true,
+   "place": "Shivpuri",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-18",
+   "page": 6,
+   "section": "news",
+   "type": "advisory",
+   "headline": "नरवाई न जलायें, फसल अवशेषों से बढ़ाएं मिट्टी की उर्वरता",
+   "summary": "KVK Rewa scientist asks farmers not to burn stubble and to sow the next crop with happy seeder or super seeder.",
+   "topics": [
+    "crop-residue",
+    "soil-health",
+    "machinery"
+   ],
+   "mp": true,
+   "place": "Rewa",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-19",
+   "page": 7,
+   "section": "farming",
+   "type": "advisory",
+   "headline": "फायदेमंद मटर की खेती",
+   "summary": "KVK Raisen scientists on growing peas: early, medium and late varieties (Jawahar Matar series, Arkel, Kashi types), sowing from late September to mid November, seed rate, seed treatment, irrigation and pest control.",
+   "topics": [
+    "pulses",
+    "varieties",
+    "horticulture"
+   ],
+   "mp": true,
+   "place": "Raisen",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-20",
+   "page": 7,
+   "section": "ad",
+   "type": "ad",
+   "headline": "अन्नदाता का साथ किसान का विकास",
+   "summary": "Fertiliser advertisement.",
+   "topics": [
+    "fertiliser"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-21",
+   "page": 8,
+   "section": "regional",
+   "type": "news",
+   "headline": "डॉ. राजाराम त्रिपाठी को मिलेगा श्रेष्ठश्री पत्रकार सम्मान-2026",
+   "summary": "Bastar writer-farmer Dr Rajaram Tripathi is chosen for a journalism award for writing on farming, tribal life and the environment.",
+   "topics": [
+    "organic-farming"
+   ],
+   "mp": false,
+   "place": "Kondagaon, Chhattisgarh",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-22",
+   "page": 8,
+   "section": "regional",
+   "type": "event",
+   "headline": "महिला किसान दिवस का आयोजन",
+   "summary": "KVK Morena Women Farmers' Day with 35-40 women and men farmers; a self-help group member is honoured for food processing.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Morena",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-23",
+   "page": 8,
+   "section": "ad",
+   "type": "ad",
+   "headline": "कृषक दूत डायरी 2027",
+   "summary": "The paper's own advertisement for its 2027 diary.",
+   "topics": [],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-24",
+   "page": 9,
+   "section": "business",
+   "type": "news",
+   "headline": "विजिलेंस पब्लिसिटी एजेंसी ऑफ द ईयर पुरस्कार से सम्मानित",
+   "summary": "An Indore advertising agency receives an agency-of-the-year award.",
+   "topics": [
+    "business"
+   ],
+   "mp": true,
+   "place": "Indore",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-25",
+   "page": 9,
+   "section": "business",
+   "type": "news",
+   "headline": "श्री राठौर इफको मध्यप्रदेश के नये राज्य विपणन प्रबंधक",
+   "summary": "IFFCO appoints R.K.S. Rathore as its state marketing manager for Madhya Pradesh; the previous manager moves to Chhattisgarh.",
+   "topics": [
+    "cooperative-credit",
+    "fertiliser"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-26",
+   "page": 9,
+   "section": "business",
+   "type": "news",
+   "headline": "प्रतिबंधित पैराक्वेट डाइक्लोराइड का स्टॉक नष्ट करने के निर्देश",
+   "summary": "MP's farmer welfare department orders companies to stop selling and storing the banned weedkiller paraquat dichloride and to take back and destroy stock, after the Centre cancelled its registrations.",
+   "topics": [
+    "pest-management",
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-27",
+   "page": 9,
+   "section": "news",
+   "type": "news",
+   "headline": "भारतीय किसान संघ ने दी उग्र आंदोलन की चेतावनी",
+   "summary": "Bharatiya Kisan Sangh threatens agitation: wants low-rain districts declared drought-hit, MSP purchase of all crops, says Bhavantar is not acceptable, asks for more registration time, fixes to fertiliser e-token distribution, ground surveys for crop loss and 12 hours of farm power.",
+   "topics": [
+    "msp",
+    "rainfall-drought",
+    "fertiliser",
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-28",
+   "page": 9,
+   "section": "news",
+   "type": "event",
+   "headline": "कृषि योजनाओं और करियर अवसरों से रुबरु हुए विद्यार्थी",
+   "summary": "Agriculture students at an Indore university learn about the farm department's schemes and job routes.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Indore",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-29",
+   "page": 10,
+   "section": "animal-husbandry",
+   "type": "advisory",
+   "headline": "प्रजनक सांडों की देखभाल एवं प्रबंधन",
+   "summary": "KVK Mandla scientists on choosing, feeding, housing, breeding and keeping healthy breeding bulls.",
+   "topics": [
+    "animal-husbandry"
+   ],
+   "mp": true,
+   "place": "Mandla",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-30",
+   "page": 10,
+   "section": "ad",
+   "type": "ad",
+   "headline": "राष्ट्रीय कृषि उदय",
+   "summary": "Advertisement for an agriculture exhibition at the farm machinery institute in Budni, MP, 19-21 December 2026.",
+   "topics": [
+    "machinery"
+   ],
+   "mp": true,
+   "place": "Budni",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-31",
+   "page": 11,
+   "section": "health",
+   "type": "advisory",
+   "headline": "काली मिर्च के स्वास्थ्य लाभ",
+   "summary": "Article listing claimed health benefits of black pepper; the medical claims are the writer's, not checked.",
+   "topics": [
+    "health"
+   ],
+   "mp": true,
+   "place": "Dindori",
+   "confidence": "medium"
+  },
+  {
+   "id": "kd-2026-10-20-32",
+   "page": 11,
+   "section": "ad",
+   "type": "ad",
+   "headline": "आपकी जमीन बड़ा निवेश बन सकती है",
+   "summary": "Plantation advertisement with income promises (not repeated here).",
+   "topics": [
+    "horticulture"
+   ],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-33",
+   "page": 12,
+   "section": "news",
+   "type": "event",
+   "headline": "किसानों को चना बीज वितरित, उन्नत खेती का दिया प्रशिक्षण",
+   "summary": "KVK Dhar trains about 150 farmers of Nalchha and Sardarpur and gives each certified gram seed (Pusa Manav-2021) for one acre under a frontline demonstration.",
+   "topics": [
+    "chana",
+    "varieties",
+    "rabi-sowing"
+   ],
+   "mp": true,
+   "place": "Dhar",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-34",
+   "page": 12,
+   "section": "news",
+   "type": "event",
+   "headline": "खेत पर प्रदर्शन से किसानों ने सीखी सोयाबीन उत्पादन की नई तकनीकें",
+   "summary": "KVK Govindnagar holds a soybean field day on a demonstration plot, covering varieties, seed treatment and nutrient and pest management.",
+   "topics": [
+    "soybean",
+    "varieties"
+   ],
+   "mp": true,
+   "place": "Narmadapuram",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-35",
+   "page": 12,
+   "section": "ad",
+   "type": "ad",
+   "headline": "वर्गीकृत विज्ञापन",
+   "summary": "Classified advertisements, including a seed and farm-supply dealer.",
+   "topics": [],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-36",
+   "page": 13,
+   "section": "regional",
+   "type": "event",
+   "headline": "आईसीएआर-एनआईबीएसएम में राष्ट्रीय महिला किसान दिवस मनाया",
+   "summary": "ICAR institute in Raipur holds Women Farmers' Day with 70 farmers on quail rearing, kitchen gardens and vermicompost.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": false,
+   "place": "Raipur, Chhattisgarh",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-37",
+   "page": 13,
+   "section": "regional",
+   "type": "news",
+   "headline": "वैज्ञानिकों ने चावल अनुसंधान कार्यों का किया आकलन",
+   "summary": "Rice research institute team from Hyderabad reviews rice trials at the agriculture college in Rewa.",
+   "topics": [
+    "paddy",
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Rewa",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-38",
+   "page": 13,
+   "section": "ad",
+   "type": "ad",
+   "headline": "Farm-Tech India",
+   "summary": "Advertisement for an agriculture exhibition in Bhopal, 14-16 February 2027.",
+   "topics": [
+    "machinery"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-39",
+   "page": 14,
+   "section": "news",
+   "type": "news",
+   "headline": "संयुक्त संचालक कृषि ने मानव चेतना विकास केंद्र का किया भ्रमण",
+   "summary": "Indore division's joint director of agriculture visits a natural-farming and goshala centre in village Pivdai.",
+   "topics": [
+    "natural-farming",
+    "animal-husbandry"
+   ],
+   "mp": true,
+   "place": "Indore",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-40",
+   "page": 14,
+   "section": "news",
+   "type": "advertorial",
+   "headline": "किसानों का लोकप्रिय संस्थान पंकज बीज भंडार",
+   "summary": "Promotional profile of a seed and input shop in Katni district.",
+   "topics": [
+    "varieties"
+   ],
+   "mp": true,
+   "place": "Katni",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-41",
+   "page": 14,
+   "section": "news",
+   "type": "news",
+   "headline": "भावांतर योजना में सोयाबीन पंजीयन अवधि 24 तक बढ़ी",
+   "summary": "The state extends soybean registration under Bhavantar (Kharif 2026) to 24 October; it was 3 to 17 October. Farmers register on the e-Uparjan portal, and collectors are told to finish verification in the same period.",
+   "topics": [
+    "schemes-govt",
+    "soybean",
+    "msp"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-42",
+   "page": 14,
+   "section": "ad",
+   "type": "ad",
+   "headline": "कृषक दूत सदस्यता",
+   "summary": "The paper's own book and subscription advertisements.",
+   "topics": [],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-43",
+   "page": 15,
+   "section": "state",
+   "type": "news",
+   "headline": "23 आईएएस अधिकारियों के तबादले, 11 जिलों के कलेक्टर स्थानांतरित",
+   "summary": "MP transfers 23 IAS officers including 11 district collectors; Raghvendra Singh becomes managing director of the Mandi Board.",
+   "topics": [
+    "administration",
+    "market"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-44",
+   "page": 15,
+   "section": "state",
+   "type": "news",
+   "headline": "किसानों को कम पानी वाली फसलें लेने के लिए करें प्रेरितः डॉ. यादव",
+   "summary": "The chief minister orders priority for drinking water in 12 districts with below-normal rain (Alirajpur, Dhar, Jhabua, Ratlam, Betul, Indore, Ujjain, Narmadapuram, Pandhurna, Chhindwara, Harda, Shajapur) and asks officers to push low-water crops.",
+   "topics": [
+    "rainfall-drought",
+    "water-management",
+    "rabi-sowing"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-45",
+   "page": 15,
+   "section": "state",
+   "type": "event",
+   "headline": "डिग्री से किसान और समाज के जीवन में आये खुशहालीः श्री पटेल",
+   "summary": "The governor speaks at the 12th convocation of the agriculture university in Gwalior, where 666 degrees are awarded.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Gwalior",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-46",
+   "page": 15,
+   "section": "state",
+   "type": "event",
+   "headline": "महिला किसान दिवस पर प्रशिक्षण सह संगोष्ठी आयोजित",
+   "summary": "KVK Raisen trains 65 women and other farmers in village Panjra (Obaidullaganj) on Women Farmers' Day.",
+   "topics": [
+    "extension-training"
+   ],
+   "mp": true,
+   "place": "Raisen",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-47",
+   "page": 15,
+   "section": "state",
+   "type": "news",
+   "headline": "रबी फसलों के 37.52 लाख क्विंटल बीज उपलब्ध",
+   "summary": "The farm department says about 37.5 lakh quintals of rabi seed (gram, lentil, mustard, linseed, peas, wheat, barley) is in stock with government and private suppliers; farmers should buy certified seed from authorised outlets, keep the bill and report overcharging.",
+   "topics": [
+    "varieties",
+    "rabi-sowing",
+    "schemes-govt"
+   ],
+   "mp": true,
+   "place": "Bhopal",
+   "confidence": "high"
+  },
+  {
+   "id": "kd-2026-10-20-48",
+   "page": 16,
+   "section": "ad",
+   "type": "ad",
+   "headline": "Hero HF Deluxe",
+   "summary": "Full-page motorcycle advertisement.",
+   "topics": [],
+   "mp": false,
+   "place": "",
+   "confidence": "high"
+  }
+ ]
+}

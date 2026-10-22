@@ -105,6 +105,7 @@ Krishak Doot weekly issues: topic counts (ads left out) and the items, by issue.
 - **Without an API key**, Claude Code does the work and pushes the result (steps in CLAUDE.md):
   - "read this week's Krishak Doot" writes `data/press/krishakdoot_<date>.json`;
   - "draft content ideas" writes `data/ideas/ideas_<date>.json`;
+  - a scheme change (an extended deadline, a new status) found in an official notice goes in `data/schemes/schemes_<date>.json` as `{"schemes": {"<id>": {changed fields}}}`; each entry is merged into the stored scheme once, a changed entry is applied again, and an update for a scheme the desk does not have needs a `name`. The page cannot edit schemes;
   - the `kisan-script` skill writes a reel, carousel or post (intent, fact sheet, 5 hooks, timed script, checks) and adds it as a draft idea.
   The server loads new files from `data/press` and `data/ideas` on the next deploy. Anything deleted on the page stays deleted.
 
@@ -126,7 +127,7 @@ The MP filter matches place names strictly ("धार" is Dhar, not आधा�
 | `server/` | `app.py` (web server and API), `store.py` (database), `importer.py`, `refresher.py` (Refresh now), `build_site.py`, `shim.js`, `seed.json`, `static/` (built page). |
 | `page/` | `page.template.html` (the page source), `analysis.js` (pure analysis functions), `build.py`. |
 | `dist/page.html` | Built page, input to `server/build_site.py`. |
-| `data/` | `skill_clusters/`, `press/`, `ideas/` (loaded on deploy). |
+| `data/` | `skill_clusters/`, `press/`, `ideas/`, `schemes/` (loaded on deploy). |
 | `tests/` | See below. |
 | `Dockerfile`, `render.yaml` | Render deployment. The Dockerfile copies top-level `.py` files by name: add a new module there. |
 | `.claude/` | `agents/refresh-agent.md`, `skills/kisan-script/`. |

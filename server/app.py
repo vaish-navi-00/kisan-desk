@@ -8,7 +8,7 @@ Environment (set on the host, never in files):
   ANTHROPIC_API_KEY  optional; enables the Claude buttons for signed-in team members
   CLAUDE_MODEL / CLAUDE_MODEL_QUICK  optional model ids
 """
-import glob, hmac, json, os, re, sys, time, collections, datetime as dt
+import glob, hashlib, hmac, json, os, re, sys, time, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
 import store, importer, refresher
@@ -100,6 +100,32 @@ def seed_ideas(folder=os.path.join(HERE, "..", "data", "ideas")):
             store.put("ideas", id, d)
     _mark("ideas", [id for id, _ in entries])
 seed_ideas()
+
+def seed_schemes(folder=os.path.join(HERE, "..", "data", "schemes")):
+    """Scheme updates written in Claude Code (data/schemes/schemes_<date>.json, {"schemes": {id: fields}}), e.g. a
+    deadline extension found in an official notice. The page cannot edit schemes, so these files are the record: each
+    entry is merged into the stored scheme once (recognised by its content), and a later file or a changed entry wins."""
+    doc = store.get("_seeded", "schemes") or {"keys": []}
+    done, loaded = set(doc.get("keys", [])), []
+    for path in sorted(glob.glob(os.path.join(folder, "schemes_*.json"))):
+        try:
+            entries = json.load(open(path, encoding="utf-8")).get("schemes", {})
+        except Exception as e:
+            _log(os.path.basename(path), e)
+            continue
+        for id, d in entries.items():
+            if not (ID_RE.match(id) and isinstance(d, dict)):
+                continue
+            key = "%s:%s:%s" % (os.path.basename(path), id, hashlib.sha1(json.dumps(d, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12])
+            if key in done:
+                continue
+            if store.get("schemes", id) is None and not d.get("name"):   # an update for a scheme this desk does not have
+                continue
+            store.put("schemes", id, d, merge=True)
+            loaded.append(key)
+    if loaded:
+        store.put("_seeded", "schemes", {"keys": sorted(done | set(loaded))})
+seed_schemes()
 
 _hits = collections.defaultdict(list)
 def limited(key, n, per):

@@ -8,6 +8,7 @@ COPY jobs jobs
 COPY data/skill_clusters data/skill_clusters
 COPY data/press data/press
 COPY data/ideas data/ideas
+COPY data/schemes data/schemes
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app/server
 CMD gunicorn app:app --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 150
