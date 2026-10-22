@@ -343,7 +343,11 @@ def _gemini(prompt, quick, _retry=True):
     if r.status_code == 429:
         return None, "the free Gemini limit is used up for now; try again later"
     if r.status_code != 200:
-        return None, "the AI service returned an error (%d)" % r.status_code
+        try:   # Google's own reason (e.g. API not enabled, key restricted); never contains the key, blanked anyway
+            why = str((r.json().get("error") or {}).get("message", ""))[:220].replace(os.environ["GEMINI_API_KEY"], "***")
+        except ValueError:
+            why = ""
+        return None, "Gemini refused the request (%d)%s" % (r.status_code, ": " + why if why else "")
     cand = (r.json().get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
     return {"text": text, "truncated": cand.get("finishReason") == "MAX_TOKENS"}, None

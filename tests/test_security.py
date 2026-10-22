@@ -54,6 +54,10 @@ def fake_get(url, timeout=None, params=None, headers=None):
 A.requests.get = fake_get; A._gemini_pick.clear()
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 200 and "gemini-3.5-flash-preview" not in seen["url"] and "/gemini-3.0-flash:" in seen["url"], seen["url"]
+A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(403, {"error": {"code": 403, "message": "Generative Language API has not been used in project 123 before or it is disabled. key AIzaFAKEgemini123"}})
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 502 and "has not been used in project" in r.json["error"] and "AIzaFAKEgemini123" not in r.json["error"], r.json
+A.requests.post = fake_post
 os.environ["GEMINI_MODEL"] = "missing-model"
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "GEMINI_MODEL" in r.json["error"]
