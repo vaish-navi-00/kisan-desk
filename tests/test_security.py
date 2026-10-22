@@ -34,6 +34,7 @@ class FakeResp:
 def fake_post(url, timeout=None, headers=None, json=None):
     seen.update(url=url, headers=headers, body=json)
     if "missing-model" in url: return FakeResp(404, {})
+    if "/gemini-3.0-flash:" in url: return FakeResp(403, {"error": {"message": "The caller does not have permission"}})
     return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "think", "thought": True}, {"text": "नमस्ते"}]}, "finishReason": "STOP"}]})
 A.requests.post = fake_post
 A._hits.clear()
@@ -52,10 +53,14 @@ def fake_get(url, timeout=None, params=None, headers=None):
         {"name": "models/gemini-3.5-flash-preview", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]}]})
 A.requests.get = fake_get; A._gemini_pick.clear()
-r = c.post("/api/sample", json={"prompt": "hi"})
-assert r.status_code == 200 and "gemini-3.5-flash-preview" not in seen["url"] and "/gemini-3.0-flash:" in seen["url"], seen["url"]
+r = c.post("/api/sample", json={"prompt": "hi"})   # best listed (3.0 flash) refuses for this key: the next stable one answers
+assert r.status_code == 200 and "/gemini-2.0-flash:" in seen["url"] and A._gemini_pick["model"] == "gemini-2.0-flash", (r.json, seen["url"])
+calls = []
+A.requests.get = lambda *a, **k: (_ for _ in ()).throw(AssertionError("should use the remembered model"))
+r = c.post("/api/sample", json={"prompt": "hi again"}); assert r.status_code == 200 and "/gemini-2.0-flash:" in seen["url"]
+A.requests.get = fake_get
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(403, {"error": {"code": 403, "message": "Generative Language API has not been used in project 123 before or it is disabled. key AIzaFAKEgemini123"}})
-r = c.post("/api/sample", json={"prompt": "hi"})
+A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "has not been used in project" in r.json["error"] and "AIzaFAKEgemini123" not in r.json["error"], r.json
 A.requests.post = fake_post
 os.environ["GEMINI_MODEL"] = "missing-model"

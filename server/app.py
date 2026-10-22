@@ -302,11 +302,9 @@ def _ai_provider():
 
 _gemini_pick = {}
 
-def _gemini_models():
-    """Asks Google which models this key can use and picks a Flash model that can generate text (stable before
-    preview, full before lite, then the newest version). Cached per process; None if the list cannot be read."""
-    if "model" in _gemini_pick:
-        return _gemini_pick["model"]
+def _gemini_candidates():
+    """Flash models this key lists that can generate text, best first: stable before preview, full before lite,
+    then the newest version. Listed is not always allowed (some are gated per key), so callers try them in order."""
     try:
         r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", timeout=30, params={"pageSize": 200},
                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
@@ -319,40 +317,60 @@ def _gemini_models():
     def rank(n):
         v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
         return ("preview" not in n and "exp" not in n, "lite" not in n, float(v.group(1)) if v else 0, n.endswith("latest"))
-    if not names:
-        return None   # not cached: the key may be refused only until the API is switched on, so look again next time
-    _gemini_pick["model"] = max(names, key=rank)
-    return _gemini_pick["model"]
+    out = sorted(set(names), key=rank, reverse=True)
+    return out + [m for m in ("gemini-flash-latest", "gemini-flash-lite-latest") if m not in out]
 
-def _gemini(prompt, quick, _retry=True):
+def _gemini_call(model, prompt, quick):
+    return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
+                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
+                         json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                               "generationConfig": {"maxOutputTokens": 4096 if quick else 8192, "temperature": 0.8}})
+
+def _gemini(prompt, quick):
     """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line.
-    Model: GEMINI_MODEL if set, else the best Flash model this key lists (Google retires model names over time)."""
-    model = os.environ.get("GEMINI_MODEL_QUICK" if quick else "GEMINI_MODEL") or os.environ.get("GEMINI_MODEL") or _gemini_models() or "gemini-flash-latest"
-    if not re.match(r"^[\w.-]{1,60}$", model):
-        return None, "bad GEMINI_MODEL"
-    try:
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
-                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
-                          json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                                "generationConfig": {"maxOutputTokens": 4096 if quick else 8192, "temperature": 0.8}})
-    except requests.RequestException:
-        return None, "the AI service is not reachable right now"
-    if r.status_code == 404:
-        if _retry and not os.environ.get("GEMINI_MODEL"):
-            _gemini_pick.clear()   # the cached pick was retired: look again once
-            return _gemini(prompt, quick, _retry=False)
-        return None, "model %s not found for this key; remove GEMINI_MODEL on the server to let it choose, or set one listed in AI Studio" % model
-    if r.status_code == 429:
-        return None, "the free Gemini limit is used up for now; try again later"
-    if r.status_code != 200:
-        try:   # Google's own reason (e.g. API not enabled, key restricted); never contains the key, blanked anyway
+    Model: GEMINI_MODEL if set; otherwise the model that last worked, else the listed candidates in order, skipping any
+    the key may not use (403 permission or 404), and the first one that answers is remembered."""
+    fixed = os.environ.get("GEMINI_MODEL_QUICK" if quick else "GEMINI_MODEL") or os.environ.get("GEMINI_MODEL")
+    def tries():   # the model list is only fetched when there is no remembered model, or it stopped working
+        if fixed:
+            yield fixed
+            return
+        known = _gemini_pick.get("model")
+        if known:
+            yield known
+        for m in [m for m in _gemini_candidates() if m != known][:4]:
+            yield m
+    last = None
+    for model in tries():
+        if not re.match(r"^[\w.-]{1,60}$", model):
+            continue
+        try:
+            r = _gemini_call(model, prompt, quick)
+        except requests.RequestException:
+            return None, "the AI service is not reachable right now"
+        if r.status_code == 429:
+            return None, "the free Gemini limit is used up for now; try again later"
+        if r.status_code == 200:
+            if not fixed:
+                _gemini_pick["model"] = model
+            cand = (r.json().get("candidates") or [{}])[0]
+            text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
+            return {"text": text, "truncated": cand.get("finishReason") == "MAX_TOKENS"}, None
+        try:   # Google's own reason; never contains the key, blanked anyway
             why = str((r.json().get("error") or {}).get("message", ""))[:220].replace(os.environ["GEMINI_API_KEY"], "***")
         except ValueError:
             why = ""
-        return None, "Gemini refused the request (%d)%s" % (r.status_code, ": " + why if why else "")
-    cand = (r.json().get("candidates") or [{}])[0]
-    text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
-    return {"text": text, "truncated": cand.get("finishReason") == "MAX_TOKENS"}, None
+        last = (model, r.status_code, why)
+        if _gemini_pick.get("model") == model:
+            _gemini_pick.pop("model", None)
+        model_specific = r.status_code == 404 or (r.status_code == 403 and "denied access" not in why and "has not been used" not in why)
+        if fixed or not model_specific:   # a project-wide refusal will not change with another model
+            break
+    if not last:
+        return None, "no Gemini model is available for this key"
+    model, code, why = last
+    hint = "; remove GEMINI_MODEL on the server to let it choose" if fixed and code in (403, 404) else ""
+    return None, "Gemini refused the request (%d, model %s)%s%s" % (code, model, ": " + why if why else "", hint)
 
 @app.post("/api/sample")
 def sample():
