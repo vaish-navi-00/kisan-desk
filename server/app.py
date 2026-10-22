@@ -302,6 +302,20 @@ def _ai_provider():
 
 _gemini_pick = {}
 
+def _quota_msg(r, what="Gemini"):
+    """Turns Google's 429 into a plain message: per-minute or per-day limit, and how long to wait if Google says."""
+    try:
+        err = r.json().get("error") or {}
+    except ValueError:
+        err = {}
+    text = json.dumps(err).lower()
+    wait = re.search(r'"retrydelay": "(\d+)', text)
+    if "perday" in text or "per_day" in text or "per day" in text:
+        return ("the free %s limit for today is used up. It resets at midnight Pacific time (12:30 pm India time until "
+                "1 Nov, 1:30 pm after). More: turn on billing for the Google Cloud project." % what)
+    return "the free %s per-minute limit is reached; wait %s and try again." % (what, ("%s seconds" % wait.group(1)) if wait else "a minute")
+
+
 def _gemini_candidates():
     """Flash models this key lists that can generate text, best first: stable before preview, full before lite,
     then the newest version. Listed is not always allowed (some are gated per key), so callers try them in order."""
@@ -351,7 +365,7 @@ def _gemini(prompt, quick):
         except requests.RequestException:
             return None, "the AI service is not reachable right now"
         if r.status_code == 429:
-            return None, "the free Gemini limit is used up for now; try again later"
+            return None, _quota_msg(r)
         if r.status_code == 200:
             if not fixed:
                 _gemini_pick["model"] = model
@@ -454,7 +468,7 @@ def tts():
         except requests.RequestException:
             return jsonify(error="the voice service is not reachable right now"), 502
         if r.status_code == 429:
-            return jsonify(error="the free voice limit is used up for now; try again later"), 429
+            return jsonify(error=_quota_msg(r, "voice")), 429
         if r.status_code == 200:
             parts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
             data = next((p["inlineData"] for p in parts if p.get("inlineData", {}).get("data")), None)

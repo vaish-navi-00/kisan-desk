@@ -80,6 +80,12 @@ assert A._gemini_pick["model"] == "gemini-2.0-flash", A._gemini_pick            
 A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(503, {"error": {"message": "high demand"}})
 A._gemini_pick.clear(); r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "overloaded" in r.json["error"], r.json
+# a used-up limit says which one and when to retry
+A._gemini_pick["model"] = "gemini-2.0-flash"
+A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}})
+r = c.post("/api/sample", json={"prompt": "hi"}); assert "for today" in r.json["error"] and "12:30 pm" in r.json["error"], r.json
+A.requests.post = lambda url, timeout=None, headers=None, json=None: FakeResp(429, {"error": {"code": 429, "message": "Quota exceeded", "details": [{"violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}, {"retryDelay": "37s"}]}})
+r = c.post("/api/sample", json={"prompt": "hi"}); assert "per-minute" in r.json["error"] and "37 seconds" in r.json["error"], r.json
 A.requests.post = fake_post
 os.environ["GEMINI_MODEL"] = "missing-model"
 r = c.post("/api/sample", json={"prompt": "hi"})
