@@ -17,8 +17,11 @@ html_page = ('<article id="post-1" class="post tag-x"><h2 class="cm-entry-title"
 assert [i["mp"] for i in parse(html_page, "news")] == [False, True]
 # abbreviations, all districts, English city names, and everyday words that are also place names
 more_keep = ["मप्र में सोयाबीन", "म.प्र. किसान", "Indore mandi soybean price", "शाजापुर मंडी भाव", "मुरैना में खाद", "UP MP farmers",
-             "सागर में चना बुवाई", "सागर जिले के किसान", "सीधी में धान खरीदी", "Bhopal farmers protest", "पन्ना जिले में ओलावृष्टि"]
-more_drop = ["सागर में उमड़ा जनसैलाब बिहार", "सागर ने कहा", "सीधी बुवाई से फायदा", "Kerala MP visits"]
+             "सागर में चना बुवाई", "सागर जिले के किसान", "सीधी में धान खरीदी", "Bhopal farmers protest", "पन्ना जिले में ओलावृष्टि",
+             "Dhar farmers get gram seed", "Dhar district collector orders survey", "Dhar: soybean prices fall", "Hailstorm damages crops in Dhar",
+             "Dhar mandi garlic rates", "dhar farmers"]
+more_drop = ["सागर में उमड़ा जनसैलाब बिहार", "सागर ने कहा", "सीधी बुवाई से फायदा", "Kerala MP visits",
+             "PK Dhar wins journalism award", "Economist Dhar says inflation will ease", "Dhar and Sharma launch startup"]
 bad = [t for t in more_keep if not R.is_mp(t)] + [t for t in more_drop if R.is_mp(t)]
 assert not bad, bad
 print("mp filter ok:", len(drop) + len(keep) + len(more_keep) + len(more_drop), "headlines")

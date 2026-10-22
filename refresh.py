@@ -64,8 +64,12 @@ _MP_RE = TM.compile_words(MP_TERMS, endings=False)
 # Names that are also everyday words count only when used as a place: "सागर" (sea, a first name), "सीधी" (straight, as in
 # सीधी बुवाई), "पन्ना" (page), "आगर", "sagar". As a place they are followed by में / जिले / की मंडी / संभाग / a comma, or
 # another MP place is named.
-_PLACE_ONLY = TM.compile_words(["सागर", "सीधी", "पन्ना", "आगर", "sagar", "sidhi", "panna"], endings=False)
-_AS_PLACE = re.compile(r"\s*(?:में|जिले|जिला|जिल|के किसान|की मंडी|मंडी|संभाग|शहर|के |की |का |[:,।|-]|district|mandi|division|,)", re.I)
+_PLACE_ONLY = TM.compile_words(["सागर", "सीधी", "पन्ना", "आगर", "sagar", "sidhi", "panna", "dhar"], endings=False)
+_AS_PLACE = re.compile(r"\s*(?:में|जिले|जिला|जिल|के किसान|की मंडी|मंडी|संभाग|शहर|के |की |का |[:,।|-]|"
+                       r"district|distt|dist\b|mandi|division|farmers?|kisan|collector|administration|police|city|town|village|"
+                       r"tehsil|block|krishi|agri|soybean|wheat|garlic|onion|cotton|crop)", re.I)
+# English place names that are also surnames ("Dhar"): as a place they also come after "in / at / from / near".
+_BEFORE_PLACE = re.compile(r"(?:\b(?:in|at|from|near|of)\s+)$", re.I)
 # Words that are also ordinary words, removed before matching: "दो गुना" (twice), "Kerala MP" (member of parliament).
 # ("UP MP" is not removed: it names both states.)
 _NOT_PLACE = re.compile(r"(?:दो|तीन|चार|पांच|पाँच|दस|सौ|कई|\d+)\s*गुना|"
@@ -85,7 +89,8 @@ def is_mp(text):
     if hits:
         return True
     # a place name that is also an everyday word: only as a place, and not when another state is named
-    return any(_AS_PLACE.match(t, m.end()) for m in _PLACE_ONLY.finditer(t)) and not _OTHER_STATE.search(t)
+    return any(_AS_PLACE.match(t, m.end()) or _BEFORE_PLACE.search(t[:m.start()]) for m in _PLACE_ONLY.finditer(t)) \
+        and not _OTHER_STATE.search(t)
 
 
 TAGS = [
