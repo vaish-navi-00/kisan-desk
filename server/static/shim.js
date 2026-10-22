@@ -7,8 +7,11 @@
   }
   function pump(){listeners.forEach(function(l){l.run()})}
   function listen(fetcher,make,cb,onErr){
-    /* after a failed load, try again in 10 seconds instead of waiting for the next minute's poll */
-    var last=null,retry=0,l={run:function(){fetcher().then(function(j){var s=JSON.stringify(j);if(s===last)return;last=s;cb(make(j))}).catch(function(e){if(onErr)onErr(e);clearTimeout(retry);retry=setTimeout(function(){if(listeners.indexOf(l)>=0)l.run()},10000)})}};
+    /* A failed load is retried after 3 seconds; only a second failure in a row is reported (one blip during a
+       restart is normal). After a failure the next success is always delivered, even if the data did not change,
+       so the page can clear its error message. */
+    var last=null,retry=0,fails=0,l={run:function(){fetcher().then(function(j){var s=JSON.stringify(j);fails=0;if(s===last)return;last=s;cb(make(j))}).catch(function(e){
+      fails++;last=null;if(onErr&&fails>=2)onErr(e);clearTimeout(retry);retry=setTimeout(function(){if(listeners.indexOf(l)>=0)l.run()},fails<2?3000:10000)})}};
     listeners.push(l);l.run();return function(){var i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1)};
   }
   function colSnap(j){return{docs:j.docs.map(function(d){return{id:d.id,data:function(){return d.data}}})}}

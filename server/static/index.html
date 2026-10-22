@@ -1592,7 +1592,7 @@ var A=(function(){
   }
   /* The error stays only while some list is still failing; it clears itself once every list has loaded. */
   var failing={};
-  function loadFailed(key,e){failing[key]=1;var el=$('load-err');el.hidden=false;el.textContent='Could not load saved data ('+(e&&e.code||'error')+'). It will retry by itself.'}
+  function loadFailed(key,e){failing[key]=1;var el=$('load-err');el.hidden=false;el.textContent='Could not load saved data ('+(e&&e.code||'error')+'). The server may be waking up or restarting after an update, which takes up to a minute. It will retry by itself.'}
   function loadOk(key){delete failing[key];if(!Object.keys(failing).length){var el=$('load-err');if(/^Could not load/.test(el.textContent)){el.hidden=true;el.textContent=''}}
   }
   render();
