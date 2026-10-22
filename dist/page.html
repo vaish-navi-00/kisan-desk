@@ -1243,33 +1243,18 @@ var A=(function(){
   $('rs-pick').addEventListener('focus',fillScriptPicks);
   $('rs-pick').addEventListener('change',function(){if(this.value)$('rs-topic').value=this.value});
   var rsctl=null;
-  /* Browser voice: waits for the voice list (it loads late), uses a Hindi voice if the device has one, speaks line by
-     line (Chrome stops long speech after about 15 seconds) and the same button stops it. */
-  function hindiVoice(){return new Promise(function(res){
-    var pick=function(){var v=speechSynthesis.getVoices();return v.filter(function(x){return/^hi(-|_|$)/i.test(x.lang)})[0]||null};
-    var v=pick();if(v||speechSynthesis.getVoices().length)return res(v);
-    var done=false;speechSynthesis.onvoiceschanged=function(){if(!done){done=true;res(pick())}};setTimeout(function(){if(!done){done=true;res(pick())}},1500)})}
-  function browserSpeak(text,btn){
-    if(!('speechSynthesis' in window)){btn.textContent='No voice in this browser';return}
-    if(btn._on){speechSynthesis.cancel();btn._on=false;btn.textContent='Quick listen (browser voice)';return}
-    hindiVoice().then(function(v){
-      // Without a Hindi voice the browser reads Devanagari with an English voice, which comes out as gibberish: do not play.
-      if(!v){btn.textContent='This device has no Hindi voice: use Listen (natural voice)';btn.disabled=true;return}
-      speechSynthesis.cancel();btn._on=true;btn.textContent='Stop';
-      var lines=String(text).split(/\n+|(?<=[।!?])\s+/).map(function(x){return x.trim()}).filter(Boolean),k=0;
-      (function next(){
-        if(!btn._on||k>=lines.length){btn._on=false;btn.textContent='Quick listen (browser voice)';return}
-        var u=new SpeechSynthesisUtterance(lines[k++]);u.lang='hi-IN';u.rate=1;if(v)u.voice=v;u.onend=next;u.onerror=function(){btn._on=false;btn.textContent='Quick listen (browser voice)'};speechSynthesis.speak(u);
-      })();
-    });
-  }
   /* Natural voice: the server reads the script with a Gemini speech model and returns a WAV file to play or download. */
   function naturalVoice(text,btn,box){
     btn.disabled=true;btn.textContent='Making audio…';clear(box);
     fetch('/api/tts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text).slice(0,2500)})})
       .then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error(j.error||('error '+r.status))});return r.blob()})
       .then(function(b){var u=URL.createObjectURL(b),a=h('audio',{controls:true,src:u,style:'width:100%;max-width:420px'});
-        box.appendChild(a);box.appendChild(h('a',{href:u,download:'reel-voiceover.wav',text:'Download audio'}));a.play().catch(function(){});btn.textContent='Listen again (natural voice)'})
+        // reels need pace: play a little faster by default, pitch kept natural; the download stays at recorded speed
+        var setRate=function(x){a.playbackRate=x;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true};
+        var sp=h('select',{'aria-label':'Playback speed',onchange:function(){setRate(Number(sp.value))}},[['1','1×'],['1.15','1.15×'],['1.3','1.3×']].map(function(o){return h('option',{value:o[0],text:o[1]})}));
+        sp.value='1.15';a.addEventListener('loadedmetadata',function(){setRate(Number(sp.value))});
+        box.appendChild(a);box.appendChild(h('div',{class:'row'},h('label',{class:'note'},'Speed ',sp),h('a',{href:u,download:'reel-voiceover.wav',text:'Download audio'})));
+        setRate(1.15);a.play().catch(function(){});btn.textContent='Listen again (natural voice)'})
       .catch(function(e){btn.textContent='Listen (natural voice)';box.appendChild(h('p',{class:'note',text:'Could not make audio: '+(e&&e.message||'error')}))})
       .then(function(){btn.disabled=false});
   }
@@ -1326,7 +1311,6 @@ var A=(function(){
       var pick=arr2(r.hashtags).map(String).filter(function(t){return known[t.toLowerCase()]}).slice(0,5);
       var own=arr2(r.topic_tags).map(String).filter(function(t){return /^#[\w\u0900-\u097F]{2,40}$/.test(t)}).slice(0,2);
       var scriptHi=String(r.script_hi),hookHi=String(r.hook||scriptHi.split('\n')[0]||'');
-      var listen=h('button',{class:'btn',type:'button',text:'Quick listen (browser voice)',onclick:function(){browserSpeak(scriptHi,listen)}});
       var audioBox=h('div',{});
       var natural=h('button',{class:'btn',type:'button',text:'Listen (natural voice)',onclick:function(){naturalVoice(scriptHi,natural,audioBox)}});
       var copy=h('button',{class:'btn',type:'button',text:'Copy',onclick:function(){var t=scriptHi+'\n\n'+pick.concat(own).join(' ');try{navigator.clipboard.writeText(t).then(function(){copy.textContent='Copied'})}catch(e){}}});
@@ -1344,7 +1328,7 @@ var A=(function(){
           own.map(function(t){return h('span',{class:'tag',title:'Suggested for the topic; not measured yet',text:t+' (not measured)'})})),
         !tags.length?h('p',{class:'note',text:'No measured hashtags yet: import Apify files on the Compare tab (tags need 3+ posts).'}):null,
         arr2(r.check).length?h('div',{},h('b',{text:'Check before posting'}),h('ul',{},arr2(r.check).map(function(c){return h('li',{text:String(c)})}))):null,
-        h('div',{class:'row'},copy,natural,listen,save),audioBox));
+        h('div',{class:'row'},copy,natural,save),audioBox));
       st.textContent=r.truncated?'Cut short; try again.':'';
     }).catch(function(e){st.textContent=copyFor(e)}).then(function(){if(rsctl===my)rsctl=null;btn.textContent='Write script'});
   }

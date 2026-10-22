@@ -111,7 +111,7 @@ def tts_post2(url, timeout=None, headers=None, json=None):
     return FakeResp(200, {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/L16;codec=pcm;rate=24000", "data": base64.b64encode(pcm).decode()}}]}}]})
 A.requests.post = tts_post2
 r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।"})
-assert r.status_code == 200 and said["text"] == "Say in a warm, friendly, natural Hindi voice: पहली लाइन। दूसरी लाइन।", (r.status_code, said)
+assert r.status_code == 200 and said["text"].endswith(": पहली लाइन। दूसरी लाइन।") and said["text"].startswith("Say in Hindi like an energetic"), (r.status_code, said)
 assert c.post("/api/tts", json={"text": "x" * 3000}).status_code == 400
 c.post("/api/logout"); assert c.post("/api/tts", json={"text": "hi"}).status_code == 403
 print("tts ok")

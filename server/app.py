@@ -411,7 +411,8 @@ def tts():
     if not isinstance(text, str) or not text.strip() or len(text) > 2500:
         return jsonify(error="text missing or too long"), 400
     # Short style cue in the documented "Say ...: <text>" form, so the model speaks only the script, not the instruction.
-    say = "Say in a warm, friendly, natural Hindi voice: " + " ".join(l.strip() for l in text.splitlines() if l.strip())
+    say = ("Say in Hindi like an energetic Instagram reel narrator from a Madhya Pradesh village: fast, upbeat pace, lively voice "
+           "modulation, a punchy first line, short pauses, warm and friendly: " + " ".join(l.strip() for l in text.splitlines() if l.strip()))
     known = _tts_pick.get("model")
     names = ([known] if known else []) + [m for m in (_tts_candidates() if not known else []) if m != known]
     if not names:
