@@ -8,7 +8,7 @@ Environment (set on the host, never in files):
   ANTHROPIC_API_KEY  optional; enables the Claude buttons for signed-in team members
   CLAUDE_MODEL / CLAUDE_MODEL_QUICK  optional model ids
 """
-import glob, hashlib, hmac, json, os, re, sys, time, collections, datetime as dt
+import base64, glob, hashlib, hmac, io, json, os, re, sys, time, wave, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
 import store, importer, refresher
@@ -371,6 +371,79 @@ def _gemini(prompt, quick):
     model, code, why = last
     hint = "; remove GEMINI_MODEL on the server to let it choose" if fixed and code in (403, 404) else ""
     return None, "Gemini refused the request (%d, model %s)%s%s" % (code, model, ": " + why if why else "", hint)
+
+_tts_pick = {}
+
+def _tts_candidates():
+    """Gemini speech models this key lists (names with "tts"), stable before preview, newest first."""
+    try:
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", timeout=30, params={"pageSize": 200},
+                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        models = r.json().get("models", []) if r.status_code == 200 else []
+    except (requests.RequestException, ValueError):
+        models = []
+    names = [m["name"].split("/", 1)[-1] for m in models if "tts" in m.get("name", "") and "generateContent" in m.get("supportedGenerationMethods", [])]
+    def rank(n):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return ("preview" not in n, "flash" in n, float(v.group(1)) if v else 0)
+    return sorted(set(names), key=rank, reverse=True)
+
+def _wav(pcm, rate=24000):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
+    return buf.getvalue()
+
+@app.post("/api/tts")
+def tts():
+    """Reads a script aloud with a Gemini speech model (same free key). Returns audio/wav. Team sign-in only."""
+    need_admin()
+    if not os.environ.get("GEMINI_API_KEY"):
+        return jsonify(error="natural voice needs GEMINI_API_KEY on the server"), 503
+    if limited("tts:" + ip(), 10, 300):
+        return jsonify(error="slow down"), 429
+    text = (request.get_json(silent=True) or {}).get("text")
+    if not isinstance(text, str) or not text.strip() or len(text) > 2500:
+        return jsonify(error="text missing or too long"), 400
+    say = ("Read this Hindi reel voiceover aloud the way a warm, lively young farmer from a Madhya Pradesh village talks to "
+           "neighbours: natural pace, clear, friendly, a little energy on the first line, short pauses between lines.\n\n" + text)
+    known = _tts_pick.get("model")
+    names = ([known] if known else []) + [m for m in (_tts_candidates() if not known else []) if m != known]
+    if not names:
+        names = _tts_candidates()
+    last = "no speech model is available for this key"
+    for model in names[:4]:
+        try:
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=120,
+                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
+                              json={"contents": [{"parts": [{"text": say}]}],
+                                    "generationConfig": {"responseModalities": ["AUDIO"],
+                                                         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": os.environ.get("GEMINI_VOICE", "Kore")}}}}})
+        except requests.RequestException:
+            return jsonify(error="the voice service is not reachable right now"), 502
+        if r.status_code == 429:
+            return jsonify(error="the free voice limit is used up for now; try again later"), 429
+        if r.status_code == 200:
+            parts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+            data = next((p["inlineData"] for p in parts if p.get("inlineData", {}).get("data")), None)
+            if not data:
+                last = "the voice service sent no audio"
+                continue
+            _tts_pick["model"] = model
+            rate = int((re.search(r"rate=(\d+)", data.get("mimeType", "")) or [0, 24000])[1])
+            resp = make_response(_wav(base64.b64decode(data["data"]), rate))
+            resp.headers["Content-Type"] = "audio/wav"
+            return resp
+        try:
+            why = str((r.json().get("error") or {}).get("message", ""))[:200].replace(os.environ["GEMINI_API_KEY"], "***")
+        except ValueError:
+            why = ""
+        last = "voice model %s refused (%d)%s" % (model, r.status_code, ": " + why if why else "")
+        if _tts_pick.get("model") == model:
+            _tts_pick.pop("model", None)
+        if r.status_code not in (403, 404) or "denied access" in why:
+            break
+    return jsonify(error=last), 502
 
 @app.post("/api/sample")
 def sample():

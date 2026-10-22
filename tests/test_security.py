@@ -67,3 +67,23 @@ os.environ["GEMINI_MODEL"] = "missing-model"
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 502 and "GEMINI_MODEL" in r.json["error"]
 print("gemini ok")
+
+# Natural voice: picks a speech model from the key's list, skips one that refuses, returns a playable WAV
+import base64, io, wave
+pcm = b"\x00\x01" * 2400
+def tts_get(url, timeout=None, params=None, headers=None):
+    return FakeResp(200, {"models": [{"name": "models/gemini-9.0-flash-tts", "supportedGenerationMethods": ["generateContent"]},
+                                     {"name": "models/gemini-8.0-flash-tts", "supportedGenerationMethods": ["generateContent"]}]})
+def tts_post(url, timeout=None, headers=None, json=None):
+    assert "key=" not in url and json["generationConfig"]["responseModalities"] == ["AUDIO"]
+    if "9.0" in url: return FakeResp(403, {"error": {"message": "The caller does not have permission"}})
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/L16;codec=pcm;rate=24000", "data": base64.b64encode(pcm).decode()}}]}}]})
+A.requests.get, A.requests.post = tts_get, tts_post
+A._hits.clear()
+r = c.post("/api/tts", json={"text": "सोयाबीन का पंजीयन आज ही करा लो।"})
+assert r.status_code == 200 and r.headers["Content-Type"] == "audio/wav", (r.status_code, r.data[:200])
+w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() == 2400
+assert A._tts_pick["model"] == "gemini-8.0-flash-tts"
+assert c.post("/api/tts", json={"text": "x" * 3000}).status_code == 400
+c.post("/api/logout"); assert c.post("/api/tts", json={"text": "hi"}).status_code == 403
+print("tts ok")
