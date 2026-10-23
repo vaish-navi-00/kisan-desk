@@ -1,4 +1,4 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kisan Desk</title><script src="/shim.js?v=c7e7ef5c78"></script></head><body><title>Kisan Desk</title>
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kisan Desk</title><script src="/shim.js?v=922ed6f14d"></script></head><body><title>Kisan Desk</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Mukta:wght@400;600;800&display=swap">
 <style>
 /* Layout: one column desk. Header, three tabs (ideas, updates, compare), each a stack of panels. */
@@ -1290,7 +1290,7 @@ var A=(function(){
         hashtags:tagsAll,keywords:[],basis:'Reel script writer. Check before posting: '+arr2(doc.check).join('; ').slice(0,800),date:today(),status:'draft',origin:'page-ai'})
         .then(function(){toIdea.textContent='Added to ideas'}).catch(function(e){toIdea.disabled=false;toIdea.textContent='Save to ideas';stateEl.textContent='Could not add to ideas ('+(e&&e.code||'error')+').'})}});
     out.appendChild(h('div',{class:'idea'},
-      h('b',{lang:'hi',text:doc.title||doc.topic}),doc.provider?h('span',{class:'pill',text:'Written with '+({sarvam:'Sarvam',gemini:'Gemini',claude:'Claude'}[doc.provider]||doc.provider)}):null,
+      h('b',{lang:'hi',text:doc.title||doc.topic}),doc.provider?h('span',{class:'pill',text:'Written with '+({sarvam:'Sarvam',gemini:'Gemini',claude:'Claude'}[doc.provider]||doc.provider)}):null,doc.fallback?h('p',{class:'note',text:'Sarvam could not write this one, so Gemini did. Sarvam said: '+doc.fallback}):null,
       ed,arr2(doc.alt_hooks).length?h('div',{class:'row'},h('span',{class:'note',text:'Other hooks (click to use):'}),arr2(doc.alt_hooks).map(function(x){x=String(x).trim();return h('button',{class:'btn',type:'button',lang:'hi',text:x,onclick:function(){commit();var L=ed.value.split('\n');var k=L.findIndex(function(y){return y.trim()});if(k<0)k=0;L[k]=x;ed.value=L.join('\n');commit()}})})):null,
       h('div',{class:'row'},undoB,redoB,polishB,resetB,saveB,stateEl),
       arr2(doc.points).length?h('p',{class:'note',text:arr2(doc.missing).length?'Not found in the script, please add: '+arr2(doc.missing).join(' · '):'All '+arr2(doc.points).length+' of your points are in the script.'}):null,
@@ -1319,13 +1319,13 @@ var A=(function(){
   function naturalVoice(text,btn,box){
     btn.disabled=true;btn.textContent='Making audio…';if(box._url){URL.revokeObjectURL(box._url);box._url=null}clear(box);
     fetch('/api/tts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:String(text).slice(0,2500)})})
-      .then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error(j.error||('error '+r.status))});box._voice=r.headers.get('X-Voice-Provider')||'';return r.blob()})
+      .then(function(r){if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error(j.error||('error '+r.status))});box._voice=r.headers.get('X-Voice-Provider')||'';box._why=r.headers.get('X-Fallback-Reason')||'';return r.blob()})
       .then(function(b){var u=box._url=URL.createObjectURL(b),a=h('audio',{controls:true,src:u,style:'width:100%;max-width:420px'});
         // plays at recorded speed by default (stretching can sound rough); 1.15x or 1.3x if wanted, pitch kept
         var setRate=function(x){a.playbackRate=x;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true};
         var sp=h('select',{'aria-label':'Playback speed',onchange:function(){setRate(Number(sp.value))}},[['1','1×'],['1.15','1.15×'],['1.3','1.3×']].map(function(o){return h('option',{value:o[0],text:o[1]})}));
         sp.value='1';a.addEventListener('loadedmetadata',function(){setRate(Number(sp.value))});
-        box.appendChild(a);box.appendChild(h('div',{class:'row'},box._voice?h('span',{class:'pill',text:'Voice: '+({sarvam:'Sarvam',gemini:'Gemini'}[box._voice]||box._voice)}):null,h('label',{class:'note'},'Speed ',sp),h('a',{href:u,download:'reel-voiceover.wav',text:'Download audio'})));
+        box.appendChild(a);if(box._why)box.appendChild(h('p',{class:'note',text:'Sarvam voice failed, Gemini voice used. Sarvam said: '+box._why}));box.appendChild(h('div',{class:'row'},box._voice?h('span',{class:'pill',text:'Voice: '+({sarvam:'Sarvam',gemini:'Gemini'}[box._voice]||box._voice)}):null,h('label',{class:'note'},'Speed ',sp),h('a',{href:u,download:'reel-voiceover.wav',text:'Download audio'})));
         setRate(1);a.play().catch(function(){});btn.textContent='Listen again (natural voice)'})
       .catch(function(e){btn.textContent='Listen (natural voice)';box.appendChild(h('p',{class:'note',text:'Could not make audio: '+(e&&e.message||'error')}))})
       .then(function(){btn.disabled=false});
@@ -1414,7 +1414,7 @@ var A=(function(){
         hook_en:String(r.hook_en||''),script_en:String(r.script_en||''),check:arr2(r.check).map(String).slice(0,12),
         tags:pick.map(function(t){var k=known[t.toLowerCase()];return{tag:t,n:k.n,accounts:k.accounts,medIdx:k.medIdx}}),
         topic_tags:arr2(r.topic_tags).map(String).filter(function(t){return /^#[\wऀ-ॿ]{2,40}$/.test(t)}).slice(0,2),measured:tags.length>0,
-        points:points,missing:points.length?missingPoints(r.script_hi):[],provider:r._provider||''},false);
+        points:points,missing:points.length?missingPoints(r.script_hi):[],provider:r._provider||'',fallback:r._fallback||''},false);
       st.textContent=r.truncated?'Cut short; try again.':'';
     }).catch(function(e){if(!my.signal.aborted)st.textContent=copyFor(e)}).then(function(){clearInterval(tick);if(rsctl===my){rsctl=null;btn.textContent='Write script';if(!/did not work|Stopped|Cut short/.test(st.textContent))st.textContent='Done in '+Math.round((Date.now()-t0)/1000)+' s.'}});
   }

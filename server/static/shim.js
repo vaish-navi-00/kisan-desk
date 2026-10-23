@@ -33,7 +33,7 @@
     opts=opts||{};
     return fetch('/api/sample',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,modelTier:opts.modelTier||'default'}),signal:opts.signal})
       .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||'AI error');e.code=j.error||'error';throw e}return j})})
-      .then(function(j){if(opts.onText)opts.onText({text:j.text});return{text:j.text,truncated:!!j.truncated,provider:j.provider||''}});
+      .then(function(j){if(opts.onText)opts.onText({text:j.text});return{text:j.text,truncated:!!j.truncated,provider:j.provider||'',fallback:j.fallback_reason||''}});
   }
   /* AI replies sometimes wrap the JSON in prose or code fences ("Here it is: {...} Hope this helps!"). Read the first
      complete JSON object or array: scan from each { or [ to its matching bracket (ignoring brackets inside strings). */
@@ -50,7 +50,7 @@
     }
     throw new Error('no JSON');
   }
-  sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){var o=firstJSON(r.text);if(o&&typeof o==='object')Object.defineProperty(o,'_provider',{value:r.provider||'',enumerable:false});return o})};
+  sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){var o=firstJSON(r.text);if(o&&typeof o==='object')Object.defineProperty(o,'_provider',{value:r.provider||'',enumerable:false});if(o&&typeof o==='object')Object.defineProperty(o,'_fallback',{value:r.fallback||'',enumerable:false});return o})};
   window.__kdFirstJSON=firstJSON;
   window.claude={use:function(n){
     if(n==='db')return Promise.resolve(db);

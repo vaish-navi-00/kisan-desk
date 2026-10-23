@@ -579,6 +579,7 @@ def tts():
         if audio:
             resp = make_response(audio); resp.headers["Content-Type"] = "audio/wav"; resp.headers["X-Voice-Provider"] = "sarvam"
             return resp
+        print("sarvam voice failed: %s" % sarvam_err, file=sys.stderr, flush=True)
         if not os.environ.get("GEMINI_API_KEY"):
             return jsonify(error=sarvam_err), 502
     # Short style cue in the documented "Say ...: <text>" form, so the model speaks only the script, not the instruction.
@@ -630,6 +631,8 @@ def tts():
             rate = int((re.search(r"rate=(\d+)", data.get("mimeType", "")) or [0, 24000])[1])
             resp = make_response(_wav(base64.b64decode(data["data"]), rate))
             resp.headers["Content-Type"] = "audio/wav"; resp.headers["X-Voice-Provider"] = "gemini"
+            if sarvam_err:
+                resp.headers["X-Fallback-Reason"] = re.sub(r"[^\x20-\x7e]", "?", sarvam_err)[:200]
             return resp
         try:
             why = str((r.json().get("error") or {}).get("message", ""))[:200].replace(os.environ["GEMINI_API_KEY"], "***")
@@ -665,14 +668,16 @@ def sample():
     _used["n"] += 1
     errs = []
     if os.environ.get("SARVAM_API_KEY"):
+        t_s = time.time()
         out, err = _sarvam(prompt, quick)
         if out:
             return jsonify(dict(out, provider="sarvam"))
         errs.append(err)
+        print("sarvam failed after %.1fs: %s" % (time.time() - t_s, err), file=sys.stderr, flush=True)   # shows in Render's logs
     if os.environ.get("GEMINI_API_KEY"):
         out, err = _gemini(prompt, quick)
         if out:
-            return jsonify(dict(out, provider="gemini"))
+            return jsonify(dict(out, provider="gemini", fallback_reason=errs[0] if errs else ""))
         errs.append(err)
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return jsonify(error=" | ".join(e for e in errs if e) or "AI is not set up on this server"), 502
