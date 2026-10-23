@@ -48,7 +48,7 @@
         if(d==='"')inStr=true;else if(d==='{'||d==='[')depth++;else if(d==='}'||d===']'){depth--;if(depth===0){try{return JSON.parse(t.slice(i,j+1))}catch(e){break}}}
       }
     }
-    throw new Error('no JSON');
+    var e=new Error('no JSON');e.code='the AI reply could not be read. It began: '+t.replace(/\s+/g,' ').trim().slice(0,140);throw e;
   }
   sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){var o=firstJSON(r.text);if(o&&typeof o==='object')Object.defineProperty(o,'_provider',{value:r.provider||'',enumerable:false});if(o&&typeof o==='object')Object.defineProperty(o,'_fallback',{value:r.fallback||'',enumerable:false});return o})};
   window.__kdFirstJSON=firstJSON;

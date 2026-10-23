@@ -327,16 +327,23 @@ def _sarvam(prompt, quick):
     once with a larger budget. Any <think> block is removed."""
     model = os.environ.get("SARVAM_MODEL", "sarvam-105b")
     effort = os.environ.get("SARVAM_REASONING") or None   # None is sent as null = no reasoning
+    want_json = "ONLY JSON" in prompt   # our prompts that expect JSON say so; ask Sarvam for valid JSON then
     t0 = time.time()
     for budget in ((3000 if quick else 4096), 8192):
         left = AI_DEADLINE - (time.time() - t0)
         if left < 20:
             break
+        body = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
+                "max_tokens": budget, "reasoning_effort": effort}
+        if want_json:
+            body["response_format"] = {"type": "json_object"}
         try:
-            r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, min(AI_TRY + 15, left)),
-                              headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"},
-                              json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
-                                    "max_tokens": budget, "reasoning_effort": effort})
+            r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, min(AI_TRY + 15, left)), json=body,
+                              headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"})
+            if r.status_code == 400 and want_json and "response_format" in r.text:   # option not accepted: once without it
+                want_json = False; body.pop("response_format", None)
+                r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, min(AI_TRY + 15, left)), json=body,
+                                  headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"})
         except requests.RequestException as e:
             return None, "Sarvam did not answer in time (%s)" % type(e).__name__
         if r.status_code != 200:

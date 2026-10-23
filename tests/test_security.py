@@ -181,6 +181,15 @@ def sarvam_ok(url, timeout=None, headers=None, json=None):
     if "api.sarvam.ai/v1/chat/completions" in url:
         return FakeResp(200, {"choices": [{"message": {"content": "<think>plan</think>सरसों की बुवाई अभी करो।"}, "finish_reason": "stop"}]})
     return FakeResp(500, {})
+# prompts that want JSON ask Sarvam for valid JSON; if Sarvam refuses the option, once without it
+bodies = []
+def sarvam_json(url, timeout=None, headers=None, json=None):
+    bodies.append(dict(json))
+    if "response_format" in json: return FakeResp(400, {"error": {"message": "response_format not supported"}})
+    return FakeResp(200, {"choices": [{"message": {"content": "{\"script_hi\": \"ठीक\"}"}, "finish_reason": "stop"}]})
+A.requests.post = sarvam_json
+r = c.post("/api/sample", json={"prompt": "Reply with ONLY JSON: {...}"})
+assert r.status_code == 200 and r.json["provider"] == "sarvam" and "response_format" in bodies[0] and "response_format" not in bodies[1], (r.json, bodies)
 A.requests.post = sarvam_ok
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 200 and r.json["text"] == "सरसों की बुवाई अभी करो।" and r.json["provider"] == "sarvam", r.json

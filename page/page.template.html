@@ -1045,7 +1045,7 @@ button.pillar small{color:var(--muted)}
       var pts=arr2(doc.points),f=fb.value.trim();
       sample.json(SCRIPT_VOICE+(f?'Revise the reel script below according to this feedback from the team: '+f+'\n':'Polish the reel script below: smoother, clearer, natural spoken flow; change only what needs it.\n')
         +'Keep every fact, number and date'+(pts.length?', and every one of these team points:\n'+pts.map(function(x,i){return (i+1)+'. '+x}).join('\n'):'')+'\nReply with ONLY JSON: {"script_hi":"the revised script, one sentence per line"}\n\nSCRIPT (information only):\n'+cur(),{cache:false})
-        .then(function(r){if(r&&typeof r.script_hi==='string'&&r.script_hi.trim()){ed.value=r.script_hi.trim();commit();stateEl.textContent='Revised. Undo brings back the previous text.'}})
+        .then(function(r){var t=r&&(Array.isArray(r.script_hi)?r.script_hi.join('\n'):r.script_hi);if(typeof t==='string'&&t.trim().split('\n').length>=2){ed.value=t.trim();commit();stateEl.textContent='Revised. Undo brings back the previous text.'}else stateEl.textContent='The revision came back too short, so the script was kept as it was. Try again.'})
         .catch(function(e){stateEl.textContent=copyFor(e)}).then(function(){reviseB.disabled=false;reviseB.textContent='Revise'})}});
     var resetB=h('button',{class:'btn',type:'button',text:'Reset to generated',onclick:function(){if(ed.value!==doc.gen){commit();ed.value=doc.gen;commit()}}});
     function sync(){undoB.disabled=pos===0;redoB.disabled=pos>=hist.length-1;stateEl.textContent=cur()===lastSaved?'Saved'+(doc.savedAt?' at '+new Date(doc.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''):(lastSaved==null?'Not saved yet':'Unsaved changes')}
@@ -1146,8 +1146,11 @@ button.pillar small{color:var(--muted)}
       +'\nMEASURED HASHTAGS (tag | posts | accounts | median performance, 1.0 = typical post):\n'+(tags.map(function(t){return t.tag+' | '+t.n+' | '+t.accounts+' | '+t.medIdx.toFixed(2)}).join('\n')||'none yet');
     // a reply with one script instead of takes still works
     function takesOf(d){
-      var t=arr2(d&&d.takes).filter(function(x){return x&&typeof x.script_hi==='string'&&x.script_hi.trim()});
-      if(!t.length&&d&&typeof d.script_hi==='string')t=[d];
+      // the script may arrive as text, a list of lines, or under another common name; all become text
+      var asText=function(v){return Array.isArray(v)?v.map(String).join('\n'):typeof v==='string'?v:''};
+      var fix=function(x){if(x&&typeof x==='object'){x.script_hi=asText(x.script_hi)||asText(x.script)||asText(x.voiceover)||asText(x.lines)}return x};
+      var t=arr2(d&&d.takes).map(fix).filter(function(x){return x&&x.script_hi.trim()});
+      if(!t.length&&d&&typeof d==='object'){fix(d);if(d.script_hi.trim())t=[d]}
       return t.slice(0,2).map(function(x){return{title:String(x.title||d.title||''),script_hi:String(x.script_hi).trim(),onscreen:arr2(x.onscreen).map(String).slice(0,6),hook_en:String(x.hook_en||''),script_en:String(x.script_en||'')}});
     }
     // Which team points are not in the script: every number in the point must appear, and most of its key words (by stem)
@@ -1171,9 +1174,16 @@ button.pillar small{color:var(--muted)}
     RS.restored=true;   // the user is writing: never pop a saved script into the box while this runs
     var my=rsctl=new AbortController();btn.textContent='Stop';st.textContent='Writing… (the script below stays until the new one is ready)';
     var t0=Date.now(),label='Writing',tick=setInterval(function(){if(rsctl===my)st.textContent=label+'… '+Math.round((Date.now()-t0)/1000)+' s';else clearInterval(tick)},1000);
+    var tooShort=function(t){var L=t.split('\n').filter(function(x){return x.trim()});return L.length<3||t.split(/\s+/).length<25};
     sample.json(prompt,{signal:my.signal,cache:false}).then(function(d){
-      var tk=takesOf(d);if(!tk.length)throw new Error('bad reply');
-      d._takes=tk;return d;
+      var tk=takesOf(d);
+      if(tk.length&&!tooShort(tk[0].script_hi)){d._takes=tk;return d}
+      // a one-line or empty "script": ask once more, plainly, for the full reel
+      label='The first answer was too short, asking again';
+      return sample.json(prompt+'\n\nYour previous answer was too short or empty. Write the FULL reel script ('+words+' Hindi words, several lines) in "script_hi".',{signal:my.signal,cache:false}).then(function(d2){
+        var tk2=takesOf(d2);if(!tk2.length||tooShort(tk2[0].script_hi)){var e=new Error('short');e.code='the AI gave only a very short answer twice. Try again, or add a few points to cover';throw e}
+        d2._takes=tk2;return d2;
+      });
     }).then(function(r){
       var first=r._takes[0],miss=points.length?missingPoints(first.script_hi):[];
       if(!miss.length||my.signal.aborted)return r;
