@@ -165,11 +165,14 @@ def headers(r):
 
 @app.get("/")
 def index():
-    return send_from_directory(os.path.join(HERE, "static"), "index.html", max_age=60)
+    # always revalidated: after an update every browser gets the new page at once (the version-stamped shim.js may be cached)
+    r = send_from_directory(os.path.join(HERE, "static"), "index.html", max_age=0)
+    r.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return r
 
 @app.get("/shim.js")
 def shim():
-    return send_from_directory(os.path.join(HERE, "static"), "shim.js", max_age=60)
+    return send_from_directory(os.path.join(HERE, "static"), "shim.js", max_age=86400)   # its URL changes with its content
 
 @app.get("/favicon.ico")
 def favicon():
