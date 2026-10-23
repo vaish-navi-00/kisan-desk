@@ -185,6 +185,16 @@ A.requests.post = sarvam_ok
 r = c.post("/api/sample", json={"prompt": "hi"})
 assert r.status_code == 200 and r.json["text"] == "सरसों की बुवाई अभी करो।" and r.json["provider"] == "sarvam", r.json
 assert sv["headers"]["api-subscription-key"] == "sk_FAKEsarvam999" and "sk_FAKE" not in sv["url"] and sv["body"]["model"] == "sarvam-105b"
+assert sv["body"]["reasoning_effort"] is None and sv["body"]["max_tokens"] == 4096   # reasoning off by default
+# cut off with no text: one retry with a bigger budget
+calls = []
+def sarvam_len(url, timeout=None, headers=None, json=None):
+    calls.append(json["max_tokens"])
+    if len(calls) == 1: return FakeResp(200, {"choices": [{"message": {"content": None, "reasoning_content": "..."}, "finish_reason": "length"}]})
+    return FakeResp(200, {"choices": [{"message": {"content": "दूसरी बार में स्क्रिप्ट"}, "finish_reason": "stop"}]})
+A.requests.post = sarvam_len
+r = c.post("/api/sample", json={"prompt": "hi"}); assert r.json["provider"] == "sarvam" and calls == [4096, 8192], (r.json, calls)
+A.requests.post = sarvam_ok
 def sarvam_out(url, timeout=None, headers=None, json=None):
     if "sarvam" in url: return FakeResp(429, {"error": {"message": "Insufficient credits"}})
     return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "जेमिनी"}]}, "finishReason": "STOP"}]})

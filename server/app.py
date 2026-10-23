@@ -321,26 +321,37 @@ def _sarvam_err(r, what):
     return "Sarvam %s returned an error (%d)%s" % (what, r.status_code, ": " + msg if msg else "")
 
 def _sarvam(prompt, quick):
-    """Sarvam's chat model (sarvam-105b, Indian languages). Key in the api-subscription-key header. Reasoning is kept
-    low so the answer comes quickly and the token budget goes to the script; any <think> block is removed."""
+    """Sarvam's chat model (sarvam-105b, Indian languages). Key in the api-subscription-key header.
+    Reasoning is OFF by default (SARVAM_REASONING unset): with it on, the hidden reasoning used the whole token budget on
+    our long prompt and no script came back ("no text (length)"). If the answer is still cut off with no text, it retries
+    once with a larger budget. Any <think> block is removed."""
     model = os.environ.get("SARVAM_MODEL", "sarvam-105b")
-    try:
-        r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, AI_TRY + 15),
-                          headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"},
-                          json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
-                                "max_tokens": 3000 if quick else 4096, "reasoning_effort": os.environ.get("SARVAM_REASONING", "low")})
-    except requests.RequestException as e:
-        return None, "Sarvam did not answer in time (%s)" % type(e).__name__
-    if r.status_code != 200:
-        return None, _sarvam_err(r, "writing")
-    try:
-        ch = (r.json().get("choices") or [{}])[0]
-    except (ValueError, AttributeError):
-        return None, "Sarvam sent an unreadable reply"
-    text = re.sub(r"(?s)<think>.*?</think>", "", str((ch.get("message") or {}).get("content") or "")).strip()
-    if not text:
-        return None, "Sarvam gave no text (%s)" % (ch.get("finish_reason") or "empty answer")
-    return {"text": text, "truncated": ch.get("finish_reason") == "length"}, None
+    effort = os.environ.get("SARVAM_REASONING") or None   # None is sent as null = no reasoning
+    t0 = time.time()
+    for budget in ((3000 if quick else 4096), 8192):
+        left = AI_DEADLINE - (time.time() - t0)
+        if left < 20:
+            break
+        try:
+            r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, min(AI_TRY + 15, left)),
+                              headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"},
+                              json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
+                                    "max_tokens": budget, "reasoning_effort": effort})
+        except requests.RequestException as e:
+            return None, "Sarvam did not answer in time (%s)" % type(e).__name__
+        if r.status_code != 200:
+            return None, _sarvam_err(r, "writing")
+        try:
+            ch = (r.json().get("choices") or [{}])[0]
+        except (ValueError, AttributeError):
+            return None, "Sarvam sent an unreadable reply"
+        text = re.sub(r"(?s)<think>.*?</think>", "", str((ch.get("message") or {}).get("content") or "")).strip()
+        if text:
+            return {"text": text, "truncated": ch.get("finish_reason") == "length"}, None
+        if ch.get("finish_reason") != "length":
+            return None, "Sarvam gave no text (%s)" % (ch.get("finish_reason") or "empty answer")
+        effort = None   # ran out of room before writing: no reasoning, bigger budget, once
+    return None, "Sarvam gave no text (length): it ran out of room before writing"
 
 def _sarvam_tts(text):
     """Sarvam Bulbul text to speech in Hindi. Returns (wav bytes, None) or (None, error message)."""
