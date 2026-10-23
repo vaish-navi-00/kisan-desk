@@ -169,3 +169,42 @@ assert r.status_code == 200 and said["text"].endswith(": पहली लाइ�
 assert c.post("/api/tts", json={"text": "x" * 3000}).status_code == 400
 c.post("/api/logout"); assert c.post("/api/tts", json={"text": "hi"}).status_code == 403
 print("tts ok")
+
+# Sarvam first (writing and voice), Gemini as the fallback
+os.environ.pop("GEMINI_MODEL", None)
+os.environ["SARVAM_API_KEY"] = "sk_FAKEsarvam999"
+A._hits.clear()
+assert c.post("/api/login", json={"password": "pw-test-1234"}, headers={"X-Forwarded-For": "192.0.2.77"}).status_code == 200
+sv = {}
+def sarvam_ok(url, timeout=None, headers=None, json=None):
+    sv.update(url=url, headers=headers, body=json)
+    if "api.sarvam.ai/v1/chat/completions" in url:
+        return FakeResp(200, {"choices": [{"message": {"content": "<think>plan</think>सरसों की बुवाई अभी करो।"}, "finish_reason": "stop"}]})
+    return FakeResp(500, {})
+A.requests.post = sarvam_ok
+r = c.post("/api/sample", json={"prompt": "hi"})
+assert r.status_code == 200 and r.json["text"] == "सरसों की बुवाई अभी करो।" and r.json["provider"] == "sarvam", r.json
+assert sv["headers"]["api-subscription-key"] == "sk_FAKEsarvam999" and "sk_FAKE" not in sv["url"] and sv["body"]["model"] == "sarvam-105b"
+def sarvam_out(url, timeout=None, headers=None, json=None):
+    if "sarvam" in url: return FakeResp(429, {"error": {"message": "Insufficient credits"}})
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "जेमिनी"}]}, "finishReason": "STOP"}]})
+A.requests.post = sarvam_out; A.requests.get = fake_get; A._gemini_pick["model"] = "gemini-2.0-flash"
+r = c.post("/api/sample", json={"prompt": "hi"}); assert r.status_code == 200 and r.json["provider"] == "gemini" and r.json["text"] == "जेमिनी", r.json
+# voice: Sarvam's WAV comes back cleaned; if Sarvam fails, Gemini's voice is used
+buf = io.BytesIO(); ww = wave.open(buf, "wb"); ww.setnchannels(1); ww.setsampwidth(2); ww.setframerate(24000); ww.writeframes(b"\x00\x10" * 4800); ww.close()
+def sarvam_voice(url, timeout=None, headers=None, json=None):
+    sv.update(tts=json)
+    if url.endswith("/text-to-speech"): return FakeResp(200, {"request_id": "x", "audios": [base64.b64encode(buf.getvalue()).decode()]})
+    return FakeResp(500, {})
+A.requests.post = sarvam_voice
+r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।"})
+assert r.status_code == 200 and r.headers["X-Voice-Provider"] == "sarvam" and r.headers["Content-Type"] == "audio/wav", r.data[:100]
+assert sv["tts"]["language_code"] == "hi-IN" and sv["tts"]["text"] == "पहली लाइन। दूसरी लाइन।" and sv["tts"]["model"] == "bulbul:v3"
+w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() >= 4800
+def sarvam_voice_down(url, timeout=None, headers=None, json=None):
+    if "sarvam" in url: return FakeResp(403, {"error": {"message": "invalid key"}})
+    return tts_post(url, timeout, headers, json)
+A.requests.post = sarvam_voice_down; A.requests.get = tts_get; A._tts_pick.clear()
+r = c.post("/api/tts", json={"text": "नमस्ते"}); assert r.status_code == 200 and r.headers["X-Voice-Provider"] == "gemini", (r.status_code, r.data[:200])
+del os.environ["SARVAM_API_KEY"]
+print("sarvam ok")

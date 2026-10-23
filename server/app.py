@@ -297,8 +297,73 @@ def prev():
 
 _used = {"day": "", "n": 0}
 def _ai_provider():
-    """Gemini when GEMINI_API_KEY is set (free tier), else Claude when ANTHROPIC_API_KEY is set, else none."""
-    return "gemini" if os.environ.get("GEMINI_API_KEY") else "claude" if os.environ.get("ANTHROPIC_API_KEY") else ""
+    """The first AI that is set up: Sarvam (SARVAM_API_KEY), then Gemini (GEMINI_API_KEY), then Claude. "" if none.
+    /api/sample tries them in this order and falls back to the next when one fails."""
+    return ("sarvam" if os.environ.get("SARVAM_API_KEY") else "gemini" if os.environ.get("GEMINI_API_KEY")
+            else "claude" if os.environ.get("ANTHROPIC_API_KEY") else "")
+
+SARVAM = "https://api.sarvam.ai"
+
+def _sarvam_err(r, what):
+    try:
+        j = r.json()
+        msg = str(((j.get("error") or {}).get("message") if isinstance(j.get("error"), dict) else j.get("error") or j.get("message") or j.get("detail")) or "")
+    except (ValueError, AttributeError):
+        msg = ""
+    msg = msg[:200].replace(os.environ.get("SARVAM_API_KEY", "\0"), "***")
+    if r.status_code in (401, 403):
+        return "Sarvam refused the key (%d)%s; check SARVAM_API_KEY on the server" % (r.status_code, ": " + msg if msg else "")
+    if r.status_code == 429:
+        return "Sarvam's limit or credits are used up for now%s" % (": " + msg if msg else "")
+    return "Sarvam %s returned an error (%d)%s" % (what, r.status_code, ": " + msg if msg else "")
+
+def _sarvam(prompt, quick):
+    """Sarvam's chat model (sarvam-105b, Indian languages). Key in the api-subscription-key header. Reasoning is kept
+    low so the answer comes quickly and the token budget goes to the script; any <think> block is removed."""
+    model = os.environ.get("SARVAM_MODEL", "sarvam-105b")
+    try:
+        r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, AI_TRY + 15),
+                          headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"},
+                          json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
+                                "max_tokens": 4096 if quick else 8192, "reasoning_effort": os.environ.get("SARVAM_REASONING", "low")})
+    except requests.RequestException as e:
+        return None, "Sarvam did not answer in time (%s)" % type(e).__name__
+    if r.status_code != 200:
+        return None, _sarvam_err(r, "writing")
+    try:
+        ch = (r.json().get("choices") or [{}])[0]
+    except (ValueError, AttributeError):
+        return None, "Sarvam sent an unreadable reply"
+    text = re.sub(r"(?s)<think>.*?</think>", "", str((ch.get("message") or {}).get("content") or "")).strip()
+    if not text:
+        return None, "Sarvam gave no text (%s)" % (ch.get("finish_reason") or "empty answer")
+    return {"text": text, "truncated": ch.get("finish_reason") == "length"}, None
+
+def _sarvam_tts(text):
+    """Sarvam Bulbul text to speech in Hindi. Returns (wav bytes, None) or (None, error message)."""
+    body = {"text": " ".join(l.strip() for l in text.splitlines() if l.strip())[:2500], "language_code": "hi-IN",
+            "model": os.environ.get("SARVAM_TTS_MODEL", "bulbul:v3"), "speaker": os.environ.get("SARVAM_VOICE", "shubh"),
+            "pace": float(os.environ.get("SARVAM_PACE", "1.1")), "speech_sample_rate": 24000, "output_audio_codec": "wav"}
+    try:
+        r = requests.post(SARVAM + "/text-to-speech", timeout=(10, 60), json=body,
+                          headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"})
+    except requests.RequestException as e:
+        return None, "Sarvam voice did not answer in time (%s)" % type(e).__name__
+    if r.status_code != 200:
+        return None, _sarvam_err(r, "voice")
+    try:
+        audio = base64.b64decode((r.json().get("audios") or [""])[0])
+    except (ValueError, AttributeError, TypeError):
+        return None, "Sarvam voice sent an unreadable reply"
+    if not audio:
+        return None, "Sarvam voice sent no audio"
+    try:   # clean the ending the same way as Gemini's audio (16-bit mono WAV)
+        w = wave.open(io.BytesIO(audio))
+        if w.getsampwidth() == 2 and w.getnchannels() == 1:
+            return _wav(w.readframes(w.getnframes()), w.getframerate()), None
+    except (wave.Error, EOFError):
+        pass
+    return audio, None
 
 _gemini_pick = {}
 
@@ -498,13 +563,21 @@ def _wav(pcm, rate=24000):
 def tts():
     """Reads a script aloud with a Gemini speech model (same free key). Returns audio/wav. Team sign-in only."""
     need_admin()
-    if not os.environ.get("GEMINI_API_KEY"):
-        return jsonify(error="natural voice needs GEMINI_API_KEY on the server"), 503
+    if not (os.environ.get("SARVAM_API_KEY") or os.environ.get("GEMINI_API_KEY")):
+        return jsonify(error="natural voice needs SARVAM_API_KEY or GEMINI_API_KEY on the server"), 503
     if limited("tts:" + ip(), 10, 300):
         return jsonify(error="slow down"), 429
     text = (request.get_json(silent=True) or {}).get("text")
     if not isinstance(text, str) or not text.strip() or len(text) > 2500:
         return jsonify(error="text missing or too long"), 400
+    sarvam_err = None
+    if os.environ.get("SARVAM_API_KEY"):   # Sarvam's Bulbul first: made for Indian voices
+        audio, sarvam_err = _sarvam_tts(text)
+        if audio:
+            resp = make_response(audio); resp.headers["Content-Type"] = "audio/wav"; resp.headers["X-Voice-Provider"] = "sarvam"
+            return resp
+        if not os.environ.get("GEMINI_API_KEY"):
+            return jsonify(error=sarvam_err), 502
     # Short style cue in the documented "Say ...: <text>" form, so the model speaks only the script, not the instruction.
     say = ("Say in Hindi, warm and friendly like a young person from a Madhya Pradesh village talking to neighbours: brisk "
            "natural pace, lively but gentle, soft voice, not loud: " + " ".join(l.strip() for l in text.splitlines() if l.strip()))
@@ -553,7 +626,7 @@ def tts():
             _tts_pick["model"] = model
             rate = int((re.search(r"rate=(\d+)", data.get("mimeType", "")) or [0, 24000])[1])
             resp = make_response(_wav(base64.b64decode(data["data"]), rate))
-            resp.headers["Content-Type"] = "audio/wav"
+            resp.headers["Content-Type"] = "audio/wav"; resp.headers["X-Voice-Provider"] = "gemini"
             return resp
         try:
             why = str((r.json().get("error") or {}).get("message", ""))[:200].replace(os.environ["GEMINI_API_KEY"], "***")
@@ -587,9 +660,19 @@ def sample():
         return jsonify(error="bad prompt"), 400
     quick = b.get("modelTier") == "quick"
     _used["n"] += 1
-    if provider == "gemini":
+    errs = []
+    if os.environ.get("SARVAM_API_KEY"):
+        out, err = _sarvam(prompt, quick)
+        if out:
+            return jsonify(dict(out, provider="sarvam"))
+        errs.append(err)
+    if os.environ.get("GEMINI_API_KEY"):
         out, err = _gemini(prompt, quick)
-        return jsonify(out) if out else (jsonify(error=err), 502)
+        if out:
+            return jsonify(dict(out, provider="gemini"))
+        errs.append(err)
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return jsonify(error=" | ".join(e for e in errs if e) or "AI is not set up on this server"), 502
     key = os.environ["ANTHROPIC_API_KEY"]
     model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
     try:
@@ -602,7 +685,7 @@ def sample():
         return jsonify(error="Claude returned an error (%d)" % r.status_code), 502
     j = r.json()
     text = "".join(c.get("text", "") for c in j.get("content", []) if c.get("type") == "text")
-    return jsonify(text=text, truncated=j.get("stop_reason") == "max_tokens")
+    return jsonify(text=text, truncated=j.get("stop_reason") == "max_tokens", provider="claude")
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "8000")))

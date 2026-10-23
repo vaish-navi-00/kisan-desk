@@ -50,7 +50,7 @@
     }
     throw new Error('no JSON');
   }
-  sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){return firstJSON(r.text)})};
+  sample.json=function(prompt,opts){return sample(prompt,opts).then(function(r){var o=firstJSON(r.text);if(o&&typeof o==='object')Object.defineProperty(o,'_provider',{value:r.provider||'',enumerable:false});return o})};
   window.__kdFirstJSON=firstJSON;
   window.claude={use:function(n){
     if(n==='db')return Promise.resolve(db);
