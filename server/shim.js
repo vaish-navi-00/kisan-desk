@@ -33,7 +33,7 @@
     opts=opts||{};
     return fetch('/api/sample',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,modelTier:opts.modelTier||'default'}),signal:opts.signal})
       .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||'AI error');e.code=j.error||'error';throw e}return j})})
-      .then(function(j){if(opts.onText)opts.onText({text:j.text});return{text:j.text,truncated:!!j.truncated}});
+      .then(function(j){if(opts.onText)opts.onText({text:j.text});return{text:j.text,truncated:!!j.truncated,provider:j.provider||''}});
   }
   /* AI replies sometimes wrap the JSON in prose or code fences ("Here it is: {...} Hope this helps!"). Read the first
      complete JSON object or array: scan from each { or [ to its matching bracket (ignoring brackets inside strings). */

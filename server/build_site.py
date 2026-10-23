@@ -26,8 +26,11 @@ for a, b in SWAPS:
     if a not in page:
         raise SystemExit("hosted-text swap not found: " + a[:60])
     page = page.replace(a, b)
+import hashlib
+# version stamp: a changed shim.js gets a new URL, so a browser never pairs a new page with a cached old shim
+SHIM_V = hashlib.sha1(open(os.path.join(here, "shim.js"), "rb").read()).hexdigest()[:10]
 html = ('<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta name="robots" content="noindex"><title>Kisan Desk</title><script src="/shim.js"></script></head><body>' + page + '</body></html>')
+        '<meta name="robots" content="noindex"><title>Kisan Desk</title><script src="/shim.js?v=' + SHIM_V + '"></script></head><body>' + page + '</body></html>')
 out = os.path.join(here, "static"); os.makedirs(out, exist_ok=True)
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(html)
 shutil.copy(os.path.join(here, "shim.js"), os.path.join(out, "shim.js"))

@@ -325,7 +325,7 @@ def _sarvam(prompt, quick):
         r = requests.post(SARVAM + "/v1/chat/completions", timeout=(10, AI_TRY + 15),
                           headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"},
                           json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
-                                "max_tokens": 4096 if quick else 8192, "reasoning_effort": os.environ.get("SARVAM_REASONING", "low")})
+                                "max_tokens": 3000 if quick else 4096, "reasoning_effort": os.environ.get("SARVAM_REASONING", "low")})
     except requests.RequestException as e:
         return None, "Sarvam did not answer in time (%s)" % type(e).__name__
     if r.status_code != 200:
@@ -425,7 +425,7 @@ def _gemini_call(model, prompt, quick, timeout=AI_TRY):
     return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=(10, timeout),
                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                          json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                               "generationConfig": {"maxOutputTokens": 4096 if quick else 8192, "temperature": 0.8}})
+                               "generationConfig": {"maxOutputTokens": 3000 if quick else 4096, "temperature": 0.8}})
 
 def _gemini(prompt, quick):
     """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line.
