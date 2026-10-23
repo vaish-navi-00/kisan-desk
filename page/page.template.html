@@ -1,7 +1,7 @@
 <title>Kisan Desk</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Mukta:wght@400;600;800&display=swap">
 <style>
-/* Layout: one column desk. Header, three tabs (ideas, updates, compare), each a stack of panels. */
+/* Layout: one column desk. Header, tabs (today, create, updates, searches, compare, press, own), each a stack of panels. */
 :root{
   --bg:#F4F6F2; --panel:#FFFFFF; --ink:#14241C; --muted:#56675D; --line:#D8E0D9; --soft:#E6EEE8;
   --accent:#1B6B4B; --on-accent:#FFFFFF; --amber:#8A5200; --amber-bg:#FBEBCB; --bad:#A8231B;
@@ -213,19 +213,6 @@ button.pillar small{color:var(--muted)}
       <div class="panel-head"><h2>Deadlines to post about</h2><p class="hint" id="dl-hint"></p></div>
       <div class="strip" id="deadlines"></div>
     </div>
-    <div class="panel" data-fold="open">
-      <div class="panel-head">
-        <h2>Content ideas</h2>
-        <div class="row">
-          <label class="note" for="lang">Language</label>
-          <select id="lang"><option value="both">English + Hindi</option><option value="en">English only</option><option value="hi">Hindi only</option></select>
-          <button class="btn primary" id="btn-draft" type="button" hidden>Draft ideas now</button>
-          <span class="note" id="draft-status" role="status"></span>
-        </div>
-      </div>
-      <div class="cards" id="drafts"></div>
-      <div id="ideas"></div>
-    </div>
   </section>
 
   <section class="tab" id="pane-create" role="tabpanel" aria-labelledby="tab-create" hidden>
@@ -306,8 +293,6 @@ button.pillar small{color:var(--muted)}
         <label class="note" for="q-src">Source</label>
         <select id="q-src"><option value="both">In both Google and YouTube</option><option value="any">Either</option></select>
         <input id="q-find" type="search" placeholder="Filter, e.g. पैसा or mandi" aria-label="Filter queries">
-        <button class="btn primary" id="btn-q-ideas" type="button" hidden>Turn top questions into ideas</button>
-        <span class="note" id="q-status" role="status"></span>
       </div>
       <div class="two">
       <div class="panel"><h2>Words that keep showing up</h2><p class="hint">Counted across the queries shown, leaving out the topic's own search words.</p><div class="bars" id="q-terms"></div><p class="hint" id="q-qw"></p></div>
@@ -472,7 +457,7 @@ button.pillar small{color:var(--muted)}
 <script>
 /*__ANALYSIS__*/
 (function(){
-  var S={style:[],feedback:[],scripts:[],news:[],schemes:[],ideas:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',drafts:[],lang:'both',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
+  var S={style:[],feedback:[],scripts:[],news:[],schemes:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
   var db=null,sample=null;
   var $=function(id){return document.getElementById(id)};
 
@@ -536,8 +521,7 @@ button.pillar small{color:var(--muted)}
   }
   document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.tab)})});
   try{var saved=localStorage.getItem('radar-tab');if(saved==='create'||saved==='updates'||saved==='searches'||saved==='compare'||saved==='press'||saved==='own')setTab(saved)}catch(e){}
-  try{var sl=localStorage.getItem('radar-lang');if(sl==='hi'||sl==='en'||sl==='both'){S.lang=sl;$('lang').value=sl}}catch(e){}
-  $('lang').addEventListener('change',function(){S.lang=$('lang').value;try{localStorage.setItem('radar-lang',S.lang)}catch(e){}render()});
+
 
   /* ---------- render: today ---------- */
   function renderDeadlines(){
@@ -557,66 +541,6 @@ button.pillar small{color:var(--muted)}
         h('span',{class:'hint',text:x.s.deadline+(x.d<0?' · Deadline passed. Check for an extension before posting.':x.s.action?' · '+x.s.action:'')})));
     });
   }
-
-  function ideaCard(i,opts){
-    opts=opts||{};
-    var parts=[];
-    if(S.lang!=='hi')parts.push({k:'en',hook:i.hook_en||'',script:i.script_en||''});
-    if(S.lang!=='en')parts.push({k:'hi',hook:i.hook||'',script:i.script||''});
-    var blocks=[],scriptEls=[],scriptParts=[];
-    parts.forEach(function(p){
-      var name=p.k==='hi'?'Hindi':'English';
-      if(parts.length>1)blocks.push(h('span',{class:'pill',text:name}));
-      if(!p.hook&&!p.script){blocks.push(h('p',{class:'basis',text:name+' version not written yet.'}));return}
-      var se=h('pre',{class:'script',lang:p.k,text:p.script});
-      scriptEls.push(se);
-      blocks.push(h('p',{class:'hook',lang:p.k,text:p.hook}));scriptParts.push(parts.length>1?h('span',{class:'pill',text:name}):null,se);
-    });
-    var scriptEl=scriptEls[0]||h('pre');
-    var copyBtn=h('button',{class:'btn',type:'button',text:'Copy script',onclick:function(){
-      var text=parts.filter(function(p){return p.hook||p.script}).map(function(p){return p.hook+'\n\n'+p.script}).join('\n\n---\n\n');
-      var done=function(){copyBtn.textContent='Copied'};
-      var fallback=function(){var r=document.createRange();r.selectNodeContents(scriptEl);var s=window.getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Selected, press Ctrl+C'};
-      try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
-    }});
-    var tags=h('div',{class:'tags'});
-    arr(i.keywords).concat(arr(i.hashtags)).forEach(function(t){tags.appendChild(h('span',{class:'tag',text:t}))});
-    var src=safeUrl(i.source);
-    var meta=h('div',{class:'meta'},h('span',{class:'pill',text:i.format||'reel'}),i.topic?h('span',{class:'pill',text:i.topic}):null);
-    var foot=h('div',{class:'row'},copyBtn);
-    if(opts.draft){
-      foot.appendChild(h('button',{class:'btn primary',type:'button',text:'Save to desk',disabled:S.canWrite===false,onclick:function(e){saveIdea(i,e.currentTarget)}}));
-    }else{
-      var sel=h('select',{'aria-label':'Status',disabled:S.canWrite===false,onchange:function(){
-        db.collection('ideas').doc(i.id).update({status:sel.value}).catch(function(){});
-      }},['draft','approved','posted','dropped'].map(function(v){var o=h('option',{value:v,text:v});if((i.status||'draft')===v)o.selected=true;return o}));
-      foot.appendChild(sel);
-    }
-    var basis=i.basis?h('p',{class:'basis'},'Basis: '+i.basis+' ',src?h('a',{href:src,target:'_blank',rel:'noopener noreferrer',text:'source'}):null):null;
-    return h.apply(null,['div',{class:'idea'},meta].concat(blocks,[h('details',{class:'mini'},h('summary',{text:'Script and details'}),scriptParts,tags,basis),foot]));
-  }
-  function renderIdeas(){
-    var box=$('ideas');clear(box);
-    if(!S.ideas.length){box.appendChild(h('p',{class:'empty',text:'No ideas saved yet. "Draft ideas now" makes a set from the data below.'}));return}
-    var byDate={};S.ideas.forEach(function(i){var d=i.date||'undated';(byDate[d]=byDate[d]||[]).push(i)});
-    var dates=Object.keys(byDate).sort().reverse();
-    dates.forEach(function(d,idx){
-      var cards=h('div',{class:'cards'});byDate[d].forEach(function(i){cards.appendChild(ideaCard(i))});
-      if(idx===0){box.appendChild(h('h3',{text:d}));box.appendChild(cards)}
-      else{var det=h('details',{},h('summary',{text:d+' · '+byDate[d].length+' idea'+(byDate[d].length===1?'':'s')}),cards);det.style.marginTop='12px';box.appendChild(det)}
-    });
-  }
-  function renderDrafts(){
-    var box=$('drafts');clear(box);
-    S.drafts.forEach(function(d,i){box.appendChild(ideaCard(d,{draft:true,index:i}))});
-  }
-  function saveIdea(i,btn){
-    if(i._saving)return;i._saving=true;if(btn){btn.disabled=true;btn.textContent='Saving…'}  // a second click must not save it twice
-    var doc=Object.assign({},i,{date:today(),status:'draft',origin:'page'});delete doc._saving;
-    db.collection('ideas').add(doc).then(function(){S.drafts=S.drafts.filter(function(d){return d!==i});renderDrafts()})
-      .catch(function(e){i._saving=false;if(btn){btn.disabled=false;btn.textContent='Save to desk'}$('draft-status').textContent='Could not save ('+(e&&e.code||'error')+').'});
-  }
-
   /* ---------- render: updates ---------- */
   function labelOf(topic){var c=S.clusters.filter(function(x){return x.topic===topic})[0];return c?c.label_en:topic}
   function renderSchemes(){
@@ -818,10 +742,8 @@ button.pillar small{color:var(--muted)}
     var cur=cl.filter(function(x){return x.topic===S.pillar})[0],st=cm[cur.topic]?cm[cur.topic].status:'quiet';
     cur.clusters.forEach(function(c,idx){
       var pr=prio(c,st);
-      var btn=h('button',{class:'btn primary',type:'button',text:'Draft an idea',disabled:!sample,title:sample?'':NO_CLAUDE}),stEl=h('span',{class:'note',role:'status'});
-      btn.addEventListener('click',function(){
-        runDraft('FOCUS: '+cur.label_en+' / '+c.label_en+'. Search intent: '+c.intent+'.'+(evText(c)?'\nMEASURED ON YOUTUBE (data, not a recommendation): '+evText(c).line:'')+'\nSEARCHED AS: '+[c.primary].concat(c.support.slice(0,8)).join(' | ')+'\nBase all three ideas on this focus and answer these searches using only facts from SCHEMES and NEWS above. Where the facts do not answer them, make a "what to check" idea.',btn,stEl,'Draft an idea');
-      });
+      var btn=h('button',{class:'btn primary',type:'button',text:'Write about this',title:'Opens the Create tab with this topic and its searches filled in',onclick:function(){
+        openCreate(c.primary,'Answer what people search: '+[c.primary].concat(c.support.slice(0,6)).join(' | ')+'. Where the scheme data does not answer it, say what to check.')}});
       var bBtn=h('button',{class:'btn',type:'button',text:'Write brief',hidden:!sample}),bOut=h('div',{class:'readout',role:'status'});
       bBtn.addEventListener('click',function(){briefFor(cur,c,bBtn,bOut)});
       var bar=h('i');bar.style.width=Math.max(3,num(c.demand100))+'%';
@@ -834,7 +756,7 @@ button.pillar small{color:var(--muted)}
           h('p',{class:'note',style:'margin:0',text:num(c.n)+' searches, '+num(c.both)+' seen in both Google and YouTube. Group made by matching question words (a starting point, check it).'}),
           (evText(c)?h('div',{class:'evid'},h('b',{text:'What is working on YouTube for this search'}),h('p',{style:'margin:4px 0',text:evText(c).line}),h('p',{class:'note',style:'margin:0',text:evText(c).note}),
             h('ul',{},(c.evidence.top||[]).map(function(t){var u=safeUrl(t.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:t.title}):t.title,h('span',{class:'note',text:' · '+t.channel+' · '+fmt(t.views)+' views'+(t.short?' · Short':'')}))}))):h('p',{class:'note',style:'margin:0',text:'No format evidence yet. Run refresh.py --yt (needs a YouTube API key) and import the file.'})),
-          h('div',{class:'row'},btn,bBtn,stEl),bOut)));
+          h('div',{class:'row'},btn,bBtn),bOut)));
     });
   }
 
@@ -888,7 +810,7 @@ button.pillar small{color:var(--muted)}
       var chip=$('runchip');clear(chip);
       chip.appendChild(document.createTextNode('Last refresh: '));
       chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
-      [renderSavedScripts,renderStyle,renderFresh,renderTrends,renderDeadlines,renderIdeas,renderDrafts,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
+      [renderSavedScripts,renderStyle,renderFresh,renderTrends,renderDeadlines,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
         .forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});  // one failing panel must not blank the rest
     });
   }
@@ -965,7 +887,7 @@ button.pillar small{color:var(--muted)}
     .then(function(){btn.disabled=false});
   });
 
-  /* ---------- Claude: tag a post, read the patterns, draft ideas ---------- */
+  /* ---------- AI: tag a post, read the patterns ---------- */
   function copyFor(e){
     var c=e&&(e.name==='AbortError'?'cancelled':e.code);
     return c==='cancelled'?'Stopped.':c==='not_granted'?'Claude access was declined for this page.':c==='rate_limited'?'Too many requests. Wait a little and try again.':'That did not work ('+(c||'error')+'). Try again later.';
@@ -1013,28 +935,6 @@ button.pillar small{color:var(--muted)}
     }).catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){rctl=null;b.textContent='Explain with Claude'});
   }
 
-  var ctl=null;
-  function context(extra){
-    var sch=S.schemes.slice(0,8).map(function(s){return '- '+s.name+' | status: '+(s.status||'')+' | deadline: '+(s.deadline||'none')+' | farmer action: '+(s.action||'')}).join('\n');
-    var nw=S.news.slice(0,8).map(function(n){return '- '+n.title+' ('+(n.source||'')+', '+(n.date||'')+')'}).join('\n');
-    var R=A.withIndex(S.reels);
-    var top=R.sort(function(a,b){return num(b.views)-num(a.views)}).slice(0,5).map(function(r){return '- '+(r.own?'OURS':'other')+' '+r.format+' views '+num(r.views)+' | on screen '+(r.clip||'?')+' | hook type '+(r.hookType||'?')+' | hook: '+(r.hook||'n/a')}).join('\n');
-    return 'Today: '+today()+'\nSCHEMES:\n'+(sch||'none')+'\nNEWS:\n'+(nw||'none')+'\nTOP LOGGED POSTS:\n'+(top||'none logged')+(extra?'\n\n'+extra:'');
-  }
-  function runDraft(extra,btn,statusEl,idleText){
-    if(ctl){var same=ctl.btn===btn;ctl.abort();if(same)return}
-    var my=ctl=new AbortController();my.btn=btn;
-    btn.textContent='Stop';statusEl.textContent='Thinking…';
-    var prompt='You write content plans for an Instagram account that explains government schemes and farming to Madhya Pradesh farmers.\n'
-      +'Using ONLY the facts below (do not invent dates, amounts or eligibility), propose 3 content ideas. Prefer ideas tied to the nearest deadline. If logged posts exist, borrow what worked (format, hook style, who is on screen) without copying wording.\n'
-      +'Write each idea in both simple Hindi (Devanagari) and plain English, saying the same thing in both. Reels: a script as timed beats (0-3s, 3-10s, ...). Carousels: slide 1..N text. Every idea ends with one clear next step for the farmer and says the final decision rests with the department. Never promise approval or payment.\n'
-      +'Reply with only a JSON array of 3 objects: {"format":"reel|carousel|post","topic":string,"hook":string (Hindi),"script":string (Hindi),"hook_en":string (English),"script_en":string (English),"keywords":[2-4 Hindi search phrases],"hashtags":[3-5],"basis":string naming the fact used}.\n\n'+context(extra);
-    sample.json(prompt,{signal:ctl.signal,cache:false}).then(function(list){
-      S.drafts=(Array.isArray(list)?list:[]).filter(function(x){return x&&x.hook&&x.script}).slice(0,3);
-      statusEl.textContent=S.drafts.length?'Ideas are on the Today tab. Review, then save the ones you want.':'No usable ideas came back. Try again.';
-      renderDrafts();if(S.drafts.length)setTab('today');
-    }).catch(function(e){statusEl.textContent=copyFor(e)}).then(function(){if(ctl===my)ctl=null;btn.textContent=idleText});
-  }
   /* ---------- reel script writer ---------- */
   function fillScriptPicks(){
     var sel=$('rs-pick');while(sel.options.length>1||sel.querySelector('optgroup')){var g=sel.querySelector('optgroup');if(g)sel.removeChild(g);else sel.remove(1)}
@@ -1193,12 +1093,6 @@ button.pillar small{color:var(--muted)}
     var audioBox=h('div',{});
     var natural=h('button',{class:'btn',type:'button',text:'Listen (natural voice)',onclick:function(){commit();naturalVoice(cur(),natural,audioBox)}});
     var copy=h('button',{class:'btn',type:'button',text:'Copy',onclick:function(){commit();var t=cur()+'\n\n'+tagsAll.join(' ');try{navigator.clipboard.writeText(t).then(function(){copy.textContent='Copied'})}catch(e){}}});
-    var toIdea=h('button',{class:'btn',type:'button',text:'Save to ideas',onclick:function(){
-      if(S.canWrite===false){stateEl.textContent='Team sign-in is needed to save.';return}
-      toIdea.disabled=true;toIdea.textContent='Saving…';
-      db.collection('ideas').add({format:doc.format||'reel',caption:String(doc.caption||'').slice(0,2000),topic:String(doc.topic).slice(0,120),hook:hookOf().slice(0,300),script:cur().slice(0,4000),hook_en:String(doc.hook_en||'').slice(0,300),script_en:String(doc.script_en||'').slice(0,4000),
-        hashtags:tagsAll,keywords:[],basis:'Reel script writer. Check before posting: '+arr2(doc.check).join('; ').slice(0,800),date:today(),status:'draft',origin:'page-ai'})
-        .then(function(){toIdea.textContent='Added to ideas'}).catch(function(e){toIdea.disabled=false;toIdea.textContent='Save to ideas';stateEl.textContent='Could not add to ideas ('+(e&&e.code||'error')+').'})}});
     out.appendChild(h('div',{class:'idea'},
       h('b',{lang:'hi',text:doc.title||doc.topic}),h('span',{class:'pill',text:({reel:'Reel',carousel:'Carousel',post:'Post'}[doc.format||'reel'])+(doc.mode==='refine'?' · refined':'')}),doc.provider?h('span',{class:'pill',text:'Written with '+({sarvam:'Sarvam',gemini:'Gemini',claude:'Claude'}[doc.provider]||doc.provider)}):null,doc.fallback?h('p',{class:'note',text:'Sarvam could not write this one, so Gemini did. Sarvam said: '+doc.fallback}):null,
       arr2(doc.takes).length>1?h('div',{class:'row'},h('span',{class:'note',text:'Two takes:'}),arr2(doc.takes).map(function(t,k){return h('button',{class:'btn',type:'button',text:'Take '+(k+1),title:t.script_hi.split('\n')[0],onclick:function(){commit();ed.value=t.script_hi;commit();stateEl.textContent='Showing take '+(k+1)+'. Undo goes back.'}})})):null,
@@ -1213,7 +1107,7 @@ button.pillar small{color:var(--muted)}
         arr2(doc.topic_tags).map(function(t){return h('span',{class:'tag',title:'Suggested for the topic; not measured yet',text:t+' (not measured)'})})),
       doc.measured===false?h('p',{class:'note',text:'No measured hashtags yet: import Apify files on the Compare tab (tags need 3+ posts).'}):null,
       arr2(doc.check).length?h('div',{},h('b',{text:'Check before posting'}),h('ul',{},arr2(doc.check).map(function(c){return h('li',{text:String(c)})}))):null,
-      h('div',{class:'row'},copy,(doc.format||'reel')==='reel'?natural:null,toIdea),audioBox));
+      h('div',{class:'row'},copy,(doc.format||'reel')==='reel'?natural:null),audioBox));
     sync();
   }
   function renderSavedScripts(){
@@ -1251,6 +1145,12 @@ button.pillar small{color:var(--muted)}
     +'TONE REFERENCE (for tone only; do not copy its facts or structure):\nसोयाबीन का पैसा हाथ से न जाने दें। 24 अक्टूबर आखिरी तारीख है।\nबिना पंजीयन के भावांतर की राशि नहीं मिलेगी, इसलिए जल्दी से अपना पंजीयन करवा लें।\nपंजीयन पंचायत या सोसाइटी केंद्र पर बिल्कुल मुफ़्त है, और एमपी ऑनलाइन या CSC पर अधिकतम 50 रुपये लग सकते हैं।\nजाने से पहले खसरे और आधार कार्ड में नाम एक जैसा ज़रूर जांच लें।\n24 अक्टूबर से पहले ये काम पूरा कर लें, और अपने पड़ोसी किसानों को भी बता दें।\n\n';
   var HOOKS={auto:'whatever opening fits this topic best',urgency:'the date or time left, right away',question:'the question farmers ask about this',
     mistake:'a common mistake and what it costs',number:'one striking number or fact',compare:'an everyday comparison, only if it makes the point clearer'};
+  /* "Write about this" on the Searches tab: a new script on that topic, the searches as the note to the writer */
+  function openCreate(topic,note){
+    setTab('create');var w=document.querySelector('input[name=rs-mode][value=write]');if(w&&!w.checked){w.checked=true;w.dispatchEvent(new Event('change',{bubbles:true}))}
+    $('rs-topic').value=String(topic||'').slice(0,200);$('rs-facts').value='';$('rs-notes').value=String(note||'').slice(0,600);
+    $('pane-create').scrollIntoView({behavior:'smooth',block:'start'});$('rs-facts').focus({preventScroll:true});
+  }
   function writeScript(){
     var btn=$('rs-go'),st=$('rs-status'),out=$('rs-out');
     var mode=rsMode(),fmt=$('rs-format').value,goLabel=mode==='refine'?'Refine script':'Write script';
@@ -1348,19 +1248,13 @@ button.pillar small{color:var(--muted)}
   /* Without Claude the idea buttons stay visible but greyed out, so it is clear why they do nothing. */
   var NO_CLAUDE='Needs AI on the server (a Sarvam, Gemini or Anthropic API key) and team sign-in.';
   function noClaude(){
-    [['btn-draft','draft-status'],['btn-q-ideas','q-status'],['rs-go','rs-status']].forEach(function(p){var b=$(p[0]);b.hidden=false;b.disabled=true;b.title=NO_CLAUDE;$(p[1]).textContent=NO_CLAUDE});
+    [['rs-go','rs-status']].forEach(function(p){var b=$(p[0]);b.hidden=false;b.disabled=true;b.title=NO_CLAUDE;$(p[1]).textContent=NO_CLAUDE});
   }
   function bindClaude(){
-    $('btn-draft').hidden=false;$('btn-read').hidden=false;$('btn-autotag').hidden=false;$('btn-q-ideas').hidden=false;$('btn-diag').hidden=false;$('btn-tagown').hidden=false;$('btn-diag').addEventListener('click',diagnose);$('btn-tagown').addEventListener('click',tagOwn);
-    $('btn-draft').addEventListener('click',function(){runDraft('',$('btn-draft'),$('draft-status'),'Draft ideas now')});
+    $('btn-read').hidden=false;$('btn-autotag').hidden=false;$('btn-diag').hidden=false;$('btn-tagown').hidden=false;$('btn-diag').addEventListener('click',diagnose);$('btn-tagown').addEventListener('click',tagOwn);
     $('rs-go').disabled=false;$('rs-go').title='';$('rs-status').textContent='';$('rs-go').addEventListener('click',writeScript);
     $('btn-read').addEventListener('click',readPatterns);
     $('btn-autotag').addEventListener('click',autoTag);
-    $('btn-q-ideas').addEventListener('click',function(){
-      var qs=queryFiltered().filter(function(i){return i.kind==='question'}).slice(0,15).map(function(i){return '- '+i.q}).join('\n');
-      if(!qs){$('q-status').textContent='No questions match these filters.';return}
-      runDraft('TOP SEARCHED QUESTIONS'+(S.qTopic==='all'?'':' ('+S.qTopic+')')+':\n'+qs+'\nBase at least two ideas on these questions. Answer what people ask using only facts from SCHEMES and NEWS above. Where the facts do not answer a question, make it a "what to check" idea and say what to confirm.',$('btn-q-ideas'),$('q-status'),'Turn top questions into ideas');
-    });
   }
 
 
@@ -1655,7 +1549,6 @@ button.pillar small{color:var(--muted)}
     if(sample)bindClaude();else noClaude();
     sub(db.collection('news').orderBy('date','desc').limit(80),'news');
     sub(db.collection('schemes').limit(60),'schemes');
-    sub(db.collection('ideas').orderBy('date','desc').limit(90),'ideas');
     sub(db.collection('reels').limit(500),'reels');
     sub(db.collection('scripts').orderBy('savedAt','desc').limit(30),'scripts');
     sub(db.collection('style').limit(60),'style');

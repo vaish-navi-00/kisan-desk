@@ -7,7 +7,6 @@ COPY refresh.py cluster.py skill_clusters.py yt_evidence.py textmatch.py ./
 COPY jobs jobs
 COPY data/skill_clusters data/skill_clusters
 COPY data/press data/press
-COPY data/ideas data/ideas
 COPY data/schemes data/schemes
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app/server

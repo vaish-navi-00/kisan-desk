@@ -6,17 +6,13 @@ tmp = tempfile.mkdtemp(); os.environ.update(SQLITE_PATH=os.path.join(tmp, "t.db"
 import store, importer, refresher
 store.init()
 
-# an existing database (made before the "_seeded" records) where one idea was deleted on the page: it stays deleted
-ideas = {k: v for f in glob.glob(str(ROOT / "data" / "ideas" / "ideas_*.json")) for k, v in json.load(open(f, encoding="utf-8"))["ideas"].items()}
-gone = sorted(ideas)[0]
-for k, v in ideas.items():
-    if k != gone:
-        store.put("ideas", k, v)
+# an existing database (made before the "_seeded" records) where the press issues were deleted on the page: they stay deleted
+assert glob.glob(str(ROOT / "data" / "press" / "krishakdoot_*.json"))
 store.put("schemes", "s1", {"name": "x"})
 code = "import sys; sys.path.insert(0, %r); import app" % str(ROOT / "server")
 for _ in (1, 2):   # two deploys
     subprocess.run([sys.executable, "-c", code], check=True, env=dict(os.environ), cwd=str(ROOT / "server"))
-assert store.get("ideas", gone) is None, "deleted idea came back"
+assert store.all_docs("press") == [], "deleted press issue came back"
 assert store.get("schemes", "s1") and len(store.all_docs("schemes")) == 1   # seed.json not re-imported over an existing desk
 
 # news clean-up: no usable date means keep; a real old date means delete

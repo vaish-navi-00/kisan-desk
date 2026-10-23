@@ -84,23 +84,6 @@ def seed_press(folder=os.path.join(HERE, "..", "data", "press")):
     _mark("press", loaded)
 seed_press()
 
-def seed_ideas(folder=os.path.join(HERE, "..", "data", "ideas")):
-    """Loads content ideas written in Claude Code (data/ideas/ideas_<date>.json, {"ideas": {id: idea}}) that were not
-    loaded before. Stored ideas are never overwritten (status changes made on the page are kept), and an idea deleted
-    on the page does not come back on the next deploy."""
-    entries = []
-    for path in sorted(glob.glob(os.path.join(folder, "ideas_*.json"))):
-        try:
-            entries += [(id, d) for id, d in json.load(open(path, encoding="utf-8")).get("ideas", {}).items()
-                        if ID_RE.match(id) and isinstance(d, dict)]
-        except Exception as e:
-            _log(os.path.basename(path), e)
-    done = _seeded("ideas", [id for id, _ in entries])
-    for id, d in entries:
-        if id not in done and store.get("ideas", id) is None:
-            store.put("ideas", id, d)
-    _mark("ideas", [id for id, _ in entries])
-seed_ideas()
 
 def seed_schemes(folder=os.path.join(HERE, "..", "data", "schemes")):
     """Scheme updates written in Claude Code (data/schemes/schemes_<date>.json, {"schemes": {id: fields}}), e.g. a

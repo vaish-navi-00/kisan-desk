@@ -18,7 +18,7 @@ assert c.post("/api/import", json=ex2, headers=H).status_code == 200
 assert c.post("/api/import", json={"x": 1}, headers=H).status_code == 400
 # public view hides private data
 assert len(c.get("/api/col/news").json["docs"]) == 60
-assert len(c.get("/api/col/schemes").json["docs"]) == 2 and len(c.get("/api/col/ideas").json["docs"]) == 3 + sum(len(json.load(open(f, encoding="utf-8"))["ideas"]) for f in (ROOT / "data" / "ideas").glob("ideas_*.json"))   # seeded on first start, plus data/ideas
+assert len(c.get("/api/col/schemes").json["docs"]) == 2 and len(c.get("/api/col/ideas").json["docs"]) == 3   # seeded on first start
 assert c.get("/api/col/snapshots").json["docs"] == []
 import store as _st
 _st.put("feedback", "f1", {"text": "x", "status": "new"}); _st.put("style", "current", {"notes": ["n"], "version": 1})
@@ -58,7 +58,4 @@ c.patch("/api/doc/schemes/bhavantar-soybean-2026", json={"deadline": "2026-12-01
 assert c.get("/api/doc/schemes/bhavantar-soybean-2026").json["data"]["deadline"] == "2026-12-01"   # already applied: not re-applied
 json.dump({"schemes": {"bhavantar-soybean-2026": {"deadline": "2026-11-05"}}}, open(f4, "w", encoding="utf-8")); A.seed_schemes(d4)
 assert c.get("/api/doc/schemes/bhavantar-soybean-2026").json["data"]["deadline"] == "2026-11-05"   # changed entry: applied
-# ideas committed to data/ideas are added; an idea already on the desk keeps its status
-d3 = tempfile.mkdtemp(); json.dump({"ideas": {"a1": {"hook": "x", "status": "draft"}, "2026-10-14-new": {"hook": "y", "status": "draft", "date": "2026-10-14"}}}, open(os.path.join(d3, "ideas_2026-10-14.json"), "w", encoding="utf-8"))
-A.seed_ideas(d3); assert c.get("/api/doc/ideas/a1").json["data"]["status"] == "used" and c.get("/api/doc/ideas/2026-10-14-new").json["exists"]
 print("server tests ok")
