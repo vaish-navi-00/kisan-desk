@@ -42,8 +42,9 @@ def seed_once():
             _log("seed.json", e)
     store.put("_seeded", "once", {"at": time.time()})
 
-COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta", "scripts"}
-PRIVATE_COLLS = {"snapshots", "scripts"}   # hidden from the public (scripts: the team's work in the script writer)
+COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta", "scripts", "feedback", "style"}
+# hidden from the public: snapshots, the team's scripts, remembered feedback and the learned style notes
+PRIVATE_COLLS = {"snapshots", "scripts", "feedback", "style"}
 PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
 ID_RE = re.compile(r"^[\w.-]{1,100}$")
 seed_once()
@@ -320,7 +321,7 @@ def _sarvam_err(r, what):
         return "Sarvam's limit or credits are used up for now%s" % (": " + msg if msg else "")
     return "Sarvam %s returned an error (%d)%s" % (what, r.status_code, ": " + msg if msg else "")
 
-def _sarvam(prompt, quick):
+def _sarvam(prompt, quick, system=""):
     """Sarvam's chat model (sarvam-105b, Indian languages). Key in the api-subscription-key header.
     Reasoning is OFF by default (SARVAM_REASONING unset): with it on, the hidden reasoning used the whole token budget on
     our long prompt and no script came back ("no text (length)"). If the answer is still cut off with no text, it retries
@@ -333,7 +334,8 @@ def _sarvam(prompt, quick):
         left = AI_DEADLINE - (time.time() - t0)
         if left < 20:
             break
-        body = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
+        msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+        body = {"model": model, "messages": msgs, "temperature": 0.7,
                 "max_tokens": budget, "reasoning_effort": effort}
         if want_json:
             body["response_format"] = {"type": "json_object"}
@@ -442,13 +444,15 @@ def _gemini_candidates():
 AI_DEADLINE = 120   # whole request, under gunicorn's 150 s
 AI_TRY = 45         # one model; a slow or unreachable one is skipped for the next
 
-def _gemini_call(model, prompt, quick, timeout=AI_TRY):
+def _gemini_call(model, prompt, quick, timeout=AI_TRY, system=""):
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"maxOutputTokens": 3000 if quick else 4096, "temperature": 0.8}}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
     return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=(10, timeout),
-                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
-                         json={"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                               "generationConfig": {"maxOutputTokens": 3000 if quick else 4096, "temperature": 0.8}})
+                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"}, json=body)
 
-def _gemini(prompt, quick):
+def _gemini(prompt, quick, system=""):
     """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line.
     Model: GEMINI_MODEL if set; otherwise the model that last worked, else the listed candidates in order, skipping any
     the key may not use (403 permission or 404), and the first one that answers is remembered."""
@@ -472,7 +476,7 @@ def _gemini(prompt, quick):
         if not re.match(r"^[\w.-]{1,60}$", model):
             continue
         try:
-            r = _gemini_call(model, prompt, quick, timeout=min(AI_TRY, left))
+            r = _gemini_call(model, prompt, quick, timeout=min(AI_TRY, left), system=system)
         except requests.RequestException as e:   # slow or unreachable: try the next model
             slow = slow or type(e).__name__
             continue
@@ -683,17 +687,20 @@ def sample():
     if not isinstance(prompt, str) or not prompt or len(prompt) > 80_000:
         return jsonify(error="bad prompt"), 400
     quick = b.get("modelTier") == "quick"
+    system = b.get("system") if isinstance(b.get("system"), str) else ""
+    if len(system) > 20_000:
+        return jsonify(error="system text too long"), 400
     _used["n"] += 1
     errs = []
     if os.environ.get("SARVAM_API_KEY"):
         t_s = time.time()
-        out, err = _sarvam(prompt, quick)
+        out, err = _sarvam(prompt, quick, system)
         if out:
             return jsonify(dict(out, provider="sarvam"))
         errs.append(err)
         print("sarvam failed after %.1fs: %s" % (time.time() - t_s, err), file=sys.stderr, flush=True)   # shows in Render's logs
     if os.environ.get("GEMINI_API_KEY"):
-        out, err = _gemini(prompt, quick)
+        out, err = _gemini(prompt, quick, system)
         if out:
             return jsonify(dict(out, provider="gemini", fallback_reason=errs[0] if errs else ""))
         errs.append(err)
@@ -704,7 +711,8 @@ def sample():
     try:
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
                           headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                          json={"model": model, "max_tokens": 1500 if quick else 2500, "messages": [{"role": "user", "content": prompt}]})
+                          json=dict({"model": model, "max_tokens": 1500 if quick else 2500, "messages": [{"role": "user", "content": prompt}]},
+                                    **({"system": system} if system else {})))
     except requests.RequestException:
         return jsonify(error="Claude is not reachable right now"), 502
     if r.status_code != 200:

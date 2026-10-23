@@ -20,6 +20,10 @@ assert c.post("/api/import", json={"x": 1}, headers=H).status_code == 400
 assert len(c.get("/api/col/news").json["docs"]) == 60
 assert len(c.get("/api/col/schemes").json["docs"]) == 2 and len(c.get("/api/col/ideas").json["docs"]) == 3 + sum(len(json.load(open(f, encoding="utf-8"))["ideas"]) for f in (ROOT / "data" / "ideas").glob("ideas_*.json"))   # seeded on first start, plus data/ideas
 assert c.get("/api/col/snapshots").json["docs"] == []
+import store as _st
+_st.put("feedback", "f1", {"text": "x", "status": "new"}); _st.put("style", "current", {"notes": ["n"], "version": 1})
+assert c.get("/api/col/feedback").json["docs"] == [] and c.get("/api/col/style").json["docs"] == []   # team-only
+assert c.get("/api/doc/style/current").json["exists"] is False
 assert c.get("/api/doc/meta/own").json["exists"] is False
 assert all(not d["data"].get("own") for d in c.get("/api/col/reels").json["docs"])
 assert len(c.get("/api/col/press").json["docs"]) == NPRESS
