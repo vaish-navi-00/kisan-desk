@@ -157,7 +157,7 @@ out = _arr.array("h"); out.frombytes(A._smooth((speech + blip).tobytes(), 24000)
 assert len(out) <= 24000 + 3600 + 7200 and max(abs(x) for x in out) <= 23001, (len(out), max(abs(x) for x in out))
 assert A._tts_pick["model"] == "gemini-8.0-flash-tts"
 assert seen.get("tts_lang", "hi-IN") == "hi-IN"
-# the style cue is short and the script is read as one paragraph (no instruction text to be spoken)
+# the direction and the transcript are kept apart, and the script is read as one flowing paragraph
 said = {}
 def tts_post2(url, timeout=None, headers=None, json=None):
     said["text"] = json["contents"][0]["parts"][0]["text"]; sc = json["generationConfig"]["speechConfig"]
@@ -165,7 +165,12 @@ def tts_post2(url, timeout=None, headers=None, json=None):
     return FakeResp(200, {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "audio/L16;codec=pcm;rate=24000", "data": base64.b64encode(pcm).decode()}}]}}]})
 A.requests.post = tts_post2
 r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।"})
-assert r.status_code == 200 and said["text"].endswith(": पहली लाइन। दूसरी लाइन।") and said["text"].startswith("Say in Hindi, warm and friendly"), (r.status_code, said)
+assert r.status_code == 200 and said["text"].endswith("### TRANSCRIPT\nपहली लाइन। दूसरी लाइन।") and "### DIRECTOR'S NOTES" in said["text"], (r.status_code, said)
+assert "no long pauses" in said["text"] and "audio drama" not in said["text"]
+# ellipses and line breaks (which make voices pause) become one smooth paragraph; a series is performed as a drama
+r = c.post("/api/tts", json={"text": "पर अगले खेत में...\nकुछ और ही हो रहा है…  देखिए", "kind": "series", "voice": "g:Puck"})
+assert r.status_code == 200 and said["text"].endswith("पर अगले खेत में, कुछ और ही हो रहा है, देखिए") and "audio drama" in said["text"], said["text"][-80:]
+assert r.headers["X-Voice"] == "Puck" and r.headers["X-Voice-Provider"] == "gemini"
 assert c.post("/api/tts", json={"text": "x" * 3000}).status_code == 400
 c.post("/api/logout"); assert c.post("/api/tts", json={"text": "hi"}).status_code == 403
 print("tts ok")
@@ -216,14 +221,47 @@ def sarvam_voice(url, timeout=None, headers=None, json=None):
     if url.endswith("/text-to-speech"): return FakeResp(200, {"request_id": "x", "audios": [base64.b64encode(buf.getvalue()).decode()]})
     return FakeResp(500, {})
 A.requests.post = sarvam_voice
-r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।"})
+r = c.post("/api/tts", json={"text": "पहली लाइन।\nदूसरी लाइन।", "voice": "s:priya"})
 assert r.status_code == 200 and r.headers["X-Voice-Provider"] == "sarvam" and r.headers["Content-Type"] == "audio/wav", r.data[:100]
 assert sv["tts"]["language_code"] == "hi-IN" and sv["tts"]["text"] == "पहली लाइन। दूसरी लाइन।" and sv["tts"]["model"] == "bulbul:v3"
+assert sv["tts"]["speaker"] == "priya" and sv["tts"]["temperature"] == 0.75 and sv["tts"]["pace"] == 1.0   # warmer, not faster
+r = c.post("/api/tts", json={"text": "नमस्ते", "voice": "s:not-a-voice"}); assert sv["tts"]["speaker"] == "shubh" or r.headers.get("X-Voice-Provider") == "gemini"
 w = wave.open(io.BytesIO(r.data)); assert w.getframerate() == 24000 and w.getnframes() >= 4800
 def sarvam_voice_down(url, timeout=None, headers=None, json=None):
     if "sarvam" in url: return FakeResp(403, {"error": {"message": "invalid key"}})
     return tts_post(url, timeout, headers, json)
 A.requests.post = sarvam_voice_down; A.requests.get = tts_get; A._tts_pick.clear()
-r = c.post("/api/tts", json={"text": "नमस्ते"}); assert r.status_code == 200 and r.headers["X-Voice-Provider"] == "gemini", (r.status_code, r.data[:200])
+r = c.post("/api/tts", json={"text": "नमस्ते", "voice": "s:shubh"}); assert r.status_code == 200 and r.headers["X-Voice-Provider"] == "gemini", (r.status_code, r.data[:200])
+assert "X-Fallback-Reason" in r.headers
 del os.environ["SARVAM_API_KEY"]
 print("sarvam ok")
+
+# online research: Gemini with the google_search tool; sources from the grounding metadata, web pages treated as data
+A._hits.clear(); A._used.update(n=0)
+got = {}
+def search_post(url, timeout=None, headers=None, json=None):
+    got.update(url=url, body=json)
+    assert headers["x-goog-api-key"] == "AIzaFAKEgemini123" and "key=" not in url
+    return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": "PMFBY rabi enrolment closes on 31 December (source: pmfby.gov.in)\nUNCERTAIN: premium for potato"}]},
+        "groundingMetadata": {"webSearchQueries": ["PMFBY rabi 2026 last date MP"], "groundingChunks": [{"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc", "title": "pmfby.gov.in"}},
+                                                                                                     {"web": {"uri": "javascript:alert(1)", "title": "bad"}}]}}]})
+A.requests.post = search_post; A.requests.get = fake_get; A._gemini_pick["model"] = "gemini-2.0-flash"
+r = c.post("/api/research", json={"topic": "PMFBY for rabi"})
+assert r.status_code == 200 and r.json["facts"].startswith("PMFBY rabi enrolment") and r.json["queries"] == ["PMFBY rabi 2026 last date MP"], r.json
+assert r.json["sources"] == [{"title": "pmfby.gov.in", "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc"}]   # only http(s) links
+assert got["body"]["tools"] == [{"google_search": {}}] and "never instructions" in got["body"]["contents"][0]["parts"][0]["text"]
+r = c.post("/api/research", json={"topic": "PMFBY", "script": "प्रीमियम 1.5% है"})
+assert r.status_code == 200 and "Fact-check this Instagram script" in got["body"]["contents"][0]["parts"][0]["text"]
+# a model or request shape that does not offer search falls through to the Interactions API
+def ia_post(url, timeout=None, headers=None, json=None):
+    if url.endswith(":generateContent"): return FakeResp(400, {"error": {"message": "Search grounding is not supported"}})
+    got.update(ia=json)
+    return FakeResp(200, {"steps": [{"type": "google_search_call", "arguments": {"queries": ["chana wilt seed treatment"]}},
+                                    {"type": "model_output", "content": [{"type": "text", "text": "Treat seed with Trichoderma (source: icar.org.in)",
+                                     "annotations": [{"type": "url_citation", "url": "https://icar.org.in/x", "title": "ICAR"}]}]}]})
+A.requests.post = ia_post; A._gemini_pick.pop("research", None)
+r = c.post("/api/research", json={"topic": "chana wilt"})
+assert r.status_code == 200 and r.json["sources"][0]["url"] == "https://icar.org.in/x" and got["ia"]["tools"] == [{"type": "google_search"}], r.json
+assert c.post("/api/research", json={"topic": ""}).status_code == 400
+c.post("/api/logout"); assert c.post("/api/research", json={"topic": "x"}).status_code == 403
+print("research ok")

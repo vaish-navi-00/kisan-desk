@@ -48,6 +48,14 @@ def down(prompt, quick, system):
     return None, "Sarvam's limit or credits are used up for now"
 assert "credits" in autodraft.run(down)
 
+# with research: the facts go into the prompt as data, and the sources are kept with the draft
+store.put("calendar", "c-res", {"date": iso(1), "topic": "Chana wilt", "formats": {"reel": "planned"}})
+found = {"facts": "Treat seed with Trichoderma 10 g/kg (source: icar.org.in)", "sources": [{"title": "ICAR", "url": "https://icar.org.in/x"}], "queries": ["chana wilt"]}
+calls.clear()
+note = autodraft.run(ai, research=lambda topic: found if topic == "Chana wilt" else None)
+d = store.get("scripts", "auto-c-res-reel")
+assert d and d["research"]["sources"][0]["url"] == "https://icar.org.in/x" and "ONLINE RESEARCH" in calls[-1] and "Trichoderma 10 g/kg" in calls[-1]
+
 # the parser matches the page's: headings with or without a colon, no headings = the whole reply is the script
 p = autodraft.parse("TITLE\nशीर्षक\nSCRIPT\nपहली लाइन\nदूसरी लाइन\nCAPTION\nकैप्शन")
 assert p["title"] == "शीर्षक" and p["script_hi"] == "पहली लाइन\nदूसरी लाइन" and p["caption"] == "कैप्शन"
