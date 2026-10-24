@@ -1,0 +1,604 @@
+{
+ "source": "october Excel.xlsx",
+ "entries": [
+  {
+   "date": "2026-08-03",
+   "topic": "Disease in crops Ep 1",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-08-03",
+   "topic": "Disease in crops Ep 2",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-08-03",
+   "topic": "Disease in crops Ep 3",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-08-03",
+   "topic": "Disease in crops Ep 4",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-08-03",
+   "topic": "Disease in crops Ep 5",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-08-03",
+   "topic": "Disease in crops Ep 6",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-08-03",
+   "topic": "Time lapse Chickpea",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-09-01",
+   "topic": "How to save soybean seed for next year - Selection at field",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-02",
+   "topic": "Crop Residue management advisory",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-03",
+   "topic": "Waterlogged field after paddy? How to dry for Rabi",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-04",
+   "topic": "Drone didi Yojana",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-05",
+   "topic": "Seed drill depth for wheat",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-06",
+   "topic": "How to prevent wilt in Chickpea",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-07",
+   "topic": "What does Zinc/Sulphur mean in soil report ?",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-08",
+   "topic": "How to prevent Aphid in mustard",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-09",
+   "topic": "Crop Residue management advisory",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-10",
+   "topic": "Groundnut Seed Storage for Next Year",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-11",
+   "topic": "Selection of seed through germination method",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-12",
+   "topic": "Varities of Wheat in different wheather condition",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-13",
+   "topic": "How to save water with Sprinkler in Rabi - Farmer demo",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-14",
+   "topic": "PMFBY for Rabi",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-15",
+   "topic": "Row to Row Mustard Sowing",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-16",
+   "topic": "MSP for Rabi",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-17",
+   "topic": "Difference btw trichoderma, psb, microriza",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-18",
+   "topic": "Weed manangement after sowing",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-19",
+   "topic": "Seed treatment wheat and chana",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-20",
+   "topic": "5 mistakes in chana sowing",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-21",
+   "topic": "How to control Weeds to before sowing",
+   "formats": {
+    "reel": "planned",
+    "post": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-22",
+   "topic": "Monsoon Advisory Rabi Crops",
+   "formats": {
+    "reel": "planned",
+    "post": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-23",
+   "topic": "There shud be moisture present in weedicide",
+   "formats": {
+    "reel": "planned",
+    "post": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-24",
+   "topic": "FRA farmer ID",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-09-24",
+   "topic": "FYM and compost use Crop and Vegetable",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-24",
+   "topic": "Removal of survey number in farmer ID",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-09-25",
+   "topic": "Field bunding Desi way to stop moisture loss in rabi",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-26",
+   "topic": "Mistake in seed treatment Dont touch bare hands",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-27",
+   "topic": "Labour shortage in rabi ? Machanization calculation",
+   "formats": {
+    "reel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-28",
+   "topic": "Chickpea +Mustard in Intercropping Tranding",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-09-28",
+   "topic": "DSR (Real Clips)",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-09-28",
+   "topic": "Process of making jeevamrit (real Clips)",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-09-28",
+   "topic": "egg plant time lapse",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-09-30",
+   "topic": "Tur crop flowering to pod Development stage to control pod borar",
+   "formats": {
+    "reel": "planned",
+    "carousel": "planned"
+   },
+   "sheet": "Posting Calender"
+  },
+  {
+   "date": "2026-10-01",
+   "topic": "How to save soybean seed for next year - Selection at field",
+   "formats": {
+    "reel": "done",
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-02",
+   "topic": "Crop Residue management advisory",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-03",
+   "topic": "Waterlogged field after paddy? How to dry for Rabi",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-04",
+   "topic": "Drone didi Yojana",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-05",
+   "topic": "Seed drill depth for wheat",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-06",
+   "topic": "How to prevent wilt in Chickpea",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-07",
+   "topic": "What does Zinc/Sulphur mean in soil report ?",
+   "formats": {
+    "reel": "done",
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "Bio Input Resource Centre",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "Bio inputs - brahmastra",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "How to est negotiations and market linkages for natural farming",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "How to prevent Aphid in mustard",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "Importance of traditional seeds in natural farming",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "Model natural farm",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "Natura Farming Mulch - ways of wrapping (wasp) and benfits",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-08",
+   "topic": "Role of KVK",
+   "formats": {},
+   "sheet": "Unstructured"
+  },
+  {
+   "date": "2026-10-09",
+   "topic": "Crop Residue management advisory",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-10",
+   "topic": "Groundnut Seed Storage for Next Year",
+   "formats": {
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-11",
+   "topic": "Selection of seed through germination method",
+   "formats": {},
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-12",
+   "topic": "Varities of Wheat in different wheather condition",
+   "formats": {
+    "reel": "done",
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-13",
+   "topic": "How to save water with Sprinkler in Rabi - Farmer demo",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-14",
+   "topic": "PMFBY for Rabi",
+   "formats": {},
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-15",
+   "topic": "Row to Row Mustard Sowing",
+   "formats": {
+    "reel": "done",
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-16",
+   "topic": "MSP for Rabi",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-17",
+   "topic": "Difference btw trichoderma, psb, microriza",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-18",
+   "topic": "Weed manangement after sowing",
+   "formats": {},
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-19",
+   "topic": "Seed treatment wheat and chana",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-20",
+   "topic": "5 mistakes in chana sowing",
+   "formats": {
+    "reel": "done",
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-21",
+   "topic": "How to control Weeds to before sowing",
+   "formats": {
+    "reel": "done",
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-22",
+   "topic": "Monsoon Advisory Rabi Crops",
+   "formats": {
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-23",
+   "topic": "Moisture shud present while using weedicide",
+   "formats": {
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-24",
+   "topic": "FYM and compost use Crop and Vegetable",
+   "formats": {
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-25",
+   "topic": "Field bunding Desi way to stop moisture loss in rabi",
+   "formats": {
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-26",
+   "topic": "Mistake in seed treatment Dont touch bare hands",
+   "formats": {
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-27",
+   "topic": "Labour shortage in rabi ? Machanization calculation",
+   "formats": {
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-28",
+   "topic": "Chickpea +Mustard in Intercropping Tranding",
+   "formats": {
+    "post": "done"
+   },
+   "sheet": "structured"
+  },
+  {
+   "date": "2026-10-30",
+   "topic": "Tur crop flowering to pod Development stage to control pod borar",
+   "formats": {
+    "carousel": "done"
+   },
+   "sheet": "structured"
+  }
+ ]
+}

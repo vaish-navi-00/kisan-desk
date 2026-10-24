@@ -11,7 +11,7 @@ Environment (set on the host, never in files):
 import base64, glob, hashlib, hmac, io, json, os, re, sys, time, wave, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
-import store, importer, refresher
+import store, importer, refresher, calendar_xlsx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=None)
@@ -42,9 +42,9 @@ def seed_once():
             _log("seed.json", e)
     store.put("_seeded", "once", {"at": time.time()})
 
-COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta", "scripts", "feedback", "style"}
+COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta", "scripts", "feedback", "style", "calendar", "series"}
 # hidden from the public: snapshots, the team's scripts, remembered feedback and the learned style notes
-PRIVATE_COLLS = {"snapshots", "scripts", "feedback", "style"}
+PRIVATE_COLLS = {"snapshots", "scripts", "feedback", "style", "calendar", "series"}
 PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
 ID_RE = re.compile(r"^[\w.-]{1,100}$")
 seed_once()
@@ -110,6 +110,24 @@ def seed_schemes(folder=os.path.join(HERE, "..", "data", "schemes")):
     if loaded:
         store.put("_seeded", "schemes", {"keys": sorted(done | set(loaded))})
 seed_schemes()
+
+def seed_calendar(folder=os.path.join(HERE, "..", "data", "calendar")):
+    """Calendar entries committed in data/calendar (read from the team's Excel file). Each entry is added once; an entry
+    the team changed or deleted on the page stays that way on the next deploy."""
+    entries = []
+    for path in sorted(glob.glob(os.path.join(folder, "calendar_*.json"))):
+        try:
+            entries += [e for e in json.load(open(path, encoding="utf-8")).get("entries", [])
+                        if isinstance(e, dict) and e.get("date") and e.get("topic")]
+        except Exception as e:
+            _log(os.path.basename(path), e)
+    ids = [calendar_xlsx.entry_id(e["date"], e["topic"]) for e in entries]
+    done = set((store.get("_seeded", "calendar") or {"keys": []})["keys"])   # new kind: nothing counts as loaded yet
+    for id, e in zip(ids, entries):
+        if id not in done and store.get("calendar", id) is None:
+            store.put("calendar", id, e)
+    _mark("calendar", ids)
+seed_calendar()
 
 _hits = collections.defaultdict(list)
 def limited(key, n, per):
@@ -260,6 +278,23 @@ def do_import():
     except ValueError as e:
         return jsonify(error=str(e)), 400
     return jsonify(ok=True, imported=res)
+
+@app.post("/api/calendar/parse")
+def calendar_parse():
+    """Reads an uploaded .xlsx calendar and returns its entries; the page shows them and saves them."""
+    need_admin()
+    if limited("cal:" + ip(), 20, 3600):
+        return jsonify(error="too many uploads, try again later"), 429
+    try:
+        res = calendar_xlsx.parse(request.get_data(cache=False))
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    except Exception as e:
+        _log("calendar upload", e)
+        return jsonify(error="could not read this file"), 400
+    for e in res["entries"]:
+        e["id"] = calendar_xlsx.entry_id(e["date"], e["topic"])
+    return jsonify(res)
 
 @app.get("/api/refresh")
 def refresh_status():

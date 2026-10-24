@@ -62,12 +62,15 @@ Freshness chips at the top show how old each source is (News, Searches, Our acco
 - **Deadlines to post about.** Schemes with a deadline, soonest first, with the action a farmer must take. Always check the official notice before posting.
 
 ### Create
+- **Content calendar** (team only). The team's posting plan by date, from its Excel sheet: today and the next two weeks first, then Later and Earlier. Each entry shows its formats (planned, or ✓ made) and **Write this** fills in the writer with the topic and the next format still to make. **Import a month (.xlsx)** reads a new sheet (`server/calendar_xlsx.py`: any sheet with a Date column and a Topic or Short Video column; columns named reel / short video, static post or carousel mark formats, "done" means made, "-" means not planned) and shows what it found before saving; re-importing the same sheet updates it. Dates Excel stored month-first (1 Sep saved as 9 Jan) are read the way that fits the sheet's other dates; impossible dates (a typo year) are skipped and listed. The October 2026 sheet is loaded from `data/calendar/` on deploy.
 The content writer (AI, team sign-in). The content speaks for Madhya Pradesh's agriculture and rural development department: informative, factual and specific, in a respectful officer's voice, with no greeting, no invented facts and no promised outcomes.
 - **Write new or Refine my script.** Write new: type or pick a topic (searched questions, open schemes, news) and list the team's **points to cover**, one per line; every point must appear with its numbers unchanged, and the page asks the AI once more for any missing point and shows anything still missing. Refine my script: paste the team's own script; the AI keeps its facts, numbers, dates and intent and improves the hook, the flow and the Hindi, adding no new facts. **Back to your original** brings back the pasted text (Undo returns to the refined one). Under the script, a **numbers and dates check** (done by the page, no AI) compares every number and month in the refined script and caption with your original and lists anything dropped, changed or new; it updates as you edit. The AI is also asked to list under "check" anything in your script that differs from the scheme data on the site (as fresh as the last Refresh). Neither catches a wrong fact that was already in your original: check against the official notice before posting.
-- **Format:** reel (a timed Hindi voiceover, 30 to 60 s, or fitted to the points), carousel (5 to 8 slides) or post (80 to 120 words). Each has one flow, hook then body then call to action, and ends by asking people to save it or share it with a farmer, because Instagram shows saved and shared posts to more people.
+- **Format:** reel (a Hindi voiceover in timed beats, `0:00–0:04 | …`, 30 to 60 s or fitted to the points), carousel (5 to 8 slides), post (80 to 120 words) or **story series episode**.
+- **Story series** (a short drama reel series, 30–45 s an episode): give the series a name, its characters (a crop, a vegetable, a pest, a farmer family, and how they talk) and what it is about. Each episode is told by the characters, teaches one true farming lesson, and ends on a hook for the next. Pressing **Save changes** on an episode adds it to the series (private `series` collection) with a one-line summary, so the next episode knows what happened before. A new series is stored with its first saved episode. Each has one flow, hook then body then call to action, and ends by asking people to save it or share it with a farmer, because Instagram shows saved and shared posts to more people.
 - **What you get:** the script (editable), an Instagram **caption** with **Copy caption** (caption plus hashtags), on-screen lines for reels, an English version, a "check before posting" list for anything the AI could not confirm, and hashtags from the measured list (each with its post count; tags the AI adds are marked "not measured"). "Written with …" shows which AI wrote it.
 - **Editing:** Undo, Redo and Reset; **Save changes** keeps the script with its edits in the private `scripts` collection, **Saved scripts** reopens any of the last 30, the last one reopens by itself, and the browser warns before leaving unsaved edits. **Revise** rewrites it with reviewer feedback (or a general polish).
-- **Listen (natural voice)** (reels only): Sarvam Bulbul first, then Gemini's voice (`/api/tts`), a WAV you can download, playback speed 1× to 1.3×.
+- **Listen (natural voice)** (reels and series; the times, beat labels and speaker names are not read out): Sarvam Bulbul first, then Gemini's voice (`/api/tts`), a WAV you can download, playback speed 1× to 1.3×.
+- **What the brief asks for:** principles taken from the team's best-performing reels (a hook that is a question farmers wonder about, a surprising why or a costly mistake; one topic; each line answering the last and raising the next; the why behind the practice; at least one concrete step worth saving; a closing line that sums it up), applied as principles rather than wording to copy. Scheme facts come only from the team's points and the desk's data; farming numbers the AI adds go under "check before posting".
 - **Team style notes:** the AI gets a short fixed brief plus these notes as its system message. Ticking "Remember this for future scripts" under Revise stores that feedback (private `feedback` collection); "Suggest updated notes" turns new feedback into at most 10 general notes, shown against the current ones, and nothing changes until someone presses Apply (each version kept in the private `style` collection; Restore brings back an earlier one).
 
 ### Updates
@@ -133,7 +136,7 @@ The MP filter matches place names strictly ("धार" is Dhar, not आधा�
 | `server/` | `app.py` (web server and API), `store.py` (database), `importer.py`, `refresher.py` (Refresh now), `build_site.py`, `shim.js`, `seed.json`, `static/` (built page). |
 | `page/` | `page.template.html` (the page source), `analysis.js` (pure analysis functions), `build.py`. |
 | `dist/page.html` | Built page, input to `server/build_site.py`. |
-| `data/` | `skill_clusters/`, `press/`, `schemes/` (loaded on deploy). |
+| `data/` | `skill_clusters/`, `press/`, `schemes/`, `calendar/` (loaded on deploy). |
 | `tests/` | See below. |
 | `Dockerfile`, `render.yaml` | Render deployment. The Dockerfile copies top-level `.py` files by name: add a new module there. |
 | `.claude/` | `agents/refresh-agent.md`. |
@@ -174,6 +177,7 @@ python3 tests/test_discovery.py   # discovered searches (fake autocomplete)
 python3 tests/test_serp.py        # Google results job
 python3 tests/test_ig.py          # Instagram parsing, token never leaks
 python3 tests/test_page_syntax.py # the served page script is valid JavaScript (run after build_site.py)
+python3 tests/test_calendar.py    # the Excel calendar reader, upload (team only) and seeding
 node tests/test_analysis.js       # page maths on synthetic rows
 python3 tests/ui_test.py          # headless page test, needs Playwright
 ```
@@ -199,6 +203,8 @@ The token lives only in the environment. It is never printed, written to the out
 | `queries/<topic>` | seeds, updated, items (q, kind, src, rank, first, last, days), up to 220 per topic |
 | `clusters/<topic>` | intent groups: primary search, support, n, demand, demand100, YouTube evidence |
 | `schemes/<id>` | name, status, deadline, action, url |
+| `calendar/<id>` | date, topic, formats ({reel/post/carousel: planned or done}), sheet (team only) |
+| `series/<id>` | name, characters, premise, episodes [{n, title, summary, scriptId}] (team only) |
 | `ideas/<id>` | older content ideas (no longer shown on the page; kept in the database) |
 | `reels/<id>` | logged posts, Apify imports (`ap-<code>`, with `followers`, `postedTime` in IST, `source: "apify"`) and our API posts (`ig-<mediaId>`, `own: true`) |
 | `press/<issue date>` | one Krishak Doot issue |
