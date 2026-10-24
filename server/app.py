@@ -11,7 +11,7 @@ Environment (set on the host, never in files):
 import base64, glob, hashlib, hmac, io, json, os, re, sys, time, wave, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
-import store, importer, refresher, calendar_xlsx
+import store, importer, refresher, calendar_xlsx, autodraft
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=None)
@@ -305,7 +305,7 @@ def refresh_status():
 def refresh_start():
     if not is_admin() and not token_ok():
         return jsonify(error="sign-in required"), 403
-    accepted = refresher.start()
+    accepted = refresher.start(scheduled=not is_admin())   # the token caller is the 9 AM run: no paid Google lookup
     st = dict(refresher.status()); st.pop("t0", None)
     return jsonify(accepted=accepted, **st), 202
 
@@ -687,19 +687,68 @@ def tts():
         return jsonify(error=_quota_msg(limited_by, "voice")), 429
     return jsonify(error=last), 502
 
-@app.post("/api/sample")
-def sample():
-    need_admin()
-    provider = _ai_provider()
-    if not provider:
-        return jsonify(error="AI is not set up on this server"), 503
-    if limited("sample:" + ip(), 20, 60):
-        return jsonify(error="slow down"), 429
-    day = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")  # the daily limit resets at midnight India time
+def _ai_budget():
+    """One more AI call allowed today? The page and the overnight drafts share SAMPLE_DAILY_LIMIT (resets at midnight India time)."""
+    day = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
     if _used["day"] != day:
         _used.update(day=day, n=0)
     if _used["n"] >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):
-        return jsonify(error="daily AI limit reached"), 429
+        return False
+    _used["n"] += 1
+    return True
+
+def ai_write(prompt, quick=False, system=""):
+    """Sarvam first, then Gemini, then Claude; the first that answers wins. Returns (reply dict with provider, None)
+    or (None, the reasons each one failed)."""
+    errs = []
+    if os.environ.get("SARVAM_API_KEY"):
+        t_s = time.time()
+        out, err = _sarvam(prompt, quick, system)
+        if out:
+            return dict(out, provider="sarvam"), None
+        errs.append(err)
+        print("sarvam failed after %.1fs: %s" % (time.time() - t_s, err), file=sys.stderr, flush=True)   # shows in Render's logs
+    if os.environ.get("GEMINI_API_KEY"):
+        out, err = _gemini(prompt, quick, system)
+        if out:
+            return dict(out, provider="gemini", fallback_reason=errs[0] if errs else ""), None
+        errs.append(err)
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None, " | ".join(e for e in errs if e) or "AI is not set up on this server"
+    model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
+    try:
+        r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
+                          headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                          json=dict({"model": model, "max_tokens": 1500 if quick else 2500, "messages": [{"role": "user", "content": prompt}]},
+                                    **({"system": system} if system else {})))
+    except requests.RequestException:
+        return None, "Claude is not reachable right now"
+    if r.status_code != 200:
+        return None, "Claude returned an error (%d)" % r.status_code
+    j = r.json()
+    text = "".join(c.get("text", "") for c in j.get("content", []) if c.get("type") == "text")
+    return {"text": text, "truncated": j.get("stop_reason") == "max_tokens", "provider": "claude"}, None
+
+def _draft_ai(prompt, quick, system):
+    if not _ai_budget():
+        return None, "daily AI limit reached"
+    return ai_write(prompt, quick, system)
+
+def _after_refresh():
+    """After a successful refresh: first drafts for today's and tomorrow's calendar topics (needs an AI key)."""
+    if not _ai_provider():
+        return ""
+    refresher.progress("Writing first drafts for the calendar")
+    return autodraft.run(_draft_ai)
+refresher.AFTER.append(_after_refresh)
+
+@app.post("/api/sample")
+def sample():
+    need_admin()
+    if not _ai_provider():
+        return jsonify(error="AI is not set up on this server"), 503
+    if limited("sample:" + ip(), 20, 60):
+        return jsonify(error="slow down"), 429
     b = request.get_json(silent=True) or {}
     prompt = b.get("prompt")
     if not isinstance(prompt, str) or not prompt or len(prompt) > 80_000:
@@ -708,36 +757,12 @@ def sample():
     system = b.get("system") if isinstance(b.get("system"), str) else ""
     if len(system) > 20_000:
         return jsonify(error="system text too long"), 400
-    _used["n"] += 1
-    errs = []
-    if os.environ.get("SARVAM_API_KEY"):
-        t_s = time.time()
-        out, err = _sarvam(prompt, quick, system)
-        if out:
-            return jsonify(dict(out, provider="sarvam"))
-        errs.append(err)
-        print("sarvam failed after %.1fs: %s" % (time.time() - t_s, err), file=sys.stderr, flush=True)   # shows in Render's logs
-    if os.environ.get("GEMINI_API_KEY"):
-        out, err = _gemini(prompt, quick, system)
-        if out:
-            return jsonify(dict(out, provider="gemini", fallback_reason=errs[0] if errs else ""))
-        errs.append(err)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return jsonify(error=" | ".join(e for e in errs if e) or "AI is not set up on this server"), 502
-    key = os.environ["ANTHROPIC_API_KEY"]
-    model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
-    try:
-        r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
-                          headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                          json=dict({"model": model, "max_tokens": 1500 if quick else 2500, "messages": [{"role": "user", "content": prompt}]},
-                                    **({"system": system} if system else {})))
-    except requests.RequestException:
-        return jsonify(error="Claude is not reachable right now"), 502
-    if r.status_code != 200:
-        return jsonify(error="Claude returned an error (%d)" % r.status_code), 502
-    j = r.json()
-    text = "".join(c.get("text", "") for c in j.get("content", []) if c.get("type") == "text")
-    return jsonify(text=text, truncated=j.get("stop_reason") == "max_tokens", provider="claude")
+    if not _ai_budget():
+        return jsonify(error="daily AI limit reached"), 429
+    out, err = ai_write(prompt, quick, system)
+    if out:
+        return jsonify(out)
+    return jsonify(error=err), 502
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "8000")))

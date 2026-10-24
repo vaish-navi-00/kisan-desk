@@ -31,7 +31,9 @@ Content (a reel, carousel or post) is made on the **Create** tab: Hindi script a
  └───────────────────────────────────────────────────────────────┘
 ```
 
-**When data refreshes.** Only when a signed-in team member presses **Refresh now** (Home > Refresh data, or Research > News & schemes; a few minutes), or when something posts to `/api/refresh` with the import token. **Nothing is scheduled today.** A GitHub Actions workflow for a daily run exists locally (`.github/workflows/refresh.yml`) but is not on GitHub: pushing workflow files needs a token scope that was not granted.
+**When data refreshes.** Only when a signed-in team member presses **Refresh now** (Home > Refresh data, or Research > News & schemes; a few minutes), or when something posts to `/api/refresh` with the import token. **Every morning at 9:00 India time** the GitHub Actions workflow `.github/workflows/refresh.yml` (Morning refresh) does the same as Refresh now: it wakes the site, starts the refresh with the import token and checks every 30 seconds until it ends (which also keeps the free server awake). GitHub can start scheduled runs some minutes late when it is busy; **Run workflow** on the repository's Actions tab starts one by hand, and GitHub emails the repository owner when a run fails. It needs the repository secrets `SITE_URL` and `IMPORT_TOKEN`; every other key stays on Render. The scheduled run leaves out the paid Google-results lookup (Apify), which only Refresh now runs.
+
+**What one refresh does, in order:** news and farmer searches (with YouTube numbers when the key is set), Krishak Jagat headlines, Google results (Refresh now only), the weekly Krishak Doot paper when a new issue is out (read page by page with Gemini, or Claude if only that key is set; a PDF already read is skipped by its fingerprint), then **Since the last refresh** (new headlines, new questions farmers typed and new press issues, stored in `meta/since` and shown on Home) and **first drafts** for today's and tomorrow's calendar topics that still have a format to make (`server/autodraft.py`, same brief as the page in `page/brief.txt`, at most 4 a run, each counted in `SAMPLE_DAILY_LIMIT`, saved as `scripts/auto-<calendar id>-<format>` and shown as **Open draft** on the calendar and "First draft" in Saved scripts). A topic already drafted is not drafted again. Home shows a warning when the last refresh failed or none has finished for 30 hours, and flags scheme deadlines due within 3 days or passed in the last 7.
 
 **Deploying.** Every push to `main` on GitHub redeploys Render automatically (about a minute). See [DEPLOY.md](DEPLOY.md).
 
@@ -117,7 +119,7 @@ Krishak Doot weekly issues: topic counts (ads left out) and the items, by issue.
 - **AI buttons on the page** (content writer, briefs, explain, diagnose, tagging) go through the server, only for signed-in team members. **Order:** Sarvam AI first when `SARVAM_API_KEY` is set (`SARVAM_MODEL`, default sarvam-105b, reasoning off unless `SARVAM_REASONING` is set; made for Indian languages), then Gemini, then Claude; when one fails or is out of credits the next answers, and each script shows "Written with …". **Voice:** Sarvam Bulbul first (`SARVAM_TTS_MODEL` default bulbul:v3, `SARVAM_VOICE` default shubh, `SARVAM_PACE` default 1.1), then Gemini's voice; the player shows which. With `GEMINI_API_KEY` set on Render they use Google Gemini (free tier; `GEMINI_MODEL`, default gemini-2.5-flash; the key is sent in a header, never in a URL). Otherwise `ANTHROPIC_API_KEY` uses Claude (`CLAUDE_MODEL`, `CLAUDE_MODEL_QUICK`). Without either, the buttons are greyed out. At most `SAMPLE_DAILY_LIMIT` calls a day (default 150). On Gemini's free tier Google may use prompts to improve its models, so only public farm information is sent.
 - **Hashtags** are not invented by the AI: they are ranked from posts logged or imported under Performance > Add posts (`A.hashtagStats`: posts, accounts, median performance index, tags with 3+ posts), so they get better as more Apify files are imported.
 - **Without an API key**, Claude Code does the work and pushes the result (steps in CLAUDE.md):
-  - "read this week's Krishak Doot" writes `data/press/krishakdoot_<date>.json`;
+  - "read this week's Krishak Doot" writes `data/press/krishakdoot_<date>.json` (only needed if the morning run could not read an issue);
   - a scheme change (an extended deadline, a new status) found in an official notice goes in `data/schemes/schemes_<date>.json` as `{"schemes": {"<id>": {changed fields}}}`; each entry is merged into the stored scheme once, a changed entry is applied again, and an update for a scheme the desk does not have needs a `name`. The page cannot edit schemes;
   The server loads new files from `data/press` and `data/schemes` on the next deploy. Anything deleted on the page stays deleted.
 
@@ -181,6 +183,7 @@ python3 tests/test_serp.py        # Google results job
 python3 tests/test_ig.py          # Instagram parsing, token never leaks
 python3 tests/test_page_syntax.py # the served page script is valid JavaScript (run after build_site.py)
 python3 tests/test_calendar.py    # the Excel calendar reader, upload (team only) and seeding
+python3 tests/test_autodraft.py   # overnight calendar drafts, "since the last refresh", the scheduled refresh, Gemini press reading
 node tests/test_analysis.js       # page maths on synthetic rows
 python3 tests/ui_test.py          # headless page test, needs Playwright
 ```

@@ -1,0 +1,97 @@
+# Overnight first drafts for the calendar, the "since the last refresh" summary, and the scheduled (token) refresh.
+import os, sys, json, tempfile, datetime as dt, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "server"))
+tmp = tempfile.mkdtemp(); os.environ.update(SQLITE_PATH=os.path.join(tmp, "t.db"), SECRET_KEY="k" * 32, ADMIN_PASSWORD="pw-test-1234", IMPORT_TOKEN="x" * 32)
+for k in ("SARVAM_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "APIFY_TOKEN"):
+    os.environ.pop(k, None)
+import store, autodraft, refresher
+store.init()
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+today = dt.datetime.now(IST).date()
+iso = lambda n: (today + dt.timedelta(days=n)).isoformat()
+
+# the brief the page uses is the one the drafts use
+assert "strongest reels work" in autodraft.system_text()
+store.put("style", "current", {"notes": ["Keep it under 40 seconds"], "version": 1})
+assert autodraft.system_text().rstrip().endswith("- Keep it under 40 seconds")
+
+# which calendar topics get a draft: today and tomorrow, a format still to make, not drafted yet
+store.put("calendar", "c-today", {"date": iso(0), "topic": "Seed treatment for chana", "formats": {"reel": "planned", "post": "done"}})
+store.put("calendar", "c-tom", {"date": iso(1), "topic": "Mustard aphid", "formats": {}})                       # no format: a reel
+store.put("calendar", "c-made", {"date": iso(1), "topic": "Already made", "formats": {"carousel": "done"}})     # nothing left to make
+store.put("calendar", "c-later", {"date": iso(3), "topic": "Too far ahead", "formats": {"reel": "planned"}})
+assert [(c, f) for c, _, f in autodraft.due()] == [("c-today", "reel"), ("c-tom", "reel")]
+
+reply = ("TITLE: चने का बीज उपचार\nSCRIPT:\n0:00–0:04 | क्या आप जानते हैं कि बुवाई से पहले बीज उपचार उकठा रोग से बचाता है?\n"
+         "0:04–0:12 | उकठा रोग मिट्टी से आता है और जड़ों को पकड़ता है।\n0:12–0:25 | बुवाई से पहले बीज को ट्राइकोडर्मा से उपचारित करें।\n"
+         "0:25–0:35 | इसे सेव करें और किसी किसान भाई को भेजें।\nCAPTION:\nबीज उपचार से उकठा से बचाव।\nसेव करें, शेयर करें।\n"
+         "ON SCREEN:\n- बीज उपचार\nENGLISH:\nSeed treatment protects chana from wilt.\nHASHTAGS: #चना #बीजउपचार\nCHECK:\n- Trichoderma dose")
+calls = []
+def ai(prompt, quick, system):
+    calls.append(prompt)
+    return {"text": reply, "provider": "sarvam"}, None
+note = autodraft.run(ai)
+assert "2 first drafts" in note and len(calls) == 2, note
+d = store.get("scripts", "auto-c-today-reel")
+assert d["auto"] and d["format"] == "reel" and d["calendarId"] == "c-today" and d["provider"] == "sarvam"
+assert d["text"].startswith("0:00–0:04 |") and d["caption"].startswith("बीज उपचार") and d["check"] == ["Trichoderma dose"]
+assert d["topic_tags"] == ["#चना", "#बीजउपचार"] and "TOPIC: Seed treatment for chana" in calls[0]
+assert autodraft.run(ai) == "" and len(calls) == 2            # already drafted: no new AI calls
+
+# a too-short answer is asked once more; a failure is reported, nothing saved
+store.put("calendar", "c-short", {"date": iso(0), "topic": "Short one", "formats": {"carousel": "planned"}})
+def short(prompt, quick, system):
+    return {"text": "TITLE: x\nSCRIPT:\nएक लाइन", "provider": "gemini"}, None
+assert "not written" in autodraft.run(short) and store.get("scripts", "auto-c-short-carousel") is None
+def down(prompt, quick, system):
+    return None, "Sarvam's limit or credits are used up for now"
+assert "credits" in autodraft.run(down)
+
+# the parser matches the page's: headings with or without a colon, no headings = the whole reply is the script
+p = autodraft.parse("TITLE\nशीर्षक\nSCRIPT\nपहली लाइन\nदूसरी लाइन\nCAPTION\nकैप्शन")
+assert p["title"] == "शीर्षक" and p["script_hi"] == "पहली लाइन\nदूसरी लाइन" and p["caption"] == "कैप्शन"
+assert autodraft.parse("बस एक स्क्रिप्ट\nदूसरी लाइन")["script_hi"] == "बस एक स्क्रिप्ट\nदूसरी लाइन"
+
+# "since the last refresh": new headlines, new questions, new press issues
+store.put("news", "n-old", {"title": "पुरानी खबर", "date": iso(-1)})
+store.put("queries", "t1", {"topic": "t1", "items": [{"q": "पुराना सवाल", "kind": "question"}]})
+before = refresher._before()
+store.put("news", "n-new", {"title": "नई खबर", "source": "Krishak Jagat", "date": iso(0), "url": "https://example.org/a"})
+store.put("queries", "t1", {"topic": "t1", "items": [{"q": "पुराना सवाल", "kind": "question"}, {"q": "नया सवाल", "kind": "question"}, {"q": "not a question", "kind": "other"}]})
+store.put("press", "2026-10-20", {"issue_date": "2026-10-20", "items": []})
+refresher._since(before)
+sc = store.get("meta", "since")
+assert sc["news_n"] == 1 and sc["news"][0]["title"] == "नई खबर" and sc["questions"] == ["नया सवाल"] and sc["press"] == ["2026-10-20"]
+
+# the token caller (the 9 AM run) starts a scheduled refresh; a signed-in team member does not
+import app as A
+started = []
+refresher.start = lambda scheduled=False: started.append(scheduled) or True
+c = A.app.test_client()
+assert c.post("/api/refresh").status_code == 403
+assert c.post("/api/refresh", headers={"Authorization": "Bearer " + "x" * 32}).status_code == 202
+assert c.post("/api/login", json={"password": "pw-test-1234"}).status_code == 200
+assert c.post("/api/refresh").status_code == 202 and started == [True, False]
+assert A._after_refresh() == ""           # no AI key: no drafts, no error
+
+# Krishak Doot pages read with Gemini: images sent inline, the next model tried when one is not open to the key
+sys.path.insert(0, str(ROOT / "jobs"))
+import press_krishakdoot as P
+class R:
+    def __init__(self, code, j): self.status_code, self._j = code, j
+    def json(self): return self._j
+sent = []
+def fake_post(url, timeout, json, headers):
+    sent.append((url, json)); assert headers["x-goog-api-key"] == "g-test" and "key=" not in url
+    if "gemini-a" in url: return R(404, {})
+    return R(200, {"candidates": [{"content": {"parts": [{"text": '{"issue_date":"2026-10-20","pages":[{"page":1,"kind":"editorial","items":[]}]}'}]}}]})
+P.requests.post = fake_post
+os.environ["GEMINI_API_KEY"] = "g-test"; os.environ.pop("GEMINI_MODEL", None)
+P._gemini_models = lambda: ["gemini-a", "gemini-b"]
+res = P.ask([b"img1", b"img2"], 1)
+assert res["issue_date"] == "2026-10-20" and len(sent) == 2 and "gemini-b" in sent[1][0]
+parts = sent[1][1]["contents"][0]["parts"]
+assert [x.get("text") for x in parts if "text" in x][:2] == ["Page 1", "Page 2"] and sum("inline_data" in x for x in parts) == 2
+os.environ.pop("GEMINI_API_KEY")
+print("autodraft ok")

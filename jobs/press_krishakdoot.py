@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Reads this week's Krishak Doot PDF (public, linked from https://krishakdoot.org/weekly-news-paper/) page by page with Claude
-and writes krishakdoot_YYYY-MM-DD.json: headline as printed, page, type, topics, place and a summary in our own words.
-The PDF text layer is in an old font encoding and unreadable, so pages are sent to Claude as images.
-Needs ANTHROPIC_API_KEY in the environment (never printed or saved). Costs roughly 25-40k input tokens per issue.
+"""Reads this week's Krishak Doot PDF (public, linked from https://krishakdoot.org/weekly-news-paper/) page by page with an AI
+that reads images, and writes krishakdoot_YYYY-MM-DD.json: headline as printed, page, type, topics, place and a summary in
+our own words. The PDF text layer is in an old font encoding and unreadable, so pages are sent as images, 4 at a time.
+Gemini when GEMINI_API_KEY is set (free tier: about 4 requests an issue), else Claude with ANTHROPIC_API_KEY; keys come from
+the environment and are never printed or saved. GEMINI_MODEL picks the model, otherwise the best listed Flash model.
 Usage: python3 jobs/press_krishakdoot.py --out out [--seen prev.json] [--pdf local.pdf]"""
 import argparse, base64, hashlib, json, os, re, sys, time, urllib.robotparser
 import requests
@@ -39,11 +40,64 @@ def render(pdf_bytes, dpi=100):
         pix = p.get_pixmap(dpi=dpi); imgs.append(pix.tobytes("jpeg", jpg_quality=72))
     return imgs
 
+def _json_of(t):
+    s = t.find("{"); e = t.rfind("}")
+    try: return json.loads(t[s:e + 1])
+    except Exception: return None
+
+def _gemini_models():
+    if os.environ.get("GEMINI_MODEL"):
+        return [os.environ["GEMINI_MODEL"]]
+    try:
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", timeout=30, params={"pageSize": 200},
+                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        names = [m["name"].split("/", 1)[-1] for m in (r.json().get("models", []) if r.status_code == 200 else [])
+                 if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", "")
+                 and not re.search(r"image|tts|audio|live|embedding|thinking", m.get("name", ""))]
+    except (requests.RequestException, ValueError):
+        names = []
+    def rank(n):   # stable before preview, full before lite, newest first (same order as the server)
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return ("preview" not in n and "exp" not in n, "lite" not in n, float(v.group(1)) if v else 0)
+    return sorted(set(names), key=rank, reverse=True)[:4] or ["gemini-flash-latest"]
+
+def ask_gemini(images, first_page):
+    parts = []
+    for i, im in enumerate(images):
+        parts += [{"text": "Page %d" % (first_page + i)}, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(im).decode()}}]
+    parts.append({"text": PROMPT % TOPICS})
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 16000, "responseMimeType": "application/json"}}
+    for model in _gemini_models():
+        if not re.match(r"^[\w.-]{1,60}$", model):
+            continue
+        for attempt in range(2):
+            try:
+                r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=240, json=body,
+                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"})
+            except requests.RequestException:
+                time.sleep(10); continue
+            if r.status_code == 200:
+                cand = (r.json().get("candidates") or [{}])[0]
+                res = _json_of("".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought")))
+                if res is not None:
+                    return res
+            elif r.status_code in (403, 404):
+                break                       # this model is not open to the key: try the next one
+            time.sleep(15 * (attempt + 1))  # busy or per-minute limit: wait, then once more
+    return None
+
 def ask(images, first_page):
     if os.environ.get("PRESS_STUB"):
         return json.loads(os.environ["PRESS_STUB"]) if os.environ["PRESS_STUB"].startswith("{") else {"issue_date": "2026-10-13" if first_page == 1 else None, "pages": [{"page": first_page + i, "kind": "editorial", "items": [{"type": "news", "headline": "टेस्ट", "summary": "stub", "topics": ["soybean"], "mp": True, "place": "", "confidence": "low"}]} for i in range(len(images))]}
+    if os.environ.get("GEMINI_API_KEY"):
+        res = ask_gemini(images, first_page)
+        if res is not None:
+            return res
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            raise SystemExit("Gemini did not return usable JSON for pages starting at %d" % first_page)
     key = os.environ.get("ANTHROPIC_API_KEY", "")
-    if not key: raise SystemExit("ANTHROPIC_API_KEY is not set in the environment.")
+    if not key: raise SystemExit("Neither GEMINI_API_KEY nor ANTHROPIC_API_KEY is set in the environment.")
     content = []
     for i, im in enumerate(images):
         content += [{"type": "text", "text": "Page %d" % (first_page + i)}, {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(im).decode()}}]
@@ -52,10 +106,8 @@ def ask(images, first_page):
         r = requests.post("https://api.anthropic.com/v1/messages", timeout=180, headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
                           json={"model": MODEL, "max_tokens": 6000, "messages": [{"role": "user", "content": content}]})
         if r.status_code == 200:
-            t = "".join(c.get("text", "") for c in r.json().get("content", []) if c.get("type") == "text")
-            s = t.find("{"); e = t.rfind("}")
-            try: return json.loads(t[s:e + 1])
-            except Exception: pass
+            res = _json_of("".join(c.get("text", "") for c in r.json().get("content", []) if c.get("type") == "text"))
+            if res is not None: return res
         time.sleep(5 * (attempt + 1))
     raise SystemExit("Claude did not return usable JSON for pages starting at %d" % first_page)
 
@@ -88,7 +140,7 @@ def main():
                 items.append(dict(it, page=n, section="", id="kd-%s-%02d" % (issue_date, len(items) + 1)))
     end = ""
     doc = dict(source="krishakdoot", issue_date=issue_date, period=issue_date, pages=len(imgs), pdf=url, page_url=PAGE, pdf_sha=sha, ad_pages=ad_pages, sponsored_pages=sp_pages,
-               note="Read from page images by Claude (automatic weekly job); summaries are in our own words, headlines as printed. Figures are as the paper prints them, not verified.", items=items)
+               note="Read from page images by %s (automatic job); summaries are in our own words, headlines as printed. Figures are as the paper prints them, not verified." % ("Gemini" if os.environ.get("GEMINI_API_KEY") else "Claude"), items=items)
     os.makedirs(a.out, exist_ok=True); path = os.path.join(a.out, "krishakdoot_%s.json" % issue_date)
     json.dump(doc, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("wrote", path, len(items), "items")
 

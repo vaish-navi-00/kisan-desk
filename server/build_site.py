@@ -4,7 +4,7 @@ import os, shutil
 here = os.path.dirname(os.path.abspath(__file__))
 page = open(os.path.join(here, "..", "dist", "page.html"), encoding="utf-8").read()
 page = page.replace("Run <code>refresh.py</code> on your computer, then drop the JSON file here. It updates news, searches and (if you used <code>--ig</code>) our Instagram numbers.",
-                    "Team members can press Refresh now to collect fresh news, searches and YouTube numbers (takes a few minutes). Nothing runs on a schedule.")
+                    "Team members can press Refresh now to collect fresh news, searches and YouTube numbers (takes a few minutes). It also runs by itself every morning at 9:00 India time.")
 ROW = '<div class="row"><input type="file" id="imp-file" accept=".json,application/json" aria-label="Refresh file"><button class="btn primary" id="btn-imp" type="button" disabled>Import</button><span class="note" id="imp-status" role="status"></span></div>'
 assert ROW in page, "import row not found"
 page = page.replace(ROW, '<div class="row"><button class="btn primary" id="btn-refresh" type="button">Refresh now</button><span class="note" id="refresh-status" role="status"></span></div><div hidden>' + ROW + '</div>')

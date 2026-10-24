@@ -113,6 +113,9 @@ nav.subtabs button{font:inherit;font-size:.88rem;font-weight:600;background:none
 nav.subtabs button:hover{color:var(--ink);border-color:var(--accent)}
 nav.subtabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.alert{border:1px solid var(--bad);color:var(--ink);background:var(--panel);border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alert b{color:var(--bad)}
+.alert.soon{border-color:var(--amber)}.alert.soon b{color:var(--amber)}
 .fresh button.pill{font:inherit;cursor:pointer;border:0}
 nav.tabs button{white-space:nowrap;border:0;border-radius:99px;padding:8px 16px;font-size:.92rem;font-weight:600;display:inline-flex;align-items:baseline;gap:6px;transition:background .2s var(--ease),color .2s var(--ease)}
 nav.tabs button small{font-size:.72rem;font-weight:500;opacity:.65}
@@ -216,10 +219,15 @@ button.pillar small{color:var(--muted)}
       <button class="btn" type="button" data-go="log">Add a post</button>
       <button class="btn" type="button" data-go="refresh">Refresh data</button>
     </div>
+    <div id="home-alerts" role="status"></div>
     <div class="cmp" id="snap" aria-label="Snapshot"></div>
     <div class="panel" data-fold="open" id="home-cal-panel">
       <div class="panel-head"><h2>Due on the calendar</h2><p class="hint">Today and the next three days from the team's plan. Write this opens the writer with the topic filled in.</p></div>
       <div id="home-cal"></div>
+    </div>
+    <div class="panel" data-fold="open" id="home-since-panel" hidden>
+      <div class="panel-head"><h2>Since the last refresh</h2><p class="hint" id="home-since-hint">What the last refresh added: new headlines, new questions farmers typed, a new Krishak Doot issue.</p></div>
+      <div id="home-since"></div>
     </div>
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>Deadlines to post about</h2><p class="hint" id="dl-hint"></p></div>
@@ -732,7 +740,7 @@ var A=(function(){
   return{hashtagStats:hashtagStats,fromApify:fromApify,accountStats:accountStats,istToday:istToday,addDays:addDays,parseRows:parseRows,snapshotFromRows:snapshotFromRows,snapshotOf:snapshotOf,snapshotTrend:snapshotTrend,num:num,arr:arr,median:median,terms:terms,rate:rate,withIndex:withIndex,featuresOf:featuresOf,featureStats:featureStats,breakoutStats:breakoutStats,keywordStats:keywordStats,ownDiagnostics:ownDiagnostics,coverage:coverage,CLIP:CLIP,FLAGS:FLAGS};
 })();
 (function(){
-  var S={style:[],feedback:[],scripts:[],calendar:[],series:[],news:[],schemes:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
+  var S={style:[],feedback:[],scripts:[],calendar:[],series:[],refreshRun:null,since:null,news:[],schemes:[],reels:[],run:null,canWrite:null,tab:'today',newsTag:'all',queries:[],qTopic:'all',own:null,snaps:[],press:[],serp:null,clusters:[],pillar:null};
   var db=null,sample=null;
   var $=function(id){return document.getElementById(id)};
 
@@ -1124,7 +1132,7 @@ var A=(function(){
       var chip=$('runchip');clear(chip);
       chip.appendChild(document.createTextNode('Last refresh: '));
       chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
-      [renderSavedScripts,renderStyle,renderCalendar,renderHomeCal,renderHomeAsks,renderSeriesPick,renderFresh,renderTrends,renderDeadlines,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
+      [renderSavedScripts,renderStyle,renderCalendar,renderHomeCal,renderHomeAsks,renderAlerts,renderSince,renderSeriesPick,renderFresh,renderTrends,renderDeadlines,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
         .forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});  // one failing panel must not blank the rest
     });
   }
@@ -1295,7 +1303,43 @@ var A=(function(){
       dd===0?h('span',{class:'pill go',text:'Today'}):null,
       h('span',{style:'flex:1;min-width:160px',text:e.topic}),
       keys.length?keys.map(function(k){return h('span',{class:'pill'+(fm[k]==='done'?' done':''),text:CAL_FMT[k]+(fm[k]==='done'?' ✓ made':' planned')})}):h('span',{class:'pill',text:'format not set'}),
+      draftOf(e)?h('button',{class:'btn primary',type:'button',text:'Open draft',title:'A first draft written after the morning refresh',onclick:function(){openScript(draftOf(e))}}):null,
       h('button',{class:'btn',type:'button',text:'Write this',onclick:function(){openCreate(e.topic,'',next)}}));
+  }
+  function draftOf(e){return S.scripts.filter(function(d){return d.auto&&d.calendarId===e.id})[0]||null}
+  function openScript(d){
+    if(RS.dirty&&RS.dirty()&&!confirm('The script below has unsaved changes. Open this one anyway?'))return;
+    setTab('create');showScript(d,true);showPanel($('rs-out'));
+  }
+  /* Home alerts: a failed or missing morning refresh, and scheme deadlines that are close or just passed */
+  function renderAlerts(){
+    var box=$('home-alerts');clear(box);
+    var rr=S.refreshRun,last=rr&&rr.state==='done'?rr.finished:null;
+    if(rr&&rr.state==='error')box.appendChild(h('div',{class:'alert'},h('b',{text:(rr.scheduled?'This morning’s refresh failed':'The last refresh failed')+(rr.finished?' ('+String(rr.finished).replace('T',' ').slice(0,16)+')':'')+'.'}),
+      h('span',{text:String(rr.message||'')+' The data below may be old.'}),h('button',{class:'btn',type:'button',text:'Refresh data',onclick:function(){setTab('updates');showPanel($('pane-updates').querySelector('.panel .row'))}})));
+    else if(last&&(Date.now()-new Date(last).getTime())>30*3600*1000)box.appendChild(h('div',{class:'alert soon'},h('b',{text:'No refresh since '+String(last).replace('T',' ').slice(0,16)+'.'}),
+      h('span',{text:'The 9 AM run may not have happened. News, searches and deadlines may be out of date.'})));
+    S.schemes.filter(function(x){return x.deadline&&/^\d{4}-\d{2}-\d{2}$/.test(x.deadline)}).map(function(x){return{s:x,d:dayDiff(x.deadline)}})
+      .filter(function(x){return x.d>=-7&&x.d<=3}).sort(function(a,b){return a.d-b.d}).forEach(function(x){
+        box.appendChild(h('div',{class:'alert'+(x.d>=0?' soon':'')},h('b',{text:x.s.name||'Scheme'}),
+          h('span',{text:x.d<0?'The deadline ('+x.s.deadline+') passed '+(-x.d)+' day'+(x.d===-1?'':'s')+' ago. Check the official notice for an extension before posting about it.':x.d===0?'The deadline is today ('+x.s.deadline+').':'The deadline is in '+x.d+' day'+(x.d===1?'':'s')+' ('+x.s.deadline+'). Post the reminder now.'})));
+      });
+  }
+  function renderSince(){
+    var pn=$('home-since-panel'),box=$('home-since'),sc=S.since;clear(box);pn.hidden=!sc;if(!sc)return;
+    $('home-since-hint').textContent='Refresh of '+String(sc.at||'').replace('T',' ').slice(0,16)+': new headlines, new questions farmers typed, a new Krishak Doot issue.';
+    var rows=[];
+    if(num(sc.news_n))rows.push(h('div',{},h('b',{text:num(sc.news_n)+' new headline'+(num(sc.news_n)===1?'':'s')}),
+      h('ul',{},arr2(sc.news).slice(0,5).map(function(n){var u=safeUrl(n.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi',text:n.title}):h('span',{lang:'hi',text:n.title}),h('small',{class:'note',text:' · '+(n.source||'')}))})),
+      h('button',{class:'btn',type:'button',text:'All news',onclick:function(){setTab('updates')}})));
+    if(num(sc.questions_n))rows.push(h('div',{},h('b',{text:num(sc.questions_n)+' new question'+(num(sc.questions_n)===1?'':'s')+' farmers typed'}),
+      h('ul',{},arr2(sc.questions).slice(0,5).map(function(q){return h('li',{},h('span',{lang:'hi',text:q+' '}),h('button',{class:'btn',type:'button',text:'Write about this',onclick:function(){openCreate(q,'Answer what people search: '+q+'. Where the scheme data does not answer it, say what to check.')}}))}))));
+    if(arr2(sc.press).length)rows.push(h('div',{},h('b',{text:'New Krishak Doot issue: '+arr2(sc.press).join(', ')}),' ',h('button',{class:'btn',type:'button',text:'Open Farm press',onclick:function(){setTab('press')}})));
+    var drafts=S.scripts.filter(function(d){return d.auto&&String(d.savedAt||'')>=String(sc.at||'')});
+    if(drafts.length)rows.push(h('div',{},h('b',{text:drafts.length+' first draft'+(drafts.length===1?'':'s')+' for the calendar'}),
+      h('ul',{},drafts.map(function(d){return h('li',{},h('span',{text:(d.calDate?calDay(d.calDate)+': ':'')+(d.topic||'')+' '}),h('button',{class:'btn',type:'button',text:'Open draft',onclick:function(){openScript(d)}}))}))));
+    if(!rows.length)rows.push(h('p',{class:'note',text:'Nothing new since the refresh before it.'}));
+    rows.forEach(function(r){box.appendChild(r)});
   }
   function renderHomeCal(){
     var pn=$('home-cal-panel'),box=$('home-cal');clear(box);
@@ -1516,9 +1560,10 @@ var A=(function(){
   function renderSavedScripts(){
     var sel=$('rs-saved'),keep=sel.value;clear(sel);
     sel.appendChild(h('option',{value:'',text:S.scripts.length?'Saved scripts ('+S.scripts.length+')…':'No saved scripts yet'}));
-    S.scripts.forEach(function(d){sel.appendChild(h('option',{value:d.id,text:String(d.title||d.topic||'Script').slice(0,60)+(d.savedAt?' · '+String(d.savedAt).slice(0,10):'')}))});
+    S.scripts.forEach(function(d){sel.appendChild(h('option',{value:d.id,text:(d.auto?'First draft · ':'')+String(d.title||d.topic||'Script').slice(0,60)+(d.savedAt?' · '+String(d.savedAt).slice(0,10):'')}))});
     sel.value=keep;
-    if(!RS.restored&&S.scripts.length&&!$('rs-out').firstChild){RS.restored=true;showScript(S.scripts[0],true)}   // reopen the last one worked on
+    var mine=S.scripts.filter(function(d){return!d.auto});   // reopen the last one the team worked on, not an overnight draft
+    if(!RS.restored&&mine.length&&!$('rs-out').firstChild){RS.restored=true;showScript(mine[0],true)}
   }
   $('rs-saved').addEventListener('change',function(){
     var d=S.scripts.filter(function(x){return x.id===this.value},this)[0];if(!d)return;
@@ -1541,16 +1586,8 @@ var A=(function(){
       .then(function(){btn.disabled=false});
   }
   // The voice every script is written in, with one good and one bad example (examples show tone only, never facts to reuse).
-  var SCRIPT_VOICE='You write Instagram content (reels, carousels, posts, story series) for Kisan Desk, which shares information from Madhya Pradesh’s agriculture and rural development department with farmers. The content is informative, factual and educational. '
-    +'Voice: a trusted agriculture officer talking to farmers: spoken everyday Hindi, respectful (आप), using the English farm words farmers themselves use (hybrid, combine, spray, seed treatment) rather than formal Hindi. Start directly with the point, no greeting. '
-    +'Be specific and current, not generic: use the exact scheme names, dates, amounts, places and steps given. Scheme facts (dates, amounts, eligibility, rules) only from the team points, the pasted script and the data given; never invent or guess them, and never promise outcomes. Farming know-how may come from established agronomy, but list every specific number you add (doses, speeds, days, percentages) under CHECK for an expert to confirm. If something needed is missing, list it under CHECK instead of making it up. Use every team point, with its numbers exactly as given. '
-    +'Shape: hook, then body, then call to action, flowing naturally into each other so nothing feels forced.\n'
-    +'What makes our strongest reels work (principles to apply, not wording to copy):\n'
-    +'- The hook is a question farmers have wondered about, a surprising "why", or a costly mistake, in one breath.\n'
-    +'- One topic. Each line answers the last question and raises the next, so the viewer keeps watching; the answer comes in steps, not all at once.\n'
-    +'- Explain why the practice works, not only what to do; a farmer who understands the reason remembers it and passes it on.\n'
-    +'- Give at least one concrete step, setting or check the farmer can act on. That is what people save, and Instagram shows saved and shared posts to more people.\n'
-    +'- End with a line that sums it up or turns it around memorably, then a natural ask to save it or share it with a farmer who needs it.\n\n';
+  /* the core brief for every script: page/brief.txt, shared with the overnight drafts on the server (build.py puts it here) */
+  var SCRIPT_VOICE="You write Instagram content (reels, carousels, posts, story series) for Kisan Desk, which shares information from Madhya Pradesh’s agriculture and rural development department with farmers. The content is informative, factual and educational. Voice: a trusted agriculture officer talking to farmers: spoken everyday Hindi, respectful (आप), using the English farm words farmers themselves use (hybrid, combine, spray, seed treatment) rather than formal Hindi. Start directly with the point, no greeting. Be specific and current, not generic: use the exact scheme names, dates, amounts, places and steps given. Scheme facts (dates, amounts, eligibility, rules) only from the team points, the pasted script and the data given; never invent or guess them, and never promise outcomes. Farming know-how may come from established agronomy, but list every specific number you add (doses, speeds, days, percentages) under CHECK for an expert to confirm. If something needed is missing, list it under CHECK instead of making it up. Use every team point, with its numbers exactly as given. Shape: hook, then body, then call to action, flowing naturally into each other so nothing feels forced.\nWhat makes our strongest reels work (principles to apply, not wording to copy):\n- The hook is a question farmers have wondered about, a surprising \"why\", or a costly mistake, in one breath.\n- One topic. Each line answers the last question and raises the next, so the viewer keeps watching; the answer comes in steps, not all at once.\n- Explain why the practice works, not only what to do; a farmer who understands the reason remembers it and passes it on.\n- Give at least one concrete step, setting or check the farmer can act on. That is what people save, and Instagram shows saved and shared posts to more people.\n- End with a line that sums it up or turns it around memorably, then a natural ask to save it or share it with a farmer who needs it.\n\n";
   var HOOKS={auto:'whatever opening fits this topic best',urgency:'the date or time left, right away',question:'the question farmers ask about this',
     mistake:'a common mistake and what it costs',number:'one striking number or fact',compare:'an everyday comparison, only if it makes the point clearer'};
   /* "Write about this" on the Searches tab: a new script on that topic, the searches as the note to the writer */
@@ -1985,6 +2022,8 @@ var A=(function(){
     db.doc('meta/own').onSnapshot(function(s){S.own=s.exists?s.data():null;render()},function(){});
     db.doc('meta/serp').onSnapshot(function(s){S.serp=s.exists?s.data():null;render()},function(){});
     db.doc('meta/run').onSnapshot(function(s){S.run=s.exists?s.data():null;render()},function(){});
+    db.doc('meta/refresh_run').onSnapshot(function(s){S.refreshRun=s.exists?s.data():null;render()},function(){});
+    db.doc('meta/since').onSnapshot(function(s){S.since=s.exists?s.data():null;render()},function(){});
   })();
 })();
 </script>

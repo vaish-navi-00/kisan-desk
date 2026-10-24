@@ -29,8 +29,14 @@ def _set(**kw):
     if d.get("state") == "running":
         store.put("_lock", "refresh", {"t": time.time()})   # keep the lock fresh while the run makes progress
 
-def start():
-    """Starts one run. Two clicks (or two web workers) at once: the database lock lets only one through."""
+AFTER = []   # steps the server adds (first drafts for the calendar); each returns a short note for the status line
+
+def progress(message):
+    _set(message=message)
+
+def start(scheduled=False):
+    """Starts one run. Two clicks (or two web workers) at once: the database lock lets only one through.
+    scheduled: the 9 AM run, which leaves out the paid Google lookup (that stays a Refresh now choice)."""
     if status().get("state") == "running":
         return False
     lock = store.get("_lock", "refresh")
@@ -39,8 +45,8 @@ def start():
     if not store.insert_new("_lock", "refresh", {"t": time.time()}):
         return False
     t = time.time()
-    store.put("meta", "refresh_run", {"state": "running", "t0": t, "beat": t, "started": _now(), "message": "Starting"})
-    threading.Thread(target=_run, daemon=True).start()
+    store.put("meta", "refresh_run", {"state": "running", "t0": t, "beat": t, "started": _now(), "scheduled": scheduled, "message": "Starting"})
+    threading.Thread(target=_run, args=(scheduled,), daemon=True).start()
     return True
 
 def _env():
@@ -68,14 +74,16 @@ def _serp(tmp):
         return "; Google results skipped"
 
 def _press(tmp):
-    """Reads this week's Krishak Doot PDF with Claude, only when it is a PDF we have not read before (the job checks its fingerprint)."""
+    """Reads this week's Krishak Doot PDF with Gemini (or Claude), only when it is a PDF we have not read before (the job
+    checks its fingerprint), so the daily run reads each weekly issue once."""
     _set(message="Reading the weekly Krishak Doot paper (a few minutes)")
     try:
         seen = os.path.join(tmp, "seen.json")
         json.dump({"press": [{"pdf_sha": d["data"].get("pdf_sha", "")} for d in store.all_docs("press")]}, open(seen, "w", encoding="utf-8"))
-        env = dict(_env(), ANTHROPIC_API_KEY=os.environ["ANTHROPIC_API_KEY"])  # only this child gets the key
-        if os.environ.get("PRESS_MODEL"):
-            env["PRESS_MODEL"] = os.environ["PRESS_MODEL"]
+        env = _env()   # only this child gets the AI keys
+        for k in ("GEMINI_API_KEY", "GEMINI_MODEL", "ANTHROPIC_API_KEY", "PRESS_MODEL"):
+            if os.environ.get(k):
+                env[k] = os.environ[k]
         p = subprocess.run([sys.executable, os.path.join(ROOT, "jobs", "press_krishakdoot.py"), "--out", tmp, "--seen", seen],
                            capture_output=True, text=True, timeout=900, env=env, cwd=ROOT)
         files = sorted(glob.glob(os.path.join(tmp, "krishakdoot_*.json")))
@@ -88,9 +96,27 @@ def _press(tmp):
     except Exception:
         return "; Krishak Doot skipped"
 
-def _run():
+def _questions():
+    return {str(i.get("q", "")) for d in store.all_docs("queries") for i in (d["data"].get("items") or [])
+            if isinstance(i, dict) and i.get("kind") == "question" and i.get("q")}
+
+def _before():
+    """What the desk held before this run, to tell the team what is new (meta/since, shown on Home)."""
+    return {"news": {d["id"] for d in store.all_docs("news", None, False, 5000)}, "questions": _questions(),
+            "press": {d["id"] for d in store.all_docs("press")}}
+
+def _since(before):
+    news = [d["data"] for d in store.all_docs("news", None, False, 5000) if d["id"] not in before["news"]]
+    news.sort(key=lambda n: str(n.get("date") or n.get("added") or ""), reverse=True)
+    qs = sorted(_questions() - before["questions"])
+    press = sorted(d["id"] for d in store.all_docs("press") if d["id"] not in before["press"])
+    store.put("meta", "since", {"at": _now(), "news_n": len(news), "questions_n": len(qs), "press": press[:4], "questions": qs[:8],
+                                "news": [{"title": n.get("title", ""), "source": n.get("source", ""), "url": n.get("url", ""), "tag": n.get("tag", "")} for n in news[:8]]})
+
+def _run(scheduled=False):
     try:
         tmp = tempfile.mkdtemp(prefix="kd_")
+        before = _before()
         prev = os.path.join(tmp, "prev.json")
         json.dump({"queries": [d["data"] for d in store.all_docs("queries")]}, open(prev, "w", encoding="utf-8"), ensure_ascii=False)
         cmd = [sys.executable, os.path.join(ROOT, "refresh.py"), "--out", tmp, "--prev", prev,
@@ -119,13 +145,19 @@ def _run():
                 note += "; Krishak Jagat could not be read this time"
         except Exception:
             note += "; Krishak Jagat skipped"
-        if os.environ.get("APIFY_TOKEN"):
+        if os.environ.get("APIFY_TOKEN") and not scheduled:
             note += _serp(tmp)
-        if os.environ.get("ANTHROPIC_API_KEY"):
+        if os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"):
             note += _press(tmp)
         if note.startswith("news: 0 ") and ("searches: 0 " in note or "searches:" not in note):
             _set(state="error", finished=_now(), message="the news and search sources could not be reached from the server, so nothing new was added")
             return
+        _since(before)
+        for step in AFTER:
+            try:
+                note += step() or ""
+            except Exception as e:
+                note += "; a later step failed (%s)" % type(e).__name__
         _set(state="done", finished=_now(), message=note or "Done")
     except Exception as e:
         _set(state="error", finished=_now(), message=("%s: %s" % (type(e).__name__, str(e)))[:200])
