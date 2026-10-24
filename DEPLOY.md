@@ -2,7 +2,7 @@
 
 What you get: one web address anyone with the link can open. Public visitors see news, schemes, searches, topic groups, the content plan and the Farm press tab. Our Instagram numbers, the "Account over time" snapshots, logging posts, Refresh now and the Claude buttons need the team password.
 
-**Refreshing.** Data refreshes when a signed-in team member presses **Refresh now** (Updates tab, a few minutes). Nothing is scheduled: the daily GitHub Actions workflow (`.github/workflows/refresh.yml`) is not on GitHub, because pushing workflow files needs the `workflow` token scope. To schedule it, add that file to the repository yourself and set the secrets in step 4.
+**Refreshing.** Data refreshes when a signed-in team member presses **Refresh now** (Home > Refresh data, a few minutes). Nothing is scheduled: the daily GitHub Actions workflow (`.github/workflows/refresh.yml`) is not on GitHub, because pushing workflow files needs the `workflow` token scope. To schedule it, add that file to the repository yourself and set the secrets in step 4.
 
 Free-plan limits: Render's free web service sleeps after about 15 minutes without visitors, so the first visit after a quiet spell takes up to a minute. Free databases and plans change; check the current terms of Render and Neon.
 

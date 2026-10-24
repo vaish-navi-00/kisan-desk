@@ -31,7 +31,7 @@ Content (a reel, carousel or post) is made on the **Create** tab: Hindi script a
  └───────────────────────────────────────────────────────────────┘
 ```
 
-**When data refreshes.** Only when a signed-in team member presses **Refresh now** on the Updates tab (a few minutes), or when something posts to `/api/refresh` with the import token. **Nothing is scheduled today.** A GitHub Actions workflow for a daily run exists locally (`.github/workflows/refresh.yml`) but is not on GitHub: pushing workflow files needs a token scope that was not granted.
+**When data refreshes.** Only when a signed-in team member presses **Refresh now** (Home > Refresh data, or Research > News & schemes; a few minutes), or when something posts to `/api/refresh` with the import token. **Nothing is scheduled today.** A GitHub Actions workflow for a daily run exists locally (`.github/workflows/refresh.yml`) but is not on GitHub: pushing workflow files needs a token scope that was not granted.
 
 **Deploying.** Every push to `main` on GitHub redeploys Render automatically (about a minute). See [DEPLOY.md](DEPLOY.md).
 
@@ -47,7 +47,7 @@ Content (a reel, carousel or post) is made on the **Create** tab: Hindi script a
 | Google results for top questions | First sites and "People also ask" for about 20 top questions, through Apify (about $0.09 a run) | `APIFY_TOKEN` |
 | Krishak Doot weekly PDF | Headlines and our own summaries, read by Claude Code on request (see Farm press below) | nothing on the server |
 | Our Instagram account | Posts and insights from Meta's official API | `IG_ACCESS_TOKEN` |
-| Other accounts' posts | Logged by hand, or imported from an Apify Instagram reel/post scraper file, on the Compare tab | nothing (Apify runs are separate and costed) |
+| Other accounts' posts | Logged by hand, or imported from an Apify Instagram reel/post scraper file, under Performance > Add posts | nothing (Apify runs are separate and costed) |
 
 **Instagram is never scraped by the server.** Public posts of accounts or hashtags can be pulled only through the `kisan-instagram-scraper` skill (Apify), small and costed, confirmed each run; results go to `instagram_scrape_<date>.json`, never to the database.
 
@@ -55,9 +55,12 @@ The 10 topics: Bhavantar, MSP procurement and e-Uparjan, PM-Kisan, mandi prices,
 
 ## The page, tab by tab
 
-Freshness chips at the top show how old each source is (News, Searches, Our account); a chip turns amber after 2 days.
+Four tabs follow the team's day: **Home** (what to do today), **Create** (make it), **Research** (where facts and ideas come from: Farmer searches, News & schemes, Farm press) and **Performance** (how posts did: Our account, Compare accounts, Add posts). Research and Performance have a row of section buttons at the top; each tab remembers the section last opened. Freshness chips at the top show how old each source is (News, Searches, Our account); a chip turns amber after 2 days, and clicking it opens where that source is updated.
 
-### Today
+### Home
+- **Quick actions:** Write a script, Refine my script, Story series episode, Content calendar, Add a post, Refresh data. Each opens the right place with the cursor in the first field.
+- **Due on the calendar** (team only): today and the next three days, with Write this.
+- **Farmers are asking:** the three biggest groups of searched questions, with Write about this.
 - **MP news now.** The newest MP farm headlines, Dainik Bhaskar first within a day.
 - **Deadlines to post about.** Schemes with a deadline, soonest first, with the action a farmer must take. Always check the official notice before posting.
 
@@ -73,12 +76,12 @@ The content writer (AI, team sign-in). The content speaks for Madhya Pradesh's a
 - **What the brief asks for:** principles taken from the team's best-performing reels (a hook that is a question farmers wonder about, a surprising why or a costly mistake; one topic; each line answering the last and raising the next; the why behind the practice; at least one concrete step worth saving; a closing line that sums it up), applied as principles rather than wording to copy. Scheme facts come only from the team's points and the desk's data; farming numbers the AI adds go under "check before posting".
 - **Team style notes:** the AI gets a short fixed brief plus these notes as its system message. Ticking "Remember this for future scripts" under Revise stores that feedback (private `feedback` collection); "Suggest updated notes" turns new feedback into at most 10 general notes, shown against the current ones, and nothing changes until someone presses Apply (each version kept in the private `style` collection; Restore brings back an earlier one).
 
-### Updates
+### Research: News & schemes
 - **Refresh data.** The **Refresh now** button (team sign-in) and its live status.
 - **Schemes.** Status and deadline; open schemes first, closed ones after.
 - **News.** Tagged (procurement, scheme, inputs, pest, weather, market, other) and filterable; **new** marks items added in the last day.
 
-### Searches
+### Research: Farmer searches
 - What people in MP type into Google and YouTube, filterable by topic, questions only, source (in both Google and YouTube is a stronger signal) and text.
 - **Topic groups.** Each topic's searches in intent clusters, with demand and, for the top 40 groups, YouTube evidence (videos, median views, Shorts vs longer).
 - **Content plan.** Every group placed in Quick win / Keep going / Fill-in / Skip for now by relative demand (100 = the biggest group) and whether we posted on it lately, plus a 4-week calendar. Demand only: deadlines do not move a group up.
@@ -86,8 +89,8 @@ The content writer (AI, team sign-in). The content speaks for Madhya Pradesh's a
 - **Write about this** (per group) opens the Create tab with the group's top question as the topic and its searches as the note to the writer. **Write brief** (AI, per group) writes a content brief.
 - Autocomplete shows *what people type*, not *how many*.
 
-### Compare
-Our account against other MP accounts, from posts **logged by hand** or **imported from an Apify file**.
+### Performance: Compare accounts and Add posts
+Our account against other MP accounts, from posts **logged by hand** or **imported from an Apify file**. Adding posts (Import an Apify file, Log a post, Logged posts) has its own section, **Add posts**.
 - **Import an Apify file** (team sign-in): pick the JSON from Apify's Instagram reel or post scraper, type each account's followers from its profile, tick "This is our account" where it applies, and Import. Each post becomes a logged post (`ap-<code>`, plays count as views). Importing the same posts again updates their numbers and keeps tags added on the page. Commenters, tagged people, owner names and media links are not saved. Captions that ask to "comment a word" are flagged automatically.
 - **By account**: posts, followers, median views, views per follower (the fair comparison between big and small accounts), likes and comments per view, and how many posts ask to comment a word.
 - **Performance index**: views divided by that account's median views, so big and small accounts compare fairly.
@@ -96,10 +99,10 @@ Our account against other MP accounts, from posts **logged by hand** or **import
 - **Log a post**, with **Auto-tag with Claude** from the caption (check the tags before saving).
 - Sample sizes everywhere; results are marked early below 10 posts per side.
 
-### Farm press
+### Research: Farm press
 Krishak Doot weekly issues: topic counts (ads left out) and the items, by issue. Counts are what the paper prints, not what farmers need.
 
-### Our account (team sign-in)
+### Performance: Our account (team sign-in)
 - **KPIs**: followers, median reach, share of reach from non-followers, shares and saves per reach, skip rate, watch time.
 - **What the numbers say**: rule-of-thumb findings, each with the number of posts behind it.
 - **Topics people want vs what we posted**: gap, quiet or covered per topic.
@@ -112,7 +115,7 @@ Krishak Doot weekly issues: topic counts (ads left out) and the items, by issue.
 ## Claude
 
 - **AI buttons on the page** (content writer, briefs, explain, diagnose, tagging) go through the server, only for signed-in team members. **Order:** Sarvam AI first when `SARVAM_API_KEY` is set (`SARVAM_MODEL`, default sarvam-105b, reasoning off unless `SARVAM_REASONING` is set; made for Indian languages), then Gemini, then Claude; when one fails or is out of credits the next answers, and each script shows "Written with …". **Voice:** Sarvam Bulbul first (`SARVAM_TTS_MODEL` default bulbul:v3, `SARVAM_VOICE` default shubh, `SARVAM_PACE` default 1.1), then Gemini's voice; the player shows which. With `GEMINI_API_KEY` set on Render they use Google Gemini (free tier; `GEMINI_MODEL`, default gemini-2.5-flash; the key is sent in a header, never in a URL). Otherwise `ANTHROPIC_API_KEY` uses Claude (`CLAUDE_MODEL`, `CLAUDE_MODEL_QUICK`). Without either, the buttons are greyed out. At most `SAMPLE_DAILY_LIMIT` calls a day (default 150). On Gemini's free tier Google may use prompts to improve its models, so only public farm information is sent.
-- **Hashtags** are not invented by the AI: they are ranked from posts logged or imported on the Compare tab (`A.hashtagStats`: posts, accounts, median performance index, tags with 3+ posts), so they get better as more Apify files are imported.
+- **Hashtags** are not invented by the AI: they are ranked from posts logged or imported under Performance > Add posts (`A.hashtagStats`: posts, accounts, median performance index, tags with 3+ posts), so they get better as more Apify files are imported.
 - **Without an API key**, Claude Code does the work and pushes the result (steps in CLAUDE.md):
   - "read this week's Krishak Doot" writes `data/press/krishakdoot_<date>.json`;
   - a scheme change (an extended deadline, a new status) found in an official notice goes in `data/schemes/schemes_<date>.json` as `{"schemes": {"<id>": {changed fields}}}`; each entry is merged into the stored scheme once, a changed entry is applied again, and an update for a scheme the desk does not have needs a `name`. The page cannot edit schemes;

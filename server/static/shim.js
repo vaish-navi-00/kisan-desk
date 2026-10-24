@@ -59,7 +59,7 @@
     return Promise.resolve(null)}};
   window.__kdReady=fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){admin=!!j.admin;claudeOn=!!j.claude}).catch(function(){});
   setInterval(pump,pollMs);document.addEventListener('visibilitychange',function(){if(!document.hidden)pump()});
-  /* Refresh now button (Updates tab) */
+  /* Refresh now button (Research > News & schemes) */
   /* '2026-10-14T17:17+05:30' -> '14 Oct 2026, 5:17 pm IST' */
   function when(iso){
     var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso||''));if(!m)return String(iso||'');

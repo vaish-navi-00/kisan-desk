@@ -21,11 +21,11 @@ try:
         p.goto("http://127.0.0.1:8765/"); p.wait_for_timeout(1500)
         cnt = lambda s: len(p.query_selector_all(s))
         out["public_news"] = cnt("#news .row-link, #news details, #news article")
-        p.click("#tab-press"); p.wait_for_timeout(300); out["public_press_items"] = cnt("#press-list .row-link")
-        p.click("#tab-own"); p.wait_for_timeout(300); out["public_own_kpis"] = p.inner_text("#own-kpis")[:80]; out["public_add_disabled"] = p.is_disabled("#btn-add") if p.query_selector("#btn-add") else None
+        p.evaluate("__kdTab('press')"); p.wait_for_timeout(300); out["public_press_items"] = cnt("#press-list .row-link")
+        p.evaluate("__kdTab('own')"); p.wait_for_timeout(300); out["public_own_kpis"] = p.inner_text("#own-kpis")[:80]; out["public_add_disabled"] = p.is_disabled("#btn-add") if p.query_selector("#btn-add") else None
         out["signin_btn"] = p.inner_text("body").count("Team sign-in")
         p.once("dialog", lambda d: d.accept("pw-test-1234")); p.click("text=Team sign-in"); p.wait_for_timeout(1500)
-        p.click("#tab-own"); p.wait_for_timeout(500); out["admin_own_kpis"] = p.inner_text("#own-kpis")[:80]; out["admin_snap_rows"] = cnt("#acct-table tbody tr")
+        p.evaluate("__kdTab('own')"); p.wait_for_timeout(500); out["admin_own_kpis"] = p.inner_text("#own-kpis")[:80]; out["admin_snap_rows"] = cnt("#acct-table tbody tr")
         p.fill("#acct-followers", "900"); p.click("#acct-save"); p.wait_for_timeout(800); out["save"] = p.inner_text("#acct-status")
         out["snap_rows_after"] = cnt("#acct-table tbody tr")
         b.close()

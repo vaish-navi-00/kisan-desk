@@ -108,6 +108,12 @@ h1{display:flex;align-items:center;gap:10px;font-size:1.9rem;letter-spacing:-.02
 .runchip{border-radius:99px;padding:6px 12px}
 nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:0;padding:8px 0;gap:4px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 nav.tabs::-webkit-scrollbar{display:none}
+nav.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+nav.subtabs button{font:inherit;font-size:.88rem;font-weight:600;background:none;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+nav.subtabs button:hover{color:var(--ink);border-color:var(--accent)}
+nav.subtabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.fresh button.pill{font:inherit;cursor:pointer;border:0}
 nav.tabs button{white-space:nowrap;border:0;border-radius:99px;padding:8px 16px;font-size:.92rem;font-weight:600;display:inline-flex;align-items:baseline;gap:6px;transition:background .2s var(--ease),color .2s var(--ease)}
 nav.tabs button small{font-size:.72rem;font-weight:500;opacity:.65}
 nav.tabs button:hover{background:var(--soft);color:var(--ink)}
@@ -180,6 +186,7 @@ button.pillar small{color:var(--muted)}
 .big-q{font-size:1.1rem;font-weight:700}
 .idea .hook{font-size:1.05rem}
 @media (max-width:600px){.pillars{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){nav.tabs{gap:2px}nav.tabs button{padding:8px 6px;font-size:.86rem;flex:1 1 auto;justify-content:center}nav.tabs button small{display:none}}
 </style>
 
 <div class="wrap">
@@ -194,24 +201,37 @@ button.pillar small{color:var(--muted)}
   <div class="fresh" id="fresh" aria-label="How fresh each data source is"></div>
 
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" id="tab-today" aria-selected="true" data-tab="today">Today<small lang="hi">आज</small></button>
+    <button role="tab" id="tab-today" aria-selected="true" data-tab="today">Home<small lang="hi">आज</small></button>
     <button role="tab" id="tab-create" aria-selected="false" data-tab="create">Create<small lang="hi">बनाएं</small></button>
-    <button role="tab" id="tab-updates" aria-selected="false" data-tab="updates">Updates<small lang="hi">समाचार</small></button>
-    <button role="tab" id="tab-searches" aria-selected="false" data-tab="searches">Searches<small lang="hi">खोज</small></button>
-    <button role="tab" id="tab-compare" aria-selected="false" data-tab="compare">Compare<small lang="hi">तुलना</small></button>
-    <button role="tab" id="tab-press" aria-selected="false" data-tab="press">Farm press<small lang="hi">प्रेस</small></button>
-    <button role="tab" id="tab-own" aria-selected="false" data-tab="own">Our account<small lang="hi">हमारा</small></button>
+    <button role="tab" id="tab-research" aria-selected="false" data-tab="research">Research<small lang="hi">जानकारी</small></button>
+    <button role="tab" id="tab-performance" aria-selected="false" data-tab="performance">Performance<small lang="hi">प्रदर्शन</small></button>
   </nav>
 
   <section class="tab" id="pane-today" role="tabpanel" aria-labelledby="tab-today">
+    <div class="actions" id="home-actions" aria-label="Quick actions">
+      <button class="btn primary" type="button" data-go="write">Write a script</button>
+      <button class="btn" type="button" data-go="refine">Refine my script</button>
+      <button class="btn" type="button" data-go="series">Story series episode</button>
+      <button class="btn" type="button" data-go="calendar">Content calendar</button>
+      <button class="btn" type="button" data-go="log">Add a post</button>
+      <button class="btn" type="button" data-go="refresh">Refresh data</button>
+    </div>
     <div class="cmp" id="snap" aria-label="Snapshot"></div>
-    <div class="panel" data-fold="open">
-      <div class="panel-head"><h2>MP news now</h2><p class="hint" id="tr-hint"></p></div>
-      <div class="strip" id="trends"></div>
+    <div class="panel" data-fold="open" id="home-cal-panel">
+      <div class="panel-head"><h2>Due on the calendar</h2><p class="hint">Today and the next three days from the team's plan. Write this opens the writer with the topic filled in.</p></div>
+      <div id="home-cal"></div>
     </div>
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>Deadlines to post about</h2><p class="hint" id="dl-hint"></p></div>
       <div class="strip" id="deadlines"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Farmers are asking</h2><p class="hint">The biggest groups of questions people type into Google and YouTube.</p></div>
+      <div id="home-asks"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>MP news now</h2><p class="hint" id="tr-hint"></p></div>
+      <div class="strip" id="trends"></div>
     </div>
   </section>
 
@@ -265,22 +285,13 @@ button.pillar small{color:var(--muted)}
     </div>
   </section>
 
-  <section class="tab" id="pane-updates" role="tabpanel" aria-labelledby="tab-updates" hidden>
-    <div class="panel" data-fold="closed">
-      <div class="panel-head"><h2>Refresh data</h2><p class="hint">Run <code>refresh.py</code> on your computer, then drop the JSON file here. It updates news, searches and (if you used <code>--ig</code>) our Instagram numbers.</p></div>
-      <div class="row"><input type="file" id="imp-file" accept=".json,application/json" aria-label="Refresh file"><button class="btn primary" id="btn-imp" type="button" disabled>Import</button><span class="note" id="imp-status" role="status"></span></div>
-    </div>
-    <div class="panel" data-fold="open">
-      <div class="panel-head"><h2>Schemes</h2><p class="hint">Dates come from the sources linked in each row. Check the official notice before posting.</p></div>
-      <div class="list" id="schemes"></div>
-    </div>
-    <div class="panel" data-fold="open">
-      <div class="panel-head"><h2>News</h2></div>
-      <div class="list" id="news"></div>
-    </div>
-  </section>
-
-  <section class="tab" id="pane-searches" role="tabpanel" aria-labelledby="tab-searches" hidden>
+  <section class="tab" id="pane-research" role="tabpanel" aria-labelledby="tab-research" hidden>
+    <nav class="subtabs" aria-label="Research">
+      <button type="button" id="tab-searches" data-tab="searches" aria-selected="true">Farmer searches</button>
+      <button type="button" id="tab-updates" data-tab="updates" aria-selected="false">News &amp; schemes</button>
+      <button type="button" id="tab-press" data-tab="press" aria-selected="false">Farm press</button>
+    </nav>
+    <div class="sub" id="pane-searches">
     <div class="panel">
       <div class="panel-head"><h2>What farmers want to know</h2><p class="hint keep" id="cl-meta"></p></div>
       <p class="hint">Searches are grouped by what the farmer wants to do (register, check status, price, when money comes). Search words are shown as people type them, in Hindi and Hinglish. Demand is relative, not a search volume.</p>
@@ -313,9 +324,22 @@ button.pillar small{color:var(--muted)}
       <div class="panel"><h2>Queries</h2><div class="tbl"><table id="q-table"></table></div><div class="row"><button class="btn" id="q-more" type="button" hidden>Show more</button></div></div>
     </div>
     </div>
-  </section>
-
-  <section class="tab" id="pane-press" role="tabpanel" aria-labelledby="tab-press" hidden>
+  </div>
+    <div class="sub" id="pane-updates" hidden>
+    <div class="panel" data-fold="closed">
+      <div class="panel-head"><h2>Refresh data</h2><p class="hint">Run <code>refresh.py</code> on your computer, then drop the JSON file here. It updates news, searches and (if you used <code>--ig</code>) our Instagram numbers.</p></div>
+      <div class="row"><input type="file" id="imp-file" accept=".json,application/json" aria-label="Refresh file"><button class="btn primary" id="btn-imp" type="button" disabled>Import</button><span class="note" id="imp-status" role="status"></span></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>Schemes</h2><p class="hint">Dates come from the sources linked in each row. Check the official notice before posting.</p></div>
+      <div class="list" id="schemes"></div>
+    </div>
+    <div class="panel" data-fold="open">
+      <div class="panel-head"><h2>News</h2></div>
+      <div class="list" id="news"></div>
+    </div>
+  </div>
+    <div class="sub" id="pane-press" hidden>
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>Krishak Jagat: latest headlines</h2><p class="hint keep" id="jagat-hint"></p></div>
       <div class="list" id="jagat-list"></div>
@@ -332,9 +356,20 @@ button.pillar small{color:var(--muted)}
       <div class="panel-head"><h2>Items in this issue</h2><div class="row"><select id="press-type" aria-label="Item type"><option value="editorial">News, advice and events</option><option value="all">Everything including ads</option></select><select id="press-topic" aria-label="Topic"></select></div></div>
       <div class="list" id="press-list"></div>
     </div>
+  </div>
   </section>
 
-  <section class="tab" id="pane-own" role="tabpanel" aria-labelledby="tab-own" hidden>
+  
+
+  
+
+  <section class="tab" id="pane-performance" role="tabpanel" aria-labelledby="tab-performance" hidden>
+    <nav class="subtabs" aria-label="Performance">
+      <button type="button" id="tab-own" data-tab="own" aria-selected="true">Our account</button>
+      <button type="button" id="tab-compare" data-tab="compare" aria-selected="false">Compare accounts</button>
+      <button type="button" id="tab-add" data-tab="add" aria-selected="false">Add posts</button>
+    </nav>
+    <div class="sub" id="pane-own">
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>Our Instagram account</h2><p class="hint keep" id="own-hint"></p></div>
       <div class="cmp" id="own-kpis"></div>
@@ -370,7 +405,7 @@ button.pillar small{color:var(--muted)}
       </div>
       <div class="panel" data-fold="closed">
         <div class="panel-head"><h2>Tag our posts</h2><button class="btn" id="btn-tagown" type="button" hidden>Tag untagged posts</button></div>
-        <p class="hint">Fills who is on screen, hook type and feeling from captions, so they count in the patterns on the Compare tab. Existing tags are never overwritten.</p>
+        <p class="hint">Fills who is on screen, hook type and feeling from captions, so they count in the patterns under Performance, Compare accounts. Existing tags are never overwritten.</p>
         <p class="note" id="tagown-status" role="status"></p>
       </div>
     </div>
@@ -378,9 +413,8 @@ button.pillar small{color:var(--muted)}
       <div class="panel-head"><h2>Our posts</h2></div>
       <div class="tbl"><table id="own-table"></table></div>
     </div>
-  </section>
-
-  <section class="tab" id="pane-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+  </div>
+    <div class="sub" id="pane-compare" hidden>
     <div class="panel" data-fold="open">
       <div class="panel-head"><h2>Our account vs others</h2><p class="hint keep" id="cmp-hint"></p></div>
       <div class="cmp" id="cmp-kpis"></div>
@@ -415,7 +449,9 @@ button.pillar small{color:var(--muted)}
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Audio by median views</h2></div><div class="bars" id="by-audio"></div></div>
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Top posts by views</h2></div><div class="bars" id="by-hook"></div></div>
     </div>
-    <div class="panel" data-fold="closed">
+    </div>
+    <div class="sub" id="pane-add" hidden>
+      <p class="note">Posts added here (an Apify file of public posts, or one logged by hand) feed Compare accounts, the hashtag list in Create, and Our account.</p><div class="panel" data-fold="closed">
       <div class="panel-head"><h2>Import an Apify file</h2><p class="hint">A JSON file from Apify's Instagram reel or post scraper. Each post is added as a logged post, or, if it is already here, its numbers are updated and your tags are kept. Commenters, tagged people and video links are not saved. Team sign-in needed.</p></div>
       <div class="row"><input type="file" id="ap-file" accept=".json,application/json" aria-label="Apify file"><span class="note" id="ap-status" role="status"></span></div>
       <div id="ap-accounts"></div>
@@ -464,7 +500,10 @@ button.pillar small{color:var(--muted)}
       <div class="panel-head"><h2>Logged posts</h2><p class="hint keep" id="log-hint"></p></div>
       <div class="tbl"><table id="reel-table"></table></div>
     </div>
+  </div>
   </section>
+
+  
   <p class="err" id="load-err" hidden></p>
 </div>
 
@@ -525,17 +564,43 @@ button.pillar small{color:var(--muted)}
   });
 
   /* ---------- tabs ---------- */
+  /* Four tabs; Research and Performance have sections inside. Old section names still work (setTab('press')). */
+  var TABS=['today','create','research','performance'],SUBS={research:['searches','updates','press'],performance:['own','compare','add']};
+  var PARENT={searches:'research',updates:'research',press:'research',own:'performance',compare:'performance',add:'performance'},lastSub={research:'searches',performance:'own'};
   function setTab(t){
-    S.tab=t;
-    ['today','create','updates','searches','compare','press','own'].forEach(function(k){
-      $('pane-'+k).hidden=k!==t;
-      $('tab-'+k).setAttribute('aria-selected',String(k===t));
-    });
-    try{localStorage.setItem('radar-tab',t)}catch(e){}
+    var sub=null;if(PARENT[t]){sub=t;t=PARENT[t]}
+    if(TABS.indexOf(t)<0)return;
+    if(SUBS[t]){sub=sub||lastSub[t];lastSub[t]=sub;SUBS[t].forEach(function(k){$('pane-'+k).hidden=k!==sub;$('tab-'+k).setAttribute('aria-selected',String(k===sub))})}
+    var moved=S.tab!==t;S.tab=t;
+    TABS.forEach(function(k){$('pane-'+k).hidden=k!==t;$('tab-'+k).setAttribute('aria-selected',String(k===t))});
+    if(moved){var nav=document.querySelector('nav.tabs');if(nav&&nav.getBoundingClientRect().top<0)nav.scrollIntoView()}
+    try{localStorage.setItem('radar-tab',sub||t)}catch(e){}
   }
-  document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.tab)})});
-  try{var saved=localStorage.getItem('radar-tab');if(saved==='create'||saved==='updates'||saved==='searches'||saved==='compare'||saved==='press'||saved==='own')setTab(saved)}catch(e){}
-
+  window.__kdTab=setTab;   // for the UI tests
+  document.querySelectorAll('nav.tabs button,nav.subtabs button').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.tab)})});
+  try{var saved=localStorage.getItem('radar-tab');if(saved&&saved!=='today'&&(TABS.indexOf(saved)>=0||PARENT[saved]))setTab(saved)}catch(e){}
+  /* open a folded panel and bring it into view (quick actions, freshness chips) */
+  function showPanel(el){
+    var pn=el&&el.closest('.panel[data-fold]');
+    if(pn&&pn.dataset.open!=='1'){pn.dataset.open='1';var hd=pn.querySelector('.panel-head');if(hd)hd.setAttribute('aria-expanded','true')}
+    if(el)setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'})},30);
+  }
+  function startCreate(mode,fmt){
+    setTab('create');
+    var r=document.querySelector('input[name=rs-mode][value='+mode+']');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}
+    if(fmt){$('rs-format').value=fmt;fmtShown()}
+    var f=mode==='refine'?$('rs-paste'):fmt==='series'?$('rs-series-name'):$('rs-topic');showPanel(f);f.focus({preventScroll:true});
+  }
+  $('home-actions').addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-go]');if(!b)return;
+    var g=b.dataset.go;
+    if(g==='write')startCreate('write','reel');
+    else if(g==='refine')startCreate('refine','reel');
+    else if(g==='series')startCreate('write','series');
+    else if(g==='calendar'){setTab('create');showPanel($('cal-list'))}
+    else if(g==='log'){setTab('add');showPanel($('pane-add').querySelector('.panel'))}
+    else if(g==='refresh'){setTab('updates');showPanel($('pane-updates').querySelector('.panel .row'))}
+  });
 
   /* ---------- render: today ---------- */
   function renderDeadlines(){
@@ -692,7 +757,7 @@ button.pillar small{color:var(--muted)}
     var qwTop=Object.keys(qw).sort(function(a,b){return qw[b]-qw[a]}).slice(0,4).map(function(w){return w+' ('+qw[w]+')'});
     $('q-qw').textContent=qwTop.length?'Most common question words: '+qwTop.join(', ')+'.':'';
     bars('q-terms',Object.keys(cnt).filter(function(w){return cnt[w]>=2}).map(function(w){return{name:w,value:cnt[w],n:cnt[w],label:String(cnt[w])+' queries'}}).sort(function(a,b){return b.value-a.value}).slice(0,12),
-      S.queries.length?'Nothing matches these filters.':'No search data yet. Press Refresh now on the Updates tab.');
+      S.queries.length?'Nothing matches these filters.':'No search data yet. Press Refresh now under Research, News & schemes.');
     tableOf('q-table',[{t:'Query'},{t:'Type'},{t:'Seen in'},{t:'Rank',num:1},{t:'Days seen',num:1}],
       list.slice(0,qShown).map(function(it){return[h('span',{},it.q,it.isNew?h('span',{class:'pill warn',text:'new',style:'margin-left:6px'}):null),h('span',{},it.kind==='question'?'question':'search',it.near?h('span',{class:'note',text:' · near '+labelOf(it.near)}):null),arr(it.src).map(function(s){return s==='youtube'?'YouTube':'Google'}).join(' + '),it.rank,it.days]}),
       S.queries.length?'Nothing matches these filters.':'No search data yet.');
@@ -738,10 +803,23 @@ button.pillar small{color:var(--muted)}
     var fresh=S.news.filter(function(n){return n.added&&dayDiff(n.added)>=-1}).length;
     kpi('New news',String(fresh),'items added in the last day');
   }
+  function askNote(c){return 'Answer what people search: '+[c.primary].concat(arr(c.support).slice(0,6)).join(' | ')+'. Where the scheme data does not answer it, say what to check.'}
+  function renderHomeAsks(){
+    var box=$('home-asks');clear(box);var all=[];
+    S.clusters.forEach(function(pl){arr2(pl.clusters).forEach(function(c){all.push({pl:pl,c:c})})});
+    all.sort(function(a,b){return num(b.c.demand)-num(a.c.demand)});
+    if(!all.length){box.appendChild(h('p',{class:'empty',text:'No search data yet. Refresh data fills this in.'}));return}
+    all.slice(0,3).forEach(function(x){
+      box.appendChild(h('div',{class:'row',style:'border-bottom:1px solid var(--line);padding:6px 0;align-items:center'},
+        h('span',{style:'flex:1;min-width:160px'},h('b',{lang:'hi',text:x.c.primary}),h('br'),h('small',{class:'note',text:x.pl.label_en+' · '+x.c.label_en+' · '+num(x.c.n)+' searches'})),
+        h('button',{class:'btn',type:'button',text:'Write about this',onclick:function(){openCreate(x.c.primary,askNote(x.c))}})));
+    });
+    box.appendChild(h('div',{class:'row'},h('button',{class:'btn',type:'button',text:'All farmer searches',onclick:function(){setTab('searches')}})));
+  }
   function renderPillars(){
     var P=$('pillars'),C=$('clusters');clear(P);clear(C);
     var cl=S.clusters.slice();
-    if(!cl.length){$('cl-meta').textContent='';P.appendChild(h('p',{class:'empty',text:'No grouped searches yet. Import a refresh file on the Updates tab.'}));return}
+    if(!cl.length){$('cl-meta').textContent='';P.appendChild(h('p',{class:'empty',text:'No grouped searches yet. Import a refresh file under Research, News & schemes.'}));return}
     var cm=covMap(),upd=cl.map(function(x){return x.updated||''}).sort().pop();
     $('cl-meta').textContent=upd?'Collected '+upd:'';
     var O={gap:0,quiet:1,covered:2};
@@ -756,8 +834,8 @@ button.pillar small{color:var(--muted)}
     var cur=cl.filter(function(x){return x.topic===S.pillar})[0],st=cm[cur.topic]?cm[cur.topic].status:'quiet';
     cur.clusters.forEach(function(c,idx){
       var pr=prio(c,st);
-      var btn=h('button',{class:'btn primary',type:'button',text:'Write about this',title:'Opens the Create tab with this topic and its searches filled in',onclick:function(){
-        openCreate(c.primary,'Answer what people search: '+[c.primary].concat(c.support.slice(0,6)).join(' | ')+'. Where the scheme data does not answer it, say what to check.')}});
+      var btn=h('button',{class:'btn primary',type:'button',text:'Write about this',title:'Opens Create with this topic and its searches filled in',onclick:function(){
+        openCreate(c.primary,askNote(c))}});
       var bBtn=h('button',{class:'btn',type:'button',text:'Write brief',hidden:!sample}),bOut=h('div',{class:'readout',role:'status'});
       bBtn.addEventListener('click',function(){briefFor(cur,c,bBtn,bOut)});
       var bar=h('i');bar.style.width=Math.max(3,num(c.demand100))+'%';
@@ -824,7 +902,7 @@ button.pillar small{color:var(--muted)}
       var chip=$('runchip');clear(chip);
       chip.appendChild(document.createTextNode('Last refresh: '));
       chip.appendChild(h('b',{text:run&&run.at?run.at+(run.status?' · '+run.status:''):'none yet'}));
-      [renderSavedScripts,renderStyle,renderCalendar,renderSeriesPick,renderFresh,renderTrends,renderDeadlines,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
+      [renderSavedScripts,renderStyle,renderCalendar,renderHomeCal,renderHomeAsks,renderSeriesPick,renderFresh,renderTrends,renderDeadlines,renderSchemes,renderNews,renderQueries,renderSerp,renderPillars,renderPlan,renderSnap,renderCompare,renderAcct,renderJagat,renderPress,renderOwn]
         .forEach(function(f){try{f()}catch(err){console.error(f.name,err)}});  // one failing panel must not blank the rest
     });
   }
@@ -996,6 +1074,14 @@ button.pillar small{color:var(--muted)}
       h('span',{style:'flex:1;min-width:160px',text:e.topic}),
       keys.length?keys.map(function(k){return h('span',{class:'pill'+(fm[k]==='done'?' done':''),text:CAL_FMT[k]+(fm[k]==='done'?' ✓ made':' planned')})}):h('span',{class:'pill',text:'format not set'}),
       h('button',{class:'btn',type:'button',text:'Write this',onclick:function(){openCreate(e.topic,'',next)}}));
+  }
+  function renderHomeCal(){
+    var pn=$('home-cal-panel'),box=$('home-cal');clear(box);
+    pn.hidden=S.canWrite===false||!S.calendar.length&&!S.canWrite;   // the calendar is team-only
+    var due=S.calendar.filter(function(e){var d=dayDiff(e.date);return d>=0&&d<=3}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+    if(due.length)due.forEach(function(e){box.appendChild(calRow(e))});
+    else box.appendChild(h('p',{class:'note',text:S.calendar.length?'Nothing on the calendar for the next three days.':'No calendar yet.'}));
+    box.appendChild(h('div',{class:'row'},h('button',{class:'btn',type:'button',text:S.calendar.length?'Full calendar':'Import the calendar',onclick:function(){setTab('create');showPanel($('cal-list'))}})));
   }
   function renderCalendar(){
     var box=$('cal-list');clear(box);
@@ -1200,7 +1286,7 @@ button.pillar small{color:var(--muted)}
       h('details',{class:'acc'},h('summary',{},'English version'),h('pre',{style:'white-space:pre-wrap',text:(function(){var se=String(doc.script_en||''),he=String(doc.hook_en||'').trim();return he&&se.trim().indexOf(he)!==0?he+'\n\n'+se:se})()})),
       h('div',{class:'tags'},arr2(doc.tags).map(function(k){return h('span',{class:'tag',title:k.n+' posts, '+k.accounts+' accounts, median performance '+num(k.medIdx).toFixed(2),text:k.tag+' ('+k.n+' posts, '+num(k.medIdx).toFixed(1)+'×)'})}),
         arr2(doc.topic_tags).map(function(t){return h('span',{class:'tag',title:'Suggested for the topic; not measured yet',text:t+' (not measured)'})})),
-      doc.measured===false?h('p',{class:'note',text:'No measured hashtags yet: import Apify files on the Compare tab (tags need 3+ posts).'}):null,
+      doc.measured===false?h('p',{class:'note',text:'No measured hashtags yet: import Apify files under Performance, Add posts (tags need 3+ posts).'}):null,
       arr2(doc.check).length?h('div',{},h('b',{text:'Check before posting'}),h('ul',{},arr2(doc.check).map(function(c){return h('li',{text:String(c)})}))):null,
       h('div',{class:'row'},copy,isReelDoc(doc)?natural:null),audioBox));
     sync();
@@ -1384,7 +1470,8 @@ button.pillar small{color:var(--muted)}
     var newest=function(l,f){var m='';l.forEach(function(x){var v=String(x[f]||'');if(v>m)m=v});return m};
     var items=[['News',newest(S.news,'added')||newest(S.news,'date')],['Searches',newest(S.queries,'updated')],['Our account',S.own&&S.own.fetched]];
     if(S.serp)items.push(['Google results',S.serp.date]);
-    items.forEach(function(it){var a=ageLabel(it[1]);box.appendChild(h('span',{class:'pill'+(a.stale?' warn':''),text:it[0]+': '+a.t}))});
+    var goTo={'News':'updates','Searches':'searches','Our account':'own','Google results':'searches'};
+    items.forEach(function(it){var a=ageLabel(it[1]);box.appendChild(h('button',{type:'button',class:'pill'+(a.stale?' warn':''),title:'Open '+it[0],text:it[0]+': '+a.t,onclick:function(){setTab(goTo[it[0]])}}))});
   }
   function renderSerp(){
     var sp=S.serp,items=(sp&&Array.isArray(sp.items)?sp.items:[]).filter(function(i){return S.qTopic==='all'||i.topic===S.qTopic});
@@ -1472,7 +1559,7 @@ button.pillar small{color:var(--muted)}
     var list=S.news.filter(function(n){return n.source==='Krishak Jagat'}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,20);
     var last=S.run&&S.run.at;
     $('jagat-hint').textContent=list.length?'Read from the public category pages on every Refresh now'+(last?' (last refresh '+last+')':'')+'. Newest '+list.length+' shown; all of them are also in the news list.':'';
-    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No Krishak Jagat headlines yet. Press Refresh now on the Updates tab.'}));return}
+    if(!list.length){box.appendChild(h('p',{class:'empty',text:'No Krishak Jagat headlines yet. Press Refresh now under Research, News & schemes.'}));return}
     list.forEach(function(n){
       var u=safeUrl(n.url),fresh=n.added&&dayDiff(n.added)>=-1;
       box.appendChild(h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi',text:n.title||'Untitled'}):h('span',{lang:'hi',text:n.title||'Untitled'}),
@@ -1484,7 +1571,7 @@ button.pillar small{color:var(--muted)}
     if(!sel.options.length||sel.options.length!==issues.length){clear(sel);issues.forEach(function(d){sel.appendChild(h('option',{value:d.issue_date,text:d.issue_date+' ('+(d.items||[]).length+' items)'}))})}
     var cur=issues.filter(function(d){return d.issue_date===sel.value})[0]||issues[0];
     var box=$('press-kpis');clear(box);var bars=$('press-topics');clear(bars);var list=$('press-list');clear(list);
-    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Import a krishakdoot_*.json file on the Updates tab.'}));return}
+    if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Import a krishakdoot_*.json file under Research, News & schemes.'}));return}
     var mpOnly=$('press-scope').value==='mp',all=(cur.items||[]),body=all.filter(pressBody).filter(function(i){return!mpOnly||i.mp});
     $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words. Refresh now does not read this weekly paper: a new issue appears after Claude reads it.';
     function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
@@ -1513,7 +1600,7 @@ button.pillar small{color:var(--muted)}
     var others=S.reels.filter(function(r){return!r.own&&num(r.views)>0});
     if(!P.length){
       $('own-hint').textContent='';
-      box.appendChild(h('p',{class:'empty',text:'No Instagram numbers yet. Run refresh.py with --ig and import the file on the Updates tab. Posts you log by hand still count on the Compare tab.'}));
+      box.appendChild(h('p',{class:'empty',text:'No Instagram numbers yet. Run refresh.py with --ig and import the file under Research, News & schemes. Posts you log by hand still count under Performance.'}));
       clear($('own-finds'));tableOf('own-table',[],[],'');tableOf('cov-table',[{t:'Topic'}],[],'Import a refresh file first.');return;
     }
     var D=A.ownDiagnostics(P,acct,others),st=D.stats;
@@ -1565,7 +1652,7 @@ button.pillar small{color:var(--muted)}
         if(okc.indexOf(t.clip)>=0)u.clip=t.clip;if(okh.indexOf(t.hookType)>=0&&!r.hookType)u.hookType=t.hookType;if(oke.indexOf(t.emotion)>=0&&!r.emotion)u.emotion=t.emotion;if(okl.indexOf(t.lang)>=0&&!r.lang)u.lang=t.lang;
         if(Object.keys(u).length)jobs.push(db.doc('reels/'+r.id).update(u));
       });
-      return Promise.all(jobs).then(function(){st.textContent='Tagged '+jobs.length+' posts. Skim them on the Compare tab, the tags are guesses from captions.'});
+      return Promise.all(jobs).then(function(){st.textContent='Tagged '+jobs.length+' posts. Skim them under Performance, Compare accounts; the tags are guesses from captions.'});
     }).catch(function(e){st.textContent=(e&&e.code==='invalid_argument')?'You need Contributor access to save tags.':copyFor(e)}).then(function(){b.disabled=false});
   }
 
