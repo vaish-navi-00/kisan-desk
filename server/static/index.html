@@ -1806,10 +1806,10 @@ var A=(function(){
 
   /* ---------- freshness, MP news, our account ---------- */
   function ownPosts(){return S.reels.filter(function(r){return r.own&&r.source==='api'})}
-  function ageLabel(iso){
+  function ageLabel(iso,okDays){   // okDays: how old a source may be before its chip turns amber (default 2)
     if(!iso)return{t:'no data',stale:true};
     var d=-dayDiff(String(iso).slice(0,10));
-    return{t:d<=0?'today':d===1?'1 day old':d+' days old',stale:d>2};
+    return{t:d<=0?'today':d===1?'1 day old':d+' days old',stale:d>(okDays||2)};
   }
   function renderFresh(){
     var box=$('fresh');clear(box);
@@ -1817,7 +1817,7 @@ var A=(function(){
     var items=[['News',newest(S.news,'added')||newest(S.news,'date')],['Searches',newest(S.queries,'updated')],['Our account',S.own&&S.own.fetched]];
     if(S.serp)items.push(['Google results',S.serp.date]);
     var goTo={'News':'updates','Searches':'searches','Our account':'own','Google results':'searches'};
-    items.forEach(function(it){var a=ageLabel(it[1]);box.appendChild(h('button',{type:'button',class:'pill'+(a.stale?' warn':''),title:'Open '+it[0],text:it[0]+': '+a.t,onclick:function(){setTab(goTo[it[0]])}}))});
+    items.forEach(function(it){var a=ageLabel(it[1],it[0]==='Google results'?8:2);/* Google results refresh weekly */box.appendChild(h('button',{type:'button',class:'pill'+(a.stale?' warn':''),title:'Open '+it[0],text:it[0]+': '+a.t,onclick:function(){setTab(goTo[it[0]])}}))});
   }
   function renderSerp(){
     var sp=S.serp,items=(sp&&Array.isArray(sp.items)?sp.items:[]).filter(function(i){return S.qTopic==='all'||i.topic===S.qTopic});

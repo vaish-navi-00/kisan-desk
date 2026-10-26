@@ -69,7 +69,8 @@ def _summary(stdout):
     return "; ".join(l.strip()[:90] for l in stdout.splitlines() if l.strip().startswith(keys))[:400]
 
 def _serp(tmp):
-    """Google results for the top searched questions, through Apify (about $0.09 a run). Only from Refresh now, never on a schedule."""
+    """Google results for the top searched questions, through Apify (about $0.09 a run). Refresh now always runs it; the
+    9 AM run only once a week (see _serp_due), which the team asked for on 2026-10-26."""
     _set(message="Looking up what Google shows for the top questions")
     try:
         qf, out = os.path.join(tmp, "queries.json"), os.path.join(tmp, "serp.json")
@@ -123,6 +124,18 @@ def _since(before):
     store.put("meta", "since", {"at": _now(), "news_n": len(news), "questions_n": len(qs), "press": press[:4], "questions": qs[:8],
                                 "news": [{"title": n.get("title", ""), "source": n.get("source", ""), "url": n.get("url", ""), "tag": n.get("tag", "")} for n in news[:8]]})
 
+SERP_EVERY = 7   # days between Google lookups in the 9 AM run
+
+def _serp_due():
+    """True when the stored Google results are a week old or missing. Judged by their age rather than a weekday, so a
+    missed or failed morning is made up the next day instead of a week later."""
+    d = str((store.get("meta", "serp") or {}).get("date") or "")
+    try:
+        age = (dt.datetime.now(IST).date() - dt.date.fromisoformat(d[:10])).days
+    except ValueError:
+        return True
+    return age >= SERP_EVERY
+
 def _failed_everywhere(stdout):
     """True when refresh.py reached none of its sources: no news, and every search request failed (it then keeps the
     previous searches, so their count alone does not show the failure)."""
@@ -165,7 +178,7 @@ def _run(scheduled=False, run=None):
                 note += "; Krishak Jagat could not be read this time"
         except Exception:
             note += "; Krishak Jagat skipped"
-        if os.environ.get("APIFY_TOKEN") and not scheduled:
+        if os.environ.get("APIFY_TOKEN") and (not scheduled or _serp_due()):
             note += _serp(tmp)
         if os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"):
             note += _press(tmp)

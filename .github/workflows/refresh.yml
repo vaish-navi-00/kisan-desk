@@ -2,7 +2,7 @@ name: Morning refresh
 # Every day at 9:00 India time GitHub presses "Refresh now" on the site and waits until the refresh has finished.
 # The refresh itself runs on the Render server with the keys kept there (news, farmer searches, YouTube numbers,
 # Krishak Jagat headlines, a new Krishak Doot issue when there is one, then first drafts for the calendar).
-# The paid Google-results lookup is left out of this run; Refresh now on the site still includes it.
+# Google results (a paid Apify lookup, about $0.09) are included once a week, when the stored ones are 7+ days old.
 # Needs two repository secrets: SITE_URL (https://kisan-desk.onrender.com) and IMPORT_TOKEN (the same value as on Render).
 # GitHub may start scheduled runs some minutes late when it is busy. "Run workflow" on the Actions tab starts one by hand.
 on:

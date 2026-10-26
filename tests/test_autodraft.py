@@ -111,6 +111,12 @@ assert p["script_hi"] == "पहली लाइन\nदूसरी लाइ�
 assert refresher._failed_everywhere("news: 0 MP items (16 feeds failed)\nsearches: 2401 queries, 1428 of 1428 requests failed")
 assert not refresher._failed_everywhere("news: 0 MP items (16 feeds failed)\nsearches: 2401 queries, 3 of 1428 requests failed")
 assert not refresher._failed_everywhere("news: 80 MP items (0 feeds failed)\nsearches: 2401 queries, 1428 of 1428 requests failed")
+# Google results in the 9 AM run: only when the stored ones are a week old or missing
+store.delete("meta", "serp"); assert refresher._serp_due()
+store.put("meta", "serp", {"date": iso(-6), "items": []}); assert not refresher._serp_due()
+store.put("meta", "serp", {"date": iso(-7), "items": []}); assert refresher._serp_due()
+store.put("meta", "serp", {"date": "not a date", "items": []}); assert refresher._serp_due()
+store.delete("meta", "serp")
 # a run that lost its lock to a newer run does not overwrite that run's status or remove its lock
 refresher._local.run = "old"
 store.put("_lock", "refresh", {"t": 1, "run": "new"}); store.put("meta", "refresh_run", {"state": "running", "run": "new", "message": "newer run"})
