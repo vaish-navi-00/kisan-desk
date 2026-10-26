@@ -1123,8 +1123,13 @@ button.pillar small{color:var(--muted)}
     if(num(sc.news_n))rows.push(h('div',{},h('b',{text:num(sc.news_n)+' new headline'+(num(sc.news_n)===1?'':'s')}),
       h('ul',{},arr2(sc.news).slice(0,5).map(function(n){var u=safeUrl(n.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi',text:n.title}):h('span',{lang:'hi',text:n.title}),h('small',{class:'note',text:' · '+(n.source||'')}))})),
       h('button',{class:'btn',type:'button',text:'All news',onclick:function(){setTab('updates')}})));
-    if(num(sc.questions_n))rows.push(h('div',{},h('b',{text:num(sc.questions_n)+' new question'+(num(sc.questions_n)===1?'':'s')+' farmers typed'}),
-      h('ul',{},arr2(sc.questions).slice(0,5).map(function(q){return h('li',{},h('span',{lang:'hi',text:q+' '}),h('button',{class:'btn',type:'button',text:'Write about this',onclick:function(){openCreate(q,'Answer what people search: '+q+'. Where the scheme data does not answer it, say what to check.')}}))}))));
+    var qs=arr2(sc.questions);
+    if(qs.length){
+      var qli=function(q){return h('li',{},h('span',{lang:'hi',text:q+' '}),h('button',{class:'btn',type:'button',text:'Write about this',onclick:function(){openCreate(q,'Answer what people search: '+q+'. Where the scheme data does not answer it, say what to check.')}}))};
+      var qul=h('ul',{},qs.slice(0,8).map(qli));
+      rows.push(h('div',{},h('b',{text:qs.length+' new farm question'+(qs.length===1?'':'s')+' people typed'}),qul,
+        qs.length>8?h('button',{class:'btn',type:'button',text:'Show all '+qs.length,onclick:function(e){clear(qul);qs.forEach(function(q){qul.appendChild(qli(q))});e.currentTarget.remove()}}):null));
+    }
     if(arr2(sc.press).length)rows.push(h('div',{},h('b',{text:'New Krishak Doot issue: '+arr2(sc.press).join(', ')}),' ',h('button',{class:'btn',type:'button',text:'Open Farm press',onclick:function(){setTab('press')}})));
     var since=Date.parse(sc.at||'')||0,drafts=S.scripts.filter(function(d){return d.calendarId&&(Date.parse(d.savedAt||'')||0)>=since});
     if(drafts.length)rows.push(h('div',{},h('b',{text:drafts.length+' first draft'+(drafts.length===1?'':'s')+' for the calendar'}),

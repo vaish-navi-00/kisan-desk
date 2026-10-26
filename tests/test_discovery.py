@@ -24,4 +24,11 @@ assert R.near_topic("किसान सम्मान निधि की क�
 assert R.news_terms([{"title": "इंदौर में मौसम अलर्ट"}] * 3) == ["मौसम"]                       # places and filler words are not starting points
 R.suggest = lambda q, src: ["किसान चटनी", "किसान आईडी कैसे बनाएं"]
 assert [i["q"] for i in [x for x in R.fetch_queries({}, [])[0] if x["topic"] == "discovered"][0]["items"]] == ["किसान आईडी कैसे बनाएं"]
+# verb forms in headlines are not starting points, and festival searches are dropped (also ones kept from earlier runs)
+assert R.news_terms([{"title": "पंजीयन करवा लें"}, {"title": "भावांतर में पंजीयन करवा सकते हैं"}, {"title": "जल्दी करवा लें पंजीयन"}]) == []
+R.suggest = lambda q, src: ["करवा चौथ कब है", "करवा कैसे सजाएं", "सोयाबीन का भाव क्या है", "किसान आईडी कैसे बनाएं"]
+old = {"discovered": {"items": [{"q": "करवा कब है", "kind": "question", "src": ["google"], "rank": 1}, {"q": "खेती कब करें", "kind": "question", "src": ["google"], "rank": 1}]}}
+got = [i["q"] for i in [x for x in R.fetch_queries(old, [])[0] if x["topic"] == "discovered"][0]["items"]]
+assert "करवा चौथ कब है" not in got and "करवा कैसे सजाएं" not in got and "करवा कब है" not in got, got
+assert "सोयाबीन का भाव क्या है" in got and "किसान आईडी कैसे बनाएं" in got and "खेती कब करें" in got, got
 print("discovery ok:", n, "lookups,", len(d["items"]), "discovered items")

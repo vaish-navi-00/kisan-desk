@@ -194,16 +194,22 @@ LETTERS = list("अआइउएओकखगघचछजझटडतथदधन�
 QEXP = ["", " क्या है", " कैसे", " कब"]
 COMMON = set(("के की का में से को और पर है हैं ने लिए एवं तथा भी तक कर करें किया गया गई गए होगा होगी नहीं अब आज साथ बाद "
               "योजना किसान किसानों मध्य प्रदेश मध्यप्रदेश एमपी भाव मंडी कृषि फसल पीएम कमी सरकार जिले जिलों दिन साल लाख करोड़ "
-              "अक्टूबर नवंबर दिसंबर जनवरी बड़ी बड़ा नई नया खबर अपडेट जानें जानिए अलर्ट बदलेगा बदला होंगे मिलेगा मिलेगी संघ आसार").split())
+              "अक्टूबर नवंबर दिसंबर जनवरी बड़ी बड़ा नई नया खबर अपडेट जानें जानिए अलर्ट बदलेगा बदला होंगे मिलेगा मिलेगी संघ आसार करवा करवाएं करवाना करवाया करवाने करवाते कराएं कराना कराया कराने कराते मिलेगा मिलेगी मिलेंगे मिलेंगी सकते सकती सकता रहे रही रहा जाएगा जाएगी जाएंगे होंगे होगी").split())
 # MP district and city names: common in headlines, but "<city> क्या है" finds city searches, not farm ones
 PLACES = set(("भोपाल इंदौर उज्जैन जबलपुर ग्वालियर सागर रीवा सतना कटनी सीहोर विदिशा रायसेन रतलाम देवास हरदा नर्मदापुरम होशंगाबाद बैतूल "
               "छिंदवाड़ा सिवनी बालाघाट मंडला डिंडोरी शहडोल उमरिया अनूपपुर सीधी सिंगरौली पन्ना छतरपुर टीकमगढ़ निवाड़ी दमोह नरसिंहपुर "
               "खंडवा खरगोन बुरहानपुर बड़वानी धार झाबुआ अलीराजपुर शाजापुर आगर मंदसौर नीमच राजगढ़ गुना अशोकनगर शिवपुरी दतिया भिंड मुरैना "
               "श्योपुर मैहर पांढुर्णा मऊगंज चंबल मालवा निमाड़ बुंदेलखंड महाकौशल").split())
 # autocomplete for "किसान ..." also returns brands, films and songs; these words mark results that are not farm searches
-NOT_FARM = set("चटनी जैम सॉस केचप मूवी फिल्म गाना गाने सॉन्ग शायरी गेम कविता निबंध ड्राइंग भाषण कहानी स्टेटस बहुरिया".split())
+NOT_FARM = set("चटनी जैम सॉस केचप मूवी फिल्म गाना गाने सॉन्ग शायरी गेम कविता निबंध ड्राइंग भाषण कहानी स्टेटस बहुरिया चौथ पूजा पूजन व्रत कथा आरती मुहूर्त मेहंदी रंगोली त्योहार त्यौहार करवाचौथ".split())
 ALIASES = {"pm-kisan": ["सम्मान निधि"]}   # topics whose seed words are all common words
 DEV = re.compile(r"[\u0900-\u097F]+")
+
+
+def not_farm_search(q):
+    """A discovered search that is not about farming: a festival or film word, or no farm word at all (newstags' lists:
+    किसान, खेती, crops, schemes, inputs, weather...). Searches under our own topics are farm searches by their seed."""
+    return bool(NOT_FARM & set(words(q))) or tag_of(q) == "not-farm"
 
 
 def words(text):
@@ -211,12 +217,13 @@ def words(text):
 
 
 def news_terms(news, n=8, min_headlines=3):
-    """Hindi words found in at least `min_headlines` of today's headlines, minus common words and words our topics already use."""
+    """Farm words found in at least `min_headlines` of today's headlines, minus common words and words our topics already use.
+    A headline word with no farm meaning ("परियोजना", "हजार", a name) only finds searches about other things."""
     seen_words = {w for seeds in SEEDS.values() for s in seeds for w in words(s)} | {w for r in ROOTS for w in words(r)}
     cnt = {}
     for item in news:
         for w in set(words(item.get("title", ""))):
-            if w not in COMMON and w not in PLACES and w not in seen_words:
+            if w not in COMMON and w not in PLACES and w not in seen_words and tag_of(w) != "not-farm":   # farm words only
                 cnt[w] = cnt.get(w, 0) + 1
     return [w for w, c in sorted(cnt.items(), key=lambda x: (-x[1], x[0])) if c >= min_headlines][:n]
 
@@ -413,7 +420,7 @@ def fetch_queries(prev, news=()):
                 continue
             for rank, q in enumerate(res, 1):
                 q = norm(q)
-                if q and not (t == "discovered" and NOT_FARM & set(words(q))):
+                if q and not (t == "discovered" and not_farm_search(q)):
                     d = found[t].setdefault(q, {"q": q, "src": [], "rank": rank})
                     if src not in d["src"]:
                         d["src"].append(src)
@@ -429,7 +436,7 @@ def fetch_queries(prev, news=()):
             if t == "discovered":
                 items[-1]["near"] = near_topic(q)
         for q, o in old.items():
-            if q not in found[t]:
+            if q not in found[t] and not (t == "discovered" and not_farm_search(q)):   # also clears ones kept from earlier runs
                 items.append(o)
         items.sort(key=lambda x: (-len(x["src"]), x["rank"]))
         doc = {"topic": t, "seeds": seeds, "updated": TODAY, "items": items[:220]}

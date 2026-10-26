@@ -18,7 +18,7 @@ TAGS = [
                 "कृषि यंत्र", "यंत्र", "ट्रैक्टर", "tractor*", "machinery", "drone*", "ड्रोन", "सोलर पंप", "solar pump*"]),
     ("pest", ["कीट", "रोग", "इल्ली", "मोजेक", "pest", "pests", "disease*", "टिड्डी", "locust*", "उकठा", "wilt", "blight", "झुलसा"]),
     ("weather", ["बारिश", "वर्षा", "मौसम", "ओला", "ओलावृष्टि", "अतिवृष्टि", "जलभराव", "पाला", "imd", "बाढ़", "सूखा", "सूखाग्रस्त",
-                 "weather", "rain", "rainfall", "monsoon", "मानसून", "drought*", "flood*", "मावठा", "heatwave", "cold wave", "शीतलहर"]),
+                 "weather", "rain", "rainfall", "monsoon", "मानसून", "drought*", "flood*", "मावठा", "heatwave", "cold wave", "शीतलहर", "ठंड", "सर्दी", "गर्मी", "तापमान", "temperature"]),
     ("market", ["मंडी", "मंडियों", "भाव", "दाम", "rate", "price", "prices", "कीमत", "नीलामी", "auction*", "आवक", "arrival*", "mandi", "निर्यात", "export*",
                 "food processing", "खाद्य प्रसंस्करण", "fpo", "एफपीओ"]),
     ("water", ["सिंचाई", "irrigation", "नहर", "canal*", "बांध", "dam", "dams", "तालाब", "jal", "जल संरक्षण", "जलाशय", "सरोवर", "reservoir*", "नलकूप", "ट्यूबवेल", "tube well*",
@@ -32,7 +32,7 @@ TAGS = [
                  "कृषक प्रशिक्षण", "प्रशिक्षण", "training", "रबी", "rabi", "खरीफ", "kharif", "फसल", "crop", "crops", "उपज", "yield",
                  "उत्पादन", "production"]),
 ]
-FARM_WORDS = ["किसान", "किसानों", "कृषक", "farmer*", "कृषि", "agri*", "अन्नदाता", "खेत", "ग्रामीण", "गांव", "village*", "rural",
+FARM_WORDS = ["किसान", "किसानों", "कृषक", "farmer*", "kisan", "kheti", "krishi", "कृषि", "agri*", "अन्नदाता", "खेत", "ग्रामीण", "गांव", "village*", "rural",
               # crop names only mark a headline as farm news; they never decide its topic ("धान की खरीदी" stays procurement)
               "सोयाबीन", "soybean*", "soya", "गेहूं", "wheat", "धान", "paddy", "मक्का", "maize", "चना", "चने", "chana", "chickpea*",
               "सरसों", "mustard", "कपास", "cotton", "प्याज", "onion*", "लहसुन", "garlic", "आलू", "potato*", "टमाटर", "tomato*",

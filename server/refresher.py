@@ -3,6 +3,7 @@ It starts refresh.py (and the Krishak Jagat headlines job) as child processes, t
 Progress lives in the database (meta/refresh_run) so both web workers show the same status."""
 import glob, json, os, re, subprocess, sys, tempfile, threading, time, datetime as dt
 import store, importer
+from newstags import tag_of   # importer puts the project folder on the path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -119,9 +120,9 @@ def _before():
 def _since(before):
     news = [d["data"] for d in store.all_docs("news", None, False, 5000) if d["id"] not in before["news"]]
     news.sort(key=lambda n: str(n.get("date") or n.get("added") or ""), reverse=True)
-    qs = sorted(_questions() - before["questions"])
+    qs = [q for q in sorted(_questions() - before["questions"]) if tag_of(q) != "not-farm"]   # farm questions only
     press = sorted(d["id"] for d in store.all_docs("press") if d["id"] not in before["press"])
-    store.put("meta", "since", {"at": _now(), "news_n": len(news), "questions_n": len(qs), "press": press[:4], "questions": qs[:8],
+    store.put("meta", "since", {"at": _now(), "news_n": len(news), "questions_n": len(qs), "press": press[:4], "questions": qs[:20],
                                 "news": [{"title": n.get("title", ""), "source": n.get("source", ""), "url": n.get("url", ""), "tag": n.get("tag", "")} for n in news[:8]]})
 
 SERP_EVERY = 7   # days between Google lookups in the 9 AM run

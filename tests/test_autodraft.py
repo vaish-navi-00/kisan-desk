@@ -66,11 +66,12 @@ store.put("news", "n-old", {"title": "पुरानी खबर", "date": iso
 store.put("queries", "t1", {"topic": "t1", "items": [{"q": "पुराना सवाल", "kind": "question"}]})
 before = refresher._before()
 store.put("news", "n-new", {"title": "नई खबर", "source": "Krishak Jagat", "date": iso(0), "url": "https://example.org/a"})
-store.put("queries", "t1", {"topic": "t1", "items": [{"q": "पुराना सवाल", "kind": "question"}, {"q": "नया सवाल", "kind": "question"}, {"q": "not a question", "kind": "other"}]})
+store.put("queries", "t1", {"topic": "t1", "items": [{"q": "पुराना सवाल", "kind": "question"}, {"q": "सोयाबीन का भाव कब बढ़ेगा", "kind": "question"},
+                                                     {"q": "करवा चौथ कब है", "kind": "question"}, {"q": "not a question", "kind": "other"}]})
 store.put("press", "2026-10-20", {"issue_date": "2026-10-20", "items": []})
 refresher._since(before)
 sc = store.get("meta", "since")
-assert sc["news_n"] == 1 and sc["news"][0]["title"] == "नई खबर" and sc["questions"] == ["नया सवाल"] and sc["press"] == ["2026-10-20"]
+assert sc["news_n"] == 1 and sc["news"][0]["title"] == "नई खबर" and sc["questions"] == ["सोयाबीन का भाव कब बढ़ेगा"] and sc["press"] == ["2026-10-20"]
 
 # the token caller (the 9 AM run) starts a scheduled refresh; a signed-in team member does not
 import app as A
