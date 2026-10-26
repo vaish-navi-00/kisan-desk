@@ -137,6 +137,11 @@ def _serp_due():
         return True
     return age >= SERP_EVERY
 
+YT_EVERY = 20 * 3600   # seconds between YouTube measurements (free quota 10,000 units a day, one run uses about 4,000)
+
+def _yt_due():
+    return time.time() - float((store.get("meta", "yt") or {}).get("at", 0)) >= YT_EVERY
+
 def _failed_everywhere(stdout):
     """True when refresh.py reached none of its sources: no news, and every search request failed (it then keeps the
     previous searches, so their count alone does not show the failure)."""
@@ -152,12 +157,14 @@ def _run(scheduled=False, run=None):
         tmp = tempfile.mkdtemp(prefix="kd_")
         before = _before()
         prev = os.path.join(tmp, "prev.json")
-        json.dump({"queries": [d["data"] for d in store.all_docs("queries")]}, open(prev, "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump({"queries": [d["data"] for d in store.all_docs("queries")], "clusters": [d["data"] for d in store.all_docs("clusters")]},
+                  open(prev, "w", encoding="utf-8"), ensure_ascii=False)
         cmd = [sys.executable, os.path.join(ROOT, "refresh.py"), "--out", tmp, "--prev", prev,
                "--skill-clusters", os.path.join(ROOT, "data", "skill_clusters")]
         if os.environ.get("KD_REFRESH_QUICK"):
             cmd.append("--quick")
-        if os.environ.get("YOUTUBE_API_KEY"):
+        yt = os.environ.get("YOUTUBE_API_KEY") and _yt_due()
+        if yt:   # at most once in 20 hours, so extra refreshes never use up the next morning's YouTube quota
             cmd += ["--yt", "--yt-max", str(YT_MAX)]
         if os.environ.get("IG_ACCESS_TOKEN"):
             cmd.append("--ig")
@@ -167,6 +174,8 @@ def _run(scheduled=False, run=None):
         if p.returncode != 0 or not files:
             raise RuntimeError("the refresh script did not finish")
         importer.import_data(json.load(open(files[-1], encoding="utf-8")))
+        if yt and "youtube evidence:" in p.stdout:
+            store.put("meta", "yt", {"at": time.time()})
         note = _summary(p.stdout)
         _set(message="Reading Krishak Jagat headlines")
         try:

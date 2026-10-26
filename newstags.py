@@ -5,6 +5,7 @@ A headline gets the topic whose word appears first in it (on the same position t
 no topic word but a general farm word ("किसान", "farmer", "कृषि") is "farm"; one with neither is "not-farm" (MP news that
 the search brought in but that is not about farming, such as officer transfers or exam notices). Words match whole words
 with common endings ("किसान" also matches "किसानों"); a word ending in * is a prefix."""
+import re
 import textmatch as TM
 
 TAGS = [
@@ -32,7 +33,9 @@ TAGS = [
                  "कृषक प्रशिक्षण", "प्रशिक्षण", "training", "रबी", "rabi", "खरीफ", "kharif", "फसल", "crop", "crops", "उपज", "yield",
                  "उत्पादन", "production"]),
 ]
-FARM_WORDS = ["किसान", "किसानों", "कृषक", "farmer*", "kisan", "kheti", "krishi", "कृषि", "agri*", "अन्नदाता", "खेत", "ग्रामीण", "गांव", "village*", "rural",
+FARM_WORDS = ["किसान", "किसानों", "कृषक", "farmer*", "kisan", "kheti", "krishi", "कृषि", "agri*", "अन्नदाता", "खेत",
+              # land records and procurement portals farmers search for
+              "भूलेख", "खसरा", "खतौनी", "नक्शा", "bhulekh", "khasra", "khatauni", "uparjan", "panjiyan", "केवाईसी", "kyc",
               # crop names only mark a headline as farm news; they never decide its topic ("धान की खरीदी" stays procurement)
               "सोयाबीन", "soybean*", "soya", "गेहूं", "wheat", "धान", "paddy", "मक्का", "maize", "चना", "चने", "chana", "chickpea*",
               "सरसों", "mustard", "कपास", "cotton", "प्याज", "onion*", "लहसुन", "garlic", "आलू", "potato*", "टमाटर", "tomato*",
@@ -43,6 +46,12 @@ FARM_RX = TM.compile_words(FARM_WORDS)
 LABELS = {"procurement": "procurement", "scheme": "schemes & insurance", "inputs": "inputs & machinery", "pest": "pests & diseases",
           "weather": "weather", "market": "market & prices", "water": "water & power", "livestock": "livestock & fisheries",
           "farming": "farming practice", "farm": "other farm news", "not-farm": "not about farming"}
+
+
+def news_key(title):
+    """Same headline, same key. Keeps Hindi vowel signs (plain \\W drops them, so "का भाव गिरा" = "की भाव गिरी")."""
+    t = TM.norm(title).lower().translate(str.maketrans("०१२३४५६७८९", "0123456789"))   # ४००० and 4000 are the same story
+    return re.sub(r"[^\w\u0900-\u0963\u0966-\u097F]+", "", t)[:80]
 
 
 def tag_of(title):

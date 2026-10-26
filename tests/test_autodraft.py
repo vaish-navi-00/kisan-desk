@@ -118,6 +118,16 @@ store.put("meta", "serp", {"date": iso(-6), "items": []}); assert not refresher.
 store.put("meta", "serp", {"date": iso(-7), "items": []}); assert refresher._serp_due()
 store.put("meta", "serp", {"date": "not a date", "items": []}); assert refresher._serp_due()
 store.delete("meta", "serp")
+# YouTube at most once in 20 hours; a refresh that skips it keeps the last numbers for the same groups
+store.delete("meta", "yt"); assert refresher._yt_due()
+store.put("meta", "yt", {"at": __import__("time").time() - 3600}); assert not refresher._yt_due()
+store.put("meta", "yt", {"at": __import__("time").time() - 21 * 3600}); assert refresher._yt_due()
+sys.path.insert(0, str(ROOT))
+import refresh as RF
+pf = os.path.join(tmp, "prev.json")
+json.dump({"clusters": [{"topic": "pm-kisan", "clusters": [{"primary": "पीएम किसान का पैसा कब आएगा", "evidence": {"n": 50, "median": 1000}}]}]}, open(pf, "w", encoding="utf-8"))
+new = [{"topic": "pm-kisan", "clusters": [{"primary": "पीएम किसान का पैसा कब आएगा"}, {"primary": "नई खोज"}]}]
+assert RF.carry_evidence(new, pf) == 1 and new[0]["clusters"][0]["evidence"]["n"] == 50 and "evidence" not in new[0]["clusters"][1]
 # a run that lost its lock to a newer run does not overwrite that run's status or remove its lock
 refresher._local.run = "old"
 store.put("_lock", "refresh", {"t": 1, "run": "new"}); store.put("meta", "refresh_run", {"state": "running", "run": "new", "message": "newer run"})

@@ -24,6 +24,11 @@ assert {d["id"] for d in store.all_docs("news")} == {"n1", "n2"}
 store.put("news", "n5", {"title": "PM Fasal Bima Yojana: MP farmers get crop insurance claims", "date": "", "tag": "other"})
 importer.import_data({"news": [{"id": "n6", "title": "MP Board exam pattern changed", "date": ""}], "queries": []})
 assert store.get("news", "n5")["tag"] == "scheme" and store.get("news", "n6")["tag"] == "not-farm"
+# the same story stored twice (before duplicates were checked) keeps one copy, the newest
+store.put("news", "d1", {"title": "सोयाबीन 4000 रु. पर बिका", "date": "", "added": "2026-10-20"})
+store.put("news", "d2", {"title": "सोयाबीन ४००० रु. पर बिका!", "date": "", "added": "2026-10-25"})
+importer.import_data({"news": [{"id": "n7", "title": "बारिश की चेतावनी", "date": ""}], "queries": []})
+assert store.get("news", "d1") is None and store.get("news", "d2") is not None
 
 # sorting: missing values last in both directions, numbers as numbers
 for i, v in enumerate([9, 100, None, 10]):

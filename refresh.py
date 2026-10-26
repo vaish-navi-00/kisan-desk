@@ -98,10 +98,7 @@ def is_mp(text):
 from newstags import tag_of   # topic tags, shared with jobs/jagat.py and the server (which re-tags stored news)
 
 
-def news_key(title):
-    """Same headline, same key. Keeps Hindi vowel signs (plain \\W drops them, so "का भाव गिरा" = "की भाव गिरी")."""
-    t = TM.norm(title).lower().translate(str.maketrans("०१२३४५६७८९", "0123456789"))   # ४००० and 4000 are the same story
-    return re.sub(r"[^\w\u0900-\u0963\u0966-\u097F]+", "", t)[:80]
+from newstags import news_key   # shared with the server, which drops duplicate stored headlines
 
 
 
@@ -201,9 +198,32 @@ PLACES = set(("भोपाल इंदौर उज्जैन जबलप�
               "खंडवा खरगोन बुरहानपुर बड़वानी धार झाबुआ अलीराजपुर शाजापुर आगर मंदसौर नीमच राजगढ़ गुना अशोकनगर शिवपुरी दतिया भिंड मुरैना "
               "श्योपुर मैहर पांढुर्णा मऊगंज चंबल मालवा निमाड़ बुंदेलखंड महाकौशल").split())
 # autocomplete for "किसान ..." also returns brands, films and songs; these words mark results that are not farm searches
-NOT_FARM = set("चटनी जैम सॉस केचप मूवी फिल्म गाना गाने सॉन्ग शायरी गेम कविता निबंध ड्राइंग भाषण कहानी स्टेटस बहुरिया चौथ पूजा पूजन व्रत कथा आरती मुहूर्त मेहंदी रंगोली त्योहार त्यौहार करवाचौथ".split())
+NOT_FARM = set("चटनी जैम सॉस केचप मूवी फिल्म गाना गाने सॉन्ग शायरी गेम कविता निबंध ड्राइंग भाषण कहानी शायरी बहुरिया चौथ पूजा पूजन व्रत कथा आरती मुहूर्त मेहंदी रंगोली त्योहार त्यौहार करवाचौथ भजन गीत लोकगीत डांस कॉमेडी जोक्स चुटकुले कार्टून फलन परिभाषा कक्षा".split())
 ALIASES = {"pm-kisan": ["सम्मान निधि"]}   # topics whose seed words are all common words
 DEV = re.compile(r"[\u0900-\u097F]+")
+
+
+JUNK_PHRASE = re.compile(r"नंबर\s*(?:वन|1|एक)\b|number\s*(?:one|1)\b|\bno\.?\s*1\b|ringtone|रिंगटोन|whatsapp|व्हाट्सएप स्टेटस|status video|"
+                         r"किसे कहते|प्रश्न उत्तर|question answer|\bmcq\b|\bclass\s*\d|\bpdf\b|\bnotes\b|\bbhajan\b|\bsong\b|\bmovie\b", re.I)
+# "बारिश क्या है", "बारिश कैसे होती है": one word asked about in general, a school question rather than a farmer's
+DEFINITION = re.compile(r"^\S+\s+(?:क्या है|क्या होता है|क्या होती है|कैसे होती है|कैसे होता है|कैसे बनता है|कैसे बनती है|किसे कहते हैं)$")
+OTHER_PLACES = TM.compile_words(["यूपी", "दिल्ली", "delhi", "up", "u.p.", "बिहार", "राजस्थान", "हरियाणा", "पंजाब", "गुजरात", "महाराष्ट्र",
+                                 "छत्तीसगढ़", "उत्तर प्रदेश", "bihar", "rajasthan", "haryana", "punjab", "gujarat", "maharashtra",
+                                 "chhattisgarh", "uttar pradesh", "jharkhand", "झारखंड", "odisha", "ओडिशा"], endings=False)
+
+
+def junk_query(q, topic):
+    """An autocomplete result not worth keeping, for any topic: a film, song or story ("फसल बीमा क्लेम मूवी"), a
+    "नंबर वन" filler, a search cut off mid-word ("कितना ह"), or one about another state and not MP ("यूपी भूलेख").
+    Discovered searches must also be about farming at all."""
+    ws = q.split()
+    if NOT_FARM & set(words(q)) or JUNK_PHRASE.search(q):
+        return True
+    if ws and DEV.fullmatch(ws[-1]) and len(ws[-1]) == 1:   # one letter at the end: cut off mid-word ("कितना ह", "आज क")
+        return True
+    if OTHER_PLACES.search(TM.norm(q)) and not is_mp(q):
+        return True
+    return topic == "discovered" and (tag_of(q) == "not-farm" or bool(DEFINITION.match(q.strip())))
 
 
 def not_farm_search(q):
@@ -216,6 +236,10 @@ def words(text):
     return [w for w in DEV.findall(str(text)) if len(w) >= 3]
 
 
+# farm words too general to start a search from: "उत्पादन क्या है", "बारिश क्या है" find school questions, not farmers'
+GENERIC = set("उत्पादन उपज फसल फसलों खेती किसान किसानों कृषि बारिश वर्षा मौसम मिट्टी मृदा प्रशिक्षण रबी खरीफ पानी सिंचाई खेत खेतों".split())
+
+
 def news_terms(news, n=8, min_headlines=3):
     """Farm words found in at least `min_headlines` of today's headlines, minus common words and words our topics already use.
     A headline word with no farm meaning ("परियोजना", "हजार", a name) only finds searches about other things."""
@@ -223,7 +247,7 @@ def news_terms(news, n=8, min_headlines=3):
     cnt = {}
     for item in news:
         for w in set(words(item.get("title", ""))):
-            if w not in COMMON and w not in PLACES and w not in seen_words and tag_of(w) != "not-farm":   # farm words only
+            if w not in COMMON and w not in PLACES and w not in seen_words and w not in GENERIC and tag_of(w) != "not-farm":   # specific farm words only
                 cnt[w] = cnt.get(w, 0) + 1
     return [w for w, c in sorted(cnt.items(), key=lambda x: (-x[1], x[0])) if c >= min_headlines][:n]
 
@@ -389,6 +413,23 @@ def refresh_ig_token(token):
     return data, None
 
 
+def carry_evidence(clusters, prev_path):
+    """A refresh that does not measure YouTube (it was measured in the last day) keeps the last numbers: each new group
+    takes the evidence of the stored group with the same topic and main search. Returns how many groups got some."""
+    try:
+        old = {(p.get("topic"), c.get("primary")): c.get("evidence") for p in json.load(open(prev_path, encoding="utf-8")).get("clusters", [])
+               for c in p.get("clusters", []) if c.get("evidence")}
+    except (OSError, ValueError):
+        return 0
+    n = 0
+    for p in clusters:
+        for c in p.get("clusters", []):
+            ev = old.get((p.get("topic"), c.get("primary")))
+            if ev and not c.get("evidence"):
+                c["evidence"] = ev; n += 1
+    return n
+
+
 def load_prev(path):
     prev = {}
     if not path or not os.path.exists(path):
@@ -420,7 +461,7 @@ def fetch_queries(prev, news=()):
                 continue
             for rank, q in enumerate(res, 1):
                 q = norm(q)
-                if q and not (t == "discovered" and not_farm_search(q)):
+                if q and not junk_query(q, t):
                     d = found[t].setdefault(q, {"q": q, "src": [], "rank": rank})
                     if src not in d["src"]:
                         d["src"].append(src)
@@ -436,7 +477,7 @@ def fetch_queries(prev, news=()):
             if t == "discovered":
                 items[-1]["near"] = near_topic(q)
         for q, o in old.items():
-            if q not in found[t] and not (t == "discovered" and not_farm_search(q)):   # also clears ones kept from earlier runs
+            if q not in found[t] and not junk_query(q, t):   # also clears ones kept from earlier runs
                 items.append(o)
         items.sort(key=lambda x: (-len(x["src"]), x["rank"]))
         doc = {"topic": t, "seeds": seeds, "updated": TODAY, "items": items[:220]}
@@ -496,6 +537,8 @@ def main():
     if a.yt and clusters:
         d, f = yt_evidence.attach(clusters, max_clusters=a.yt_max)
         print(f"youtube evidence: {d} clusters measured, {f} skipped")
+    elif clusters and a.prev and os.path.isfile(a.prev):
+        print(f"youtube evidence: {carry_evidence(clusters, a.prev)} clusters kept from the last measurement")
     out = {"generated": dt.datetime.now(IST).isoformat(timespec="minutes"), "date": TODAY, "news": news, "queries": queries, "clusters": clusters,
            "own": own, "run": {"at": TODAY, "status": status, "notes": notes + (f", {len(own['posts'])} own posts" if own else "") + f" in {int(time.time() - t0)}s"}}
     os.makedirs(a.out, exist_ok=True)

@@ -409,8 +409,8 @@ button.pillar small{color:var(--muted)}
     </div>
     <div class="two">
       <div class="panel" data-fold="open">
-        <div class="panel-head"><h2>Diagnose with Claude</h2><button class="btn primary" id="btn-diag" type="button" hidden>Why is reach low?</button></div>
-        <p class="hint">Claude reads our post numbers, the findings and the topic gaps, then says what to change first.</p>
+        <div class="panel-head"><h2>Diagnose with AI</h2><button class="btn primary" id="btn-diag" type="button" hidden>Why is reach low?</button></div>
+        <p class="hint">The AI reads our post numbers, the findings and the topic gaps, then says what to change first.</p>
         <div class="readout" id="diag-out" role="status"></div>
       </div>
       <div class="panel" data-fold="closed">
@@ -448,8 +448,8 @@ button.pillar small{color:var(--muted)}
     <div class="two">
       <div class="panel" data-fold="closed"><div class="panel-head"><h2>Words in hooks and captions</h2></div><p class="hint">Words used in at least 3 posts, by performance with the word vs without it.</p><div class="tbl"><table id="kw-table"></table></div></div>
       <div class="panel" data-fold="closed">
-        <div class="panel-head"><h2>Read the patterns</h2><button class="btn primary" id="btn-read" type="button" hidden>Explain with Claude</button></div>
-        <p class="hint">Claude reads the logged posts, their notes and the numbers above, then says what may explain the gaps, what else could explain them, and what to test next.</p>
+        <div class="panel-head"><h2>Read the patterns</h2><button class="btn primary" id="btn-read" type="button" hidden>Explain with AI</button></div>
+        <p class="hint">The AI reads the logged posts, their notes and the numbers above, then says what may explain the gaps, what else could explain them, and what to test next.</p>
         <div class="readout" id="read-out" role="status"></div>
       </div>
     </div>
@@ -482,7 +482,7 @@ button.pillar small{color:var(--muted)}
         <label>Length (seconds)<input id="f-duration" type="number" min="0" inputmode="numeric"></label>
         <label class="wide">Caption or what is said (paste text)<textarea id="f-caption" rows="3"></textarea></label>
         <label class="wide">What happens in the video, in your words<textarea id="f-notes" rows="2" placeholder="e.g. Minister explains Bhavantar dates, then a farmer shows his receipt"></textarea></label>
-        <div class="row wide"><button class="btn" id="btn-autotag" type="button" hidden>Fill the tags below with Claude</button><span class="note" id="tag-status" role="status"></span></div>
+        <div class="row wide"><button class="btn" id="btn-autotag" type="button" hidden>Fill the tags below with AI</button><span class="note" id="tag-status" role="status"></span></div>
         <label>Who is on screen<select id="f-clip"><option value="">Not set</option><option value="none">None of these</option><option value="politician">Politician speaking</option><option value="officer">Minister or officer speaking</option><option value="farmer">Farmer on camera</option><option value="expert">Expert or scientist</option><option value="anchor">Voiceover or anchor</option><option value="text">Text and graphics only</option></select></label>
         <label>Speaker's name, if any<input id="f-speaker" placeholder="Optional"></label>
         <label>Language<select id="f-lang"><option value="">Not set</option><option>Hindi</option><option>English</option><option>Bundeli</option><option>Malvi</option><option>Nimadi</option><option>Bagheli</option><option>Other</option></select></label>
@@ -876,6 +876,29 @@ var A=(function(){
   // topic tags set by newstags.py; "not-farm" is MP news the search brought in that is not about farming
   var NEWS_TAG={procurement:'Procurement',scheme:'Schemes & insurance',inputs:'Inputs & machinery',pest:'Pests & diseases',weather:'Weather',
     market:'Market & prices',water:'Water & power',livestock:'Livestock & fisheries',farming:'Farming practice',farm:'Other farm news','not-farm':'Not about farming'};
+  /* Headlines about the same story (same day give or take one, most distinctive words shared) are shown as one, with
+     the other outlets folded under it. Words: 3+ letters, Hindi or English; numbers count (₹2,387 crore is distinctive). */
+  var STORY_STOP=new Set('में की का के को से पर है और लिए किया गया करें होगा होगी मध्य प्रदेश मध्यप्रदेश एमपी news live updates the and for with from mp madhya pradesh crore करोड़ रुपये किसानों किसान'.split(' '));
+  function storyWords(t){return new Set((String(t||'').toLowerCase().replace(/[०-९]/g,function(c){return '०१२३४५६७८९'.indexOf(c)}).replace(/(\d),(?=\d)/g,'$1').match(/[a-z0-9\u0900-\u097f]{3,}/g)||[]).filter(function(w){return!STORY_STOP.has(w)}))}
+  function storyGroups(list){
+    var groups=[];
+    list.forEach(function(n){
+      var w=storyWords(n.title),g=null;
+      for(var i=0;i<groups.length&&!g;i++){var G=groups[i];
+        if(Math.abs(dayDiff(G.date||today())-dayDiff(n.date||today()))>1)continue;
+        var inter=0,nums=0;w.forEach(function(x){if(G.words.has(x)){inter++;if(/^\d{3,}$/.test(x)&&!/^(?:19|20)\d\d$/.test(x))nums++}});
+        var small=Math.min(w.size,G.words.size);
+        // same story: most words shared, or (across Hindi and English) a distinctive amount or count plus one more word
+        if(small&&((inter>=3&&inter/small>=0.5)||(nums>=1&&inter>=2)))g=G}
+      if(g){g.more.push(n);w.forEach(function(x){g.words.add(x)})}else groups.push({first:n,more:[],words:w,date:n.date});
+    });
+    return groups;
+  }
+  function newsRow(n){
+    var u=safeUrl(n.url);
+    return h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:n.title||'Untitled'}):h('span',{text:n.title||'Untitled'}),
+      h('span',{class:'note',text:[n.source,n.date].filter(Boolean).join(' · ')}));
+  }
   function renderNews(){
     var box=$('news');clear(box);
     if(!S.news.length){box.appendChild(h('p',{class:'empty',text:'No news saved yet.'}));return}
@@ -885,11 +908,9 @@ var A=(function(){
     tags.forEach(function(t,idx){
       var list=g[t],fresh=list.filter(function(n){return n.added&&dayDiff(n.added)>=-1}).length;
       box.appendChild(h('details',{class:'acc',open:idx===0},
-        h('summary',{},NEWS_TAG[t]||t,h('span',{class:'pill',text:list.length+' item'+(list.length===1?'':'s')}),fresh?h('span',{class:'pill new',text:fresh+' new'}):null),
-        h('div',{class:'acc-body'},list.map(function(n){
-          var u=safeUrl(n.url);
-          return h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:n.title||'Untitled'}):h('span',{text:n.title||'Untitled'}),
-            h('span',{class:'note',text:[n.source,n.date].filter(Boolean).join(' · ')}));
+        h('summary',{},NEWS_TAG[t]||t,h('span',{class:'pill',text:storyGroups(list).length+' stor'+(storyGroups(list).length===1?'y':'ies')}),fresh?h('span',{class:'pill new',text:fresh+' new'}):null),
+        h('div',{class:'acc-body'},storyGroups(list).map(function(g){
+          return g.more.length?h('div',{},newsRow(g.first),h('details',{class:'mini'},h('summary',{text:g.more.length+' more report'+(g.more.length===1?'':'s')+' of this story'}),g.more.map(newsRow))):newsRow(g.first);
         }))));
     });
   }
@@ -929,7 +950,7 @@ var A=(function(){
       var l=p[1],mv=function(f){return median(l.map(f))};
       k.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:p[0]}),
         h('span',{class:'big',text:l.length?fmt(mv(function(r){return num(r.views)})):'—'}),
-        h('span',{class:'small',text:l.length?'median views · '+l.length+' posts':'No posts logged yet'}),
+        h('span',{class:'small',text:l.length?'median views · '+l.length+' post'+(l.length===1?'':'s'):'No posts logged yet'}),
         l.length?h('span',{class:'small',text:'engagement '+pct(mv(er))+' · shares '+pct(mv(function(r){return A.rate(r,'shares')}))+' · saves '+pct(mv(function(r){return A.rate(r,'saves')}))}):null));
     });
     tableOf('by-acct',[{t:'Account'},{t:'Posts',num:1},{t:'Followers',num:1},{t:'Median views',num:1},{t:'Views per follower',num:1},{t:'Likes per view',num:1},{t:'Comments per view',num:1},{t:'"Comment a word" posts',num:1}],
@@ -1031,7 +1052,7 @@ var A=(function(){
     var dl=S.schemes.filter(function(s){return /^\d{4}-\d{2}-\d{2}$/.test(s.deadline||'')}).map(function(s){return{s:s,d:dayDiff(s.deadline)}}).filter(function(x){return x.d>=0}).sort(function(a,b){return a.d-b.d})[0];
     kpi('Next deadline',dl?(dl.d===0?'Today':dl.d+' day'+(dl.d===1?'':'s')):'—',dl?dl.s.name:'None coming up');
     var mp=mpNews();
-    kpi('MP news',String(mp.length),'in 3 days, '+mp.filter(isBhaskar).length+' from Dainik Bhaskar');
+    kpi('MP news',String(storyGroups(mp).length)+' stories',mp.length+' reports in 3 days, '+mp.filter(isBhaskar).length+' from Dainik Bhaskar');
     var cov=S.queries.length?A.coverage(S.queries,S.news,S.reels.filter(function(r){return r.own}),today()):[];
     /* A topic people are searching for comes before one that is only in the news; the text says which of the two made it a gap. */
     var gaps=cov.filter(function(c){return c.status==='gap'}),gap=gaps.filter(function(c){return c.questions>0})[0]||gaps[0];
@@ -1043,7 +1064,10 @@ var A=(function(){
   function askNote(c){return 'Answer what people search: '+[c.primary].concat(arr(c.support).slice(0,6)).join(' | ')+'. Where the scheme data does not answer it, say what to check.'}
   function renderHomeAsks(){
     var box=$('home-asks');clear(box);var all=[];
-    S.clusters.forEach(function(pl){arr2(pl.clusters).forEach(function(c){all.push({pl:pl,c:c})})});
+    // the biggest specific groups: not "Broad searches" and not a one or two word search ("किसान योजना")
+    S.clusters.forEach(function(pl){arr2(pl.clusters).forEach(function(c){
+      var q=String(c.primary||'').trim();
+      if(!/^Broad searches/i.test(c.label_en||'')&&q.split(/\s+/).length>2&&!/^\S+\s+(?:क्या है|क्या होता है|क्या होती है|कैसे होती है|कैसे होता है|किसे कहते हैं)$/.test(q))all.push({pl:pl,c:c})})});
     all.sort(function(a,b){return num(b.c.demand)-num(a.c.demand)});
     if(!all.length){box.appendChild(h('p',{class:'empty',text:'No search data yet. Refresh data fills this in.'}));return}
     all.slice(0,3).forEach(function(x){
@@ -1166,7 +1190,7 @@ var A=(function(){
       st.textContent=res.posts.length+' posts from '+na+' account'+(na===1?'':'s')+(res.skipped?' ('+res.skipped+' rows skipped)':'')+'. Type each account\'s followers from its profile, then Import.';
       var box=$('ap-accounts');
       Object.keys(res.accounts).sort().forEach(function(u){
-        box.appendChild(h('div',{class:'row'},h('b',{text:'@'+u}),h('span',{class:'note',text:res.accounts[u]+' posts'}),
+        box.appendChild(h('div',{class:'row'},h('b',{text:'@'+u}),h('span',{class:'note',text:res.accounts[u]+' post'+(res.accounts[u]===1?'':'s')}),
           h('label',{},'Followers ',h('input',{type:'number',min:'0',inputmode:'numeric','data-ap-followers':u,placeholder:'e.g. 125000','aria-label':'Followers of @'+u})),
           h('label',{},h('input',{type:'checkbox','data-ap-own':u}),' This is our account')));
       });
@@ -1225,7 +1249,7 @@ var A=(function(){
   /* ---------- AI: tag a post, read the patterns ---------- */
   function copyFor(e){
     var c=e&&(e.name==='AbortError'?'cancelled':e.code);
-    return c==='cancelled'?'Stopped.':c==='not_granted'?'Claude access was declined for this page.':c==='rate_limited'?'Too many requests. Wait a little and try again.':'That did not work ('+(c||'error')+'). Try again later.';
+    return c==='cancelled'?'Stopped.':c==='not_granted'?'AI access was declined for this page.':c==='rate_limited'?'Too many requests. Wait a little and try again.':'That did not work ('+(c||'error')+'). Try again later.';
   }
   function autoTag(){
     var cap=$('f-caption').value.trim(),notes=$('f-notes').value.trim(),st=$('tag-status'),b=$('btn-autotag');
@@ -1267,7 +1291,7 @@ var A=(function(){
     rctl=new AbortController();b.textContent='Stop';out.textContent='Thinking…';
     sample(prompt,{signal:rctl.signal,cache:false,onText:function(u){out.textContent=u.text}}).then(function(r){
       if(r.truncated)out.textContent=r.text+'\n\n(Cut short. Ask again with fewer posts.)';
-    }).catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){rctl=null;b.textContent='Explain with Claude'});
+    }).catch(function(e){out.textContent=(e&&e.text?e.text+'\n\n':'')+copyFor(e)}).then(function(){rctl=null;b.textContent='Explain with AI'});
   }
 
   /* ---------- reel script writer ---------- */
@@ -1317,7 +1341,7 @@ var A=(function(){
       h('span',{style:'flex:1;min-width:160px',text:e.topic}),
       keys.length?keys.map(function(k){return h('span',{class:'pill'+(fm[k]==='done'?' done':''),text:CAL_FMT[k]+(fm[k]==='done'?' ✓ made':' planned')})}):h('span',{class:'pill',text:'format not set'}),
       draftOf(e)?h('button',{class:'btn primary',type:'button',text:'Open draft',title:'A first draft written after the morning refresh',onclick:function(){openScript(draftOf(e))}}):null,
-      h('button',{class:'btn',type:'button',text:'Write this',onclick:function(){openCreate(e.topic,'',next)}}));
+      h('button',{class:'btn',type:'button',text:keys.length&&keys.every(function(k){return fm[k]==='done'})?'Write again':'Write this',onclick:function(){openCreate(e.topic,'',next)}}));
   }
   function draftOf(e){return S.scripts.filter(function(d){return d.calendarId===e.id})[0]||null}
   function openScript(d){
@@ -1340,7 +1364,7 @@ var A=(function(){
   }
   function renderSince(){
     var pn=$('home-since-panel'),box=$('home-since'),sc=S.since;clear(box);pn.hidden=!sc;if(!sc)return;
-    $('home-since-hint').textContent='Refresh of '+String(sc.at||'').replace('T',' ').slice(0,16)+': new headlines, new questions farmers typed, a new Krishak Doot issue.';
+    $('home-since-hint').textContent='What the refresh of '+String(sc.at||'').replace('T',' ').slice(0,16)+' added.';
     var rows=[];
     if(num(sc.news_n))rows.push(h('div',{},h('b',{text:num(sc.news_n)+' new headline'+(num(sc.news_n)===1?'':'s')}),
       h('ul',{},arr2(sc.news).slice(0,5).map(function(n){var u=safeUrl(n.url);return h('li',{},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi',text:n.title}):h('span',{lang:'hi',text:n.title}),h('small',{class:'note',text:' · '+(n.source||'')}))})),
@@ -1842,12 +1866,13 @@ var A=(function(){
     var list=mpNews();
     $('tr-hint').textContent='Madhya Pradesh farm and scheme news from the last 3 days, Dainik Bhaskar first. Headlines from Google News; open the link for the full story.';
     if(!list.length){box.appendChild(h('p',{class:'empty',text:'No MP news in the last 3 days yet.'}));return}
-    var cap=S.showAllTrends?16:6;
-    list.slice(0,cap).forEach(function(n){var u=safeUrl(n.url);
+    var cap=S.showAllTrends?16:6,stories=storyGroups(list);   // one line per story, however many outlets ran it
+    stories.slice(0,cap).forEach(function(g){var n=g.first,u=safeUrl(n.url);
       box.appendChild(h('div',{class:'trend'},h('div',{class:'row'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi'},h('b',{text:n.title||''})):h('b',{lang:'hi',text:n.title||''})),
-        h('div',{class:'row'},h('span',{class:'pill'+(isBhaskar(n)?' new':''),text:n.source||'news'}),h('span',{class:'note',text:n.date||''}))));
+        h('div',{class:'row'},h('span',{class:'pill'+(isBhaskar(n)?' new':''),text:n.source||'news'}),h('span',{class:'note',text:n.date||''}),
+          g.more.length?h('span',{class:'note',text:'+ '+g.more.length+' more report'+(g.more.length===1?'':'s')}):null)));
     });
-    if(list.length>6)box.appendChild(h('button',{class:'btn',type:'button',text:S.showAllTrends?'Show fewer':'Show '+Math.min(list.length,16),onclick:function(){S.showAllTrends=!S.showAllTrends;renderTrends()}}));
+    if(stories.length>6)box.appendChild(h('button',{class:'btn',type:'button',text:S.showAllTrends?'Show fewer':'Show '+Math.min(stories.length,16),onclick:function(){S.showAllTrends=!S.showAllTrends;renderTrends()}}));
   }
   var TONE={issue:'Needs attention',good:'Working',note:'Note'};
 
@@ -1909,7 +1934,7 @@ var A=(function(){
     var box=$('jagat-list');clear(box);
     var list=S.news.filter(function(n){return n.source==='Krishak Jagat'}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,20);
     var last=S.run&&S.run.at;
-    $('jagat-hint').textContent=list.length?'Read from the public category pages on every Refresh now'+(last?' (last refresh '+last+')':'')+'. Newest '+list.length+' shown; all of them are also in the news list.':'';
+    $('jagat-hint').textContent=list.length?'Read from the public category pages on every refresh (9 AM and Refresh now)'+(last?' (last refresh '+last+')':'')+'. Newest '+list.length+' shown; all of them are also in the news list.':'';
     if(!list.length){box.appendChild(h('p',{class:'empty',text:'No Krishak Jagat headlines yet. Press Refresh now under Research, News & schemes.'}));return}
     list.forEach(function(n){
       var u=safeUrl(n.url),fresh=n.added&&dayDiff(n.added)>=-1;
@@ -1924,7 +1949,7 @@ var A=(function(){
     var box=$('press-kpis');clear(box);var bars=$('press-topics');clear(bars);var list=$('press-list');clear(list);
     if(!cur){$('press-hint').textContent='';box.appendChild(h('p',{class:'empty',text:'No weekly issue imported yet. Ask Claude Code to read the newest Krishak Doot issue; it appears after the next deploy.'}));return}
     var mpOnly=$('press-scope').value==='mp',all=(cur.items||[]),body=all.filter(pressBody).filter(function(i){return!mpOnly||i.mp});
-    $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words. Refresh now does not read this weekly paper: a new issue appears after Claude reads it.';
+    $('press-hint').textContent='Krishak Doot, '+(cur.period||cur.issue_date)+', '+num(cur.pages)+' pages. Items were read from the page images; the summaries are in our own words. Each refresh (9 AM and Refresh now) checks for a new issue and reads it with the AI.';
     function kpi(l,big,small){box.appendChild(h('div',{class:'kpi'},h('span',{class:'lbl',text:l}),h('span',{class:'big',text:big}),h('span',{class:'small',text:small})))}
     var ads=num((cur.ad_pages||[]).length)+num((cur.sponsored_pages||[]).length);
     kpi('News, advice and events',String(all.filter(pressBody).length),'of '+all.length+' items listed');

@@ -3,7 +3,7 @@ Mirrors the checks the page's own importer does, so the server can import withou
 import os, re, sys, unicodedata, datetime as dt
 import store
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from newstags import tag_of
+from newstags import tag_of, news_key
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 def _title_key(t):
@@ -121,8 +121,13 @@ def import_data(d):
         when = next((str(v) for v in (n["data"].get("date"), n["data"].get("added")) if re.match(r"^\d{4}-\d{2}-\d{2}$", str(v or ""))), "")
         if when and when < cut:   # no usable date: keep it (an empty date used to count as older than everything)
             store.delete("news", n["id"])
-    if d["news"]:   # topic tags follow the current lists (newstags.py), for old headlines too
-        for n in store.all_docs("news", None, False, 5000):
+    if d["news"]:   # topic tags follow the current lists (newstags.py), for old headlines too; one copy per story
+        seen = {}
+        for n in sorted(store.all_docs("news", None, False, 5000), key=lambda x: str(x["data"].get("added") or ""), reverse=True):
+            k = news_key(n["data"].get("title", ""))
+            if k and k in seen:
+                store.delete("news", n["id"]); continue
+            seen[k] = n["id"]
             t = tag_of(n["data"].get("title", ""))
             if n["data"].get("tag") != t:
                 store.put("news", n["id"], dict(n["data"], tag=t))

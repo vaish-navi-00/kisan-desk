@@ -21,7 +21,8 @@ assert "किसान क" in asked and "पराली कैसे" in aske
 kcc = [i for i in d["items"] if i["q"] == "किसान क्रेडिट कार्ड कैसे बनवाएं"][0]
 assert kcc["kind"] == "question" and kcc["near"] == "" and kcc["src"] == ["google", "youtube"]
 assert R.near_topic("किसान सम्मान निधि की किस्त") == "pm-kisan"
-assert R.news_terms([{"title": "इंदौर में मौसम अलर्ट"}] * 3) == ["मौसम"]                       # places and filler words are not starting points
+assert R.news_terms([{"title": "इंदौर में मौसम अलर्ट"}] * 3) == []                           # places and too-general words are not starting points
+assert R.news_terms([{"title": "इंदौर में नरवाई जलाने पर रोक"}] * 3) == ["नरवाई"]
 R.suggest = lambda q, src: ["किसान चटनी", "किसान आईडी कैसे बनाएं"]
 assert [i["q"] for i in [x for x in R.fetch_queries({}, [])[0] if x["topic"] == "discovered"][0]["items"]] == ["किसान आईडी कैसे बनाएं"]
 # verb forms in headlines are not starting points, and festival searches are dropped (also ones kept from earlier runs)
@@ -31,4 +32,17 @@ old = {"discovered": {"items": [{"q": "करवा कब है", "kind": "que
 got = [i["q"] for i in [x for x in R.fetch_queries(old, [])[0] if x["topic"] == "discovered"][0]["items"]]
 assert "करवा चौथ कब है" not in got and "करवा कैसे सजाएं" not in got and "करवा कब है" not in got, got
 assert "सोयाबीन का भाव क्या है" in got and "किसान आईडी कैसे बनाएं" in got and "खेती कब करें" in got, got
+# junk in every topic: films, songs, stories, "नंबर वन", cut-off words, other states; real searches stay
+for q in ["फसल बीमा क्लेम मूवी", "यूरिया खाद सॉन्ग", "गेहूं की किस्म कहानी", "डीएपी की कमी नंबर वन", "चना मंडी भाव नंबर 1",
+          "भावांतर योजना कितना ह", "ई उपार्जन पंजीयन आज क", "यूपी भूलेख खसरा खतौनी कैसे निकाले", "drip irrigation subsidy in rajasthan",
+          "fasal bima claim whatsapp number"]:
+    assert R.junk_query(q, "crop-insurance"), q
+for q in ["सोयाबीन मंडी भाव आज", "देवास मंडी सोयाबीन भाव आज", "पीएम किसान मोबाइल ऐप", "पीएम किसान की किस्त क्यों नहीं आई",
+          "फसल बीमा स्टेटस", "फसल बीमा प्रीमियम दर", "पीएम किसान हेल्पलाइन नंबर", "भूलेख खसरा खतौनी कैसे देखें", "भोपाल भूलेख खसरा",
+          "e uparjan panjiyan kaise kare", "मध्य प्रदेश में धान खरीदी कब से होगी"]:
+    assert not R.junk_query(q, "kisan-portal"), q
+assert R.junk_query("गांवों के नाम", "discovered") and not R.junk_query("भूलेख खसरा खतौनी", "discovered")
+for q in ["खेती भजन", "घुमंतू खेती किसे कहते हैं", "उत्पादन फलन क्या है", "बारिश कैसे होती है", "कृषि class 10 notes"]:
+    assert R.junk_query(q, "discovered"), q
+assert R.junk_query("बारिश क्या है", "discovered") and not R.junk_query("पराली प्रबंधन क्या है", "discovered") and not R.junk_query("भावांतर योजना क्या है", "bhavantar")
 print("discovery ok:", n, "lookups,", len(d["items"]), "discovered items")
