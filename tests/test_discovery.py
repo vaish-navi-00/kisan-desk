@@ -42,6 +42,7 @@ for q in ["सोयाबीन मंडी भाव आज", "देवा�
           "e uparjan panjiyan kaise kare", "मध्य प्रदेश में धान खरीदी कब से होगी"]:
     assert not R.junk_query(q, "kisan-portal"), q
 assert R.junk_query("गांवों के नाम", "discovered") and not R.junk_query("भूलेख खसरा खतौनी", "discovered")
+assert R.junk_query("डीएपी खाद mp3", "fertiliser") and R.junk_query("एमपी किसान पोर्टल mp3 song", "kisan-portal") and not R.junk_query("प्याज कब लगाना चाहिए", "discovered")
 for q in ["खेती भजन", "घुमंतू खेती किसे कहते हैं", "उत्पादन फलन क्या है", "बारिश कैसे होती है", "कृषि class 10 notes"]:
     assert R.junk_query(q, "discovered"), q
 assert R.junk_query("बारिश क्या है", "discovered") and not R.junk_query("पराली प्रबंधन क्या है", "discovered") and not R.junk_query("भावांतर योजना क्या है", "bhavantar")

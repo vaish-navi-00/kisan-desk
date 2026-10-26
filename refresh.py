@@ -204,7 +204,7 @@ DEV = re.compile(r"[\u0900-\u097F]+")
 
 
 JUNK_PHRASE = re.compile(r"नंबर\s*(?:वन|1|एक)\b|number\s*(?:one|1)\b|\bno\.?\s*1\b|ringtone|रिंगटोन|whatsapp|व्हाट्सएप स्टेटस|status video|"
-                         r"किसे कहते|प्रश्न उत्तर|question answer|\bmcq\b|\bclass\s*\d|\bpdf\b|\bnotes\b|\bbhajan\b|\bsong\b|\bmovie\b", re.I)
+                         r"किसे कहते|प्रश्न उत्तर|question answer|\bmcq\b|\bclass\s*\d|\bpdf\b|\bnotes\b|\bbhajan\b|\bsongs?\b|\bmovie\b|\bmp[34]\b|\bvideo song|\bdj\b|\bremix\b", re.I)   # YouTube's generic endings
 # "बारिश क्या है", "बारिश कैसे होती है": one word asked about in general, a school question rather than a farmer's
 DEFINITION = re.compile(r"^\S+\s+(?:क्या है|क्या होता है|क्या होती है|कैसे होती है|कैसे होता है|कैसे बनता है|कैसे बनती है|किसे कहते हैं)$")
 OTHER_PLACES = TM.compile_words(["यूपी", "दिल्ली", "delhi", "up", "u.p.", "बिहार", "राजस्थान", "हरियाणा", "पंजाब", "गुजरात", "महाराष्ट्र",
