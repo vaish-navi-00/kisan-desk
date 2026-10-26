@@ -6,8 +6,9 @@ sys.path.insert(0, str(ROOT))
 import yt_evidence as Y
 KEY = "AIzaFAKEkey1234567890"
 class Boom:
-    def get(self, url, params=None, timeout=None):  # what requests raises: the message carries the full URL with key=
-        raise requests.exceptions.ConnectionError(f"Max retries exceeded with url: {url}?q=x&key={params['key']}")
+    def get(self, url, params=None, headers=None, timeout=None):  # what requests raises: the message carries the full URL
+        assert "key" not in (params or {}) and headers["X-Goog-Api-Key"] == KEY   # the key goes in a header, not the URL
+        raise requests.exceptions.ConnectionError(f"Max retries exceeded with url: {url}?q=x")
 clusters = [{"clusters": [{"id": "c1", "primary": "सोयाबीन भाव", "demand": 5}]}]
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
@@ -21,8 +22,31 @@ c = A.app.test_client()
 codes = [c.post("/api/login", json={"password": "nope"}, headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.9"}).status_code for i in range(8)]
 assert codes[:6] == [401] * 6 and codes[6:] == [429, 429], codes          # same real (last) address, faked first entries
 A._hits.clear()
-codes = [c.post("/api/login", json={"password": "nope"}, headers={"X-Forwarded-For": f"198.51.100.{i}"}).status_code for i in range(45)]
-assert codes.count(401) == 40 and codes[-1] == 429, codes                  # every address different: the overall cap stops it
+codes = [c.post("/api/login", json={"password": "nope"}, headers={"X-Forwarded-For": f"198.51.{i // 250}.{i % 250}"}).status_code for i in range(205)]
+assert codes == [401] * 205, codes[-10:]                                    # every address different: each gets its tries...
+h = {"X-Forwarded-For": "192.0.2.200"}
+assert c.post("/api/login", json={"password": "nope"}, headers=h).status_code == 401
+assert c.post("/api/login", json={"password": "nope"}, headers=h).status_code == 429   # ...but after 200 wrong ones, 1 per 10 min
+assert c.post("/api/login", json={"password": "pw-test-1234"}, headers={"X-Forwarded-For": "192.0.2.201"}).status_code == 200   # the team still gets in
+c.post("/api/logout"); A._hits.clear()
+# a changed password signs out old sessions; a trailing newline is not a valid id
+assert c.post("/api/login", json={"password": "pw-test-1234"}, headers={"X-Forwarded-For": "192.0.2.202"}).status_code == 200
+assert c.get("/api/me").json["admin"]
+os.environ["ADMIN_PASSWORD"] = "pw-changed-5678"; assert not c.get("/api/me").json["admin"]
+os.environ["ADMIN_PASSWORD"] = "pw-test-1234"; assert c.get("/api/me").json["admin"]
+assert not A.ID_RE.match("abc\n") and A.ID_RE.match("abc")
+# the public sees no detail of a refresh run, and no team notes on other accounts' posts
+import store as _st
+_st.put("meta", "refresh_run", {"state": "done", "finished": "x", "message": "instagram: 12 posts, followers 850"})
+_st.put("reels", "r1", {"account": "other", "views": 10, "notes": "team note"})
+assert c.get("/api/refresh").json["message"].startswith("instagram")
+c.post("/api/logout")
+assert "message" not in c.get("/api/refresh").json and c.get("/api/refresh").json["state"] == "done"
+assert "message" not in c.get("/api/refresh", headers={"Authorization": "Bearer nope"}).json
+assert c.get("/api/refresh", headers={"Authorization": "Bearer " + "x" * 32}).json["message"].startswith("instagram")
+assert c.get("/api/doc/meta/refresh_run").json["exists"] is False
+assert "notes" not in c.get("/api/doc/reels/r1").json["data"] and all("notes" not in d["data"] for d in c.get("/api/col/reels").json["docs"])
+A._hits.clear()
 print("security ok")
 
 # Gemini: the key travels in a header, never in the URL; replies and errors come back as plain messages

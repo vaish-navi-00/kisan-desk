@@ -58,6 +58,25 @@ for bad in (b"not a zip", b""):
     except ValueError:
         pass
 
+# correctly stored dates stay as they are (10 Sep is not turned into 9 Oct); a time part and month names are read
+ok = xlsx({"Plan": [["Date", "Topic", "reel"]] + [[serial(datetime.date(2026, 9, 1) + datetime.timedelta(days=k)), "T%d" % k, "-"] for k in range(61)]
+                   + [[46304.5, "With a time", "done"], ["26-Oct-2026", "Month name", None], ["Oct 27, 2026", "US style", None]]})
+got = {e["topic"]: e["date"] for e in calendar_xlsx.parse(ok, today=datetime.date(2026, 10, 24))["entries"]}
+assert got["T9"] == "2026-09-10" and got["T0"] == "2026-09-01" and got["T60"] == "2026-10-31", (got["T9"], got["T0"])
+assert got["With a time"] == "2026-10-09" and got["Month name"] == "2026-10-26" and got["US style"] == "2026-10-27"
+# a damaged sheet (rows never closed) is refused quickly instead of tying up the server
+import time as _t
+b2 = io.BytesIO(); z = zipfile.ZipFile(b2, "w")
+z.writestr("xl/workbook.xml", '<workbook xmlns:r="r"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>')
+z.writestr("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>')
+z.writestr("xl/worksheets/sheet1.xml", "<worksheet><sheetData>" + "<row><c r=\"A1\"><v>1</v></c>" * 200000); z.close()
+t0 = _t.time()
+try:
+    calendar_xlsx.parse(b2.getvalue()); raise AssertionError("damaged file accepted")
+except ValueError:
+    pass
+assert _t.time() - t0 < 5, _t.time() - t0
+
 # the attached October sheet, committed as data/calendar: every entry has a date, a topic and an id
 seed = json.load(open(ROOT / "data" / "calendar" / "calendar_2026-10.json", encoding="utf-8"))["entries"]
 assert len(seed) > 50 and all(e["date"] and e["topic"] for e in seed)

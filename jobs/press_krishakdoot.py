@@ -131,11 +131,14 @@ def main():
         pages += [p for p in res.get("pages", []) if isinstance(p, dict)]
     if not issue_date: raise SystemExit("could not read the issue date from page 1; not writing a file")
     items, ad_pages, sp_pages = [], [], []
-    for p in sorted(pages, key=lambda x: x.get("page", 0)):
-        n = int(p.get("page") or 0)   # Claude may send "page": null
+    def page_no(x):   # the AI may send "page": null or "3"
+        try: return int(x.get("page") or 0)
+        except (TypeError, ValueError): return 0
+    for p in sorted(pages, key=page_no):
+        n = page_no(p)
         if p.get("kind") == "ad": ad_pages.append(n)
         if p.get("kind") == "sponsored": sp_pages.append(n)
-        for it in p.get("items", []):
+        for it in p.get("items") if isinstance(p.get("items"), list) else []:
             if isinstance(it, dict) and it.get("headline"):
                 items.append(dict(it, page=n, section="", id="kd-%s-%02d" % (issue_date, len(items) + 1)))
     end = ""

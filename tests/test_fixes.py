@@ -33,7 +33,7 @@ assert [d["data"].get("v") for d in store.all_docs("s", "v", False)] == [9, 10, 
 
 # Refresh now: two clicks at the same moment start one run
 calls = []
-refresher._run = lambda scheduled=False: (calls.append(1), time.sleep(0.3), store.delete("_lock", "refresh"))
+refresher._run = lambda *a: (calls.append(1), time.sleep(0.3), store.delete("_lock", "refresh"))
 store.delete("meta", "refresh_run")
 res = []
 ts = [threading.Thread(target=lambda: res.append(refresher.start())) for _ in range(5)]

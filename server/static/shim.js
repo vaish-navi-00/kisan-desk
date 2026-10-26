@@ -16,7 +16,8 @@
   }
   function colSnap(j){return{docs:j.docs.map(function(d){return{id:d.id,data:function(){return d.data}}})}}
   function docSnap(j){return{exists:!!j.exists,data:function(){return j.data}}}
-  function after(p){return p.then(function(x){setTimeout(pump,50);return x})}
+  var pumpT=0;   // many writes in a row (an import, a calendar save) reload the lists once, not once per write
+  function after(p){return p.then(function(x){clearTimeout(pumpT);pumpT=setTimeout(pump,150);return x})}
   function docRef(coll,id){return{
     onSnapshot:function(cb,e){return listen(function(){return api('GET','/api/doc/'+coll+'/'+encodeURIComponent(id))},docSnap,cb,e)},
     set:function(d){return after(api('PUT','/api/doc/'+coll+'/'+encodeURIComponent(id),d))},

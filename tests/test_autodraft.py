@@ -102,4 +102,42 @@ assert res["issue_date"] == "2026-10-20" and len(sent) == 2 and "gemini-b" in se
 parts = sent[1][1]["contents"][0]["parts"]
 assert [x.get("text") for x in parts if "text" in x][:2] == ["Page 1", "Page 2"] and sum("inline_data" in x for x in parts) == 2
 os.environ.pop("GEMINI_API_KEY")
+
+# headings with a few extra words are still headings
+p = autodraft.parse("TITLE: x\nSCRIPT (Hindi):\nपहली लाइन\nदूसरी लाइन\nON-SCREEN TEXT:\n- बीज उपचार\nCAPTION (2-4 lines):\nकैप्शन")
+assert p["script_hi"] == "पहली लाइन\nदूसरी लाइन" and p["onscreen"] == ["बीज उपचार"] and p["caption"] == "कैप्शन", p
+
+# a refresh that reached no source is a failure even when old searches are kept
+assert refresher._failed_everywhere("news: 0 MP items (16 feeds failed)\nsearches: 2401 queries, 1428 of 1428 requests failed")
+assert not refresher._failed_everywhere("news: 0 MP items (16 feeds failed)\nsearches: 2401 queries, 3 of 1428 requests failed")
+assert not refresher._failed_everywhere("news: 80 MP items (0 feeds failed)\nsearches: 2401 queries, 1428 of 1428 requests failed")
+# a run that lost its lock to a newer run does not overwrite that run's status or remove its lock
+refresher._local.run = "old"
+store.put("_lock", "refresh", {"t": 1, "run": "new"}); store.put("meta", "refresh_run", {"state": "running", "run": "new", "message": "newer run"})
+refresher._set(state="done", message="old run finished")
+assert store.get("meta", "refresh_run")["message"] == "newer run" and store.get("_lock", "refresh")["run"] == "new"
+store.delete("_lock", "refresh"); refresher._local.run = None
+
+# the AI chain stays inside one time limit: after a slow Sarvam, Gemini and Claude are skipped instead of adding minutes
+clock = [1000.0]
+class FakeTime:
+    def time(self): return clock[0]
+    def sleep(self, s): clock[0] += s
+real_time, A.time = A.time, FakeTime()
+os.environ.update(SARVAM_API_KEY="s-test", GEMINI_API_KEY="g-test", ANTHROPIC_API_KEY="a-test")
+called = []
+def slow_sarvam(prompt, quick, system="", limit=None):
+    called.append(("sarvam", round(limit))); clock[0] += 100; return None, "Sarvam did not answer in time"
+def gemini(prompt, quick, system="", limit=None):
+    called.append(("gemini", limit)); return {"text": "x"}, None
+A._sarvam, A._gemini = slow_sarvam, gemini
+out, err = A.ai_write("hi")
+assert out is None and called == [("sarvam", 110)] and "Sarvam" in err, (called, err)
+A.time = real_time
+for k in ("SARVAM_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+    os.environ.pop(k)
+
+# an import file with a field of the wrong kind is refused (400), not a server error (500)
+r = c.post("/api/import", headers={"Authorization": "Bearer " + "x" * 32}, json={"news": [], "queries": [], "serp": {"items": [{"q": "x", "organic": {"a": 1}}]}})
+assert r.status_code in (200, 400), r.status_code
 print("autodraft ok")

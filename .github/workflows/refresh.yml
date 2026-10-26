@@ -10,6 +10,7 @@ on:
     - cron: "30 3 * * *"      # 03:30 UTC = 09:00 India time
   workflow_dispatch: {}
 concurrency: refresh
+permissions: {}               # the job only calls the site; it needs no access to this repository
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -21,6 +22,7 @@ jobs:
       - name: Check the secrets are set
         run: |
           [ -n "$SITE_URL" ] && [ -n "$IMPORT_TOKEN" ] || { echo "::error::Add the SITE_URL and IMPORT_TOKEN repository secrets (Settings > Secrets and variables > Actions)."; exit 1; }
+          case "$SITE_URL" in https://*) ;; *) echo "::error::SITE_URL must start with https:// (the token must never travel unencrypted)."; exit 1;; esac
       - name: Wake the site (the free plan sleeps when nobody visits)
         run: |
           for i in 1 2 3 4 5 6 7 8; do curl -fsS -m 60 "$SITE_URL/healthz" && exit 0; sleep 20; done
@@ -34,9 +36,9 @@ jobs:
         run: |
           for i in $(seq 1 80); do
             sleep 30
-            curl -fsS -m 30 "$SITE_URL/api/refresh" -o st.json || continue
+            curl -fsS -m 30 -H "Authorization: Bearer $IMPORT_TOKEN" "$SITE_URL/api/refresh" -o st.json || continue
             state=$(python3 -c "import json;print(json.load(open('st.json')).get('state',''))")
-            msg=$(python3 -c "import json;print(json.load(open('st.json')).get('message',''))")
+            msg=$(python3 -c "import json;print(json.load(open('st.json')).get('message','').replace('::',': :'))")
             echo "$state: $msg"
             [ "$state" = "done" ] && exit 0
             [ "$state" = "error" ] && { echo "::error::The refresh failed: $msg"; exit 1; }

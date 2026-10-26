@@ -8,7 +8,7 @@ Environment (set on the host, never in files):
   ANTHROPIC_API_KEY  optional; enables the Claude buttons for signed-in team members
   CLAUDE_MODEL / CLAUDE_MODEL_QUICK  optional model ids
 """
-import base64, glob, hashlib, hmac, io, json, os, re, sys, time, wave, collections, datetime as dt
+import base64, glob, hashlib, hmac, io, json, os, re, sys, threading, time, wave, collections, datetime as dt
 import requests
 from flask import Flask, jsonify, request, session, send_from_directory, abort, make_response
 import store, importer, refresher, calendar_xlsx, autodraft
@@ -45,8 +45,8 @@ def seed_once():
 COLLS = {"news", "schemes", "ideas", "reels", "queries", "clusters", "snapshots", "press", "meta", "scripts", "feedback", "style", "calendar", "series"}
 # hidden from the public: snapshots, the team's scripts, remembered feedback and the learned style notes
 PRIVATE_COLLS = {"snapshots", "scripts", "feedback", "style", "calendar", "series"}
-PRIVATE_DOCS = {("meta", "own")}       # hidden from the public
-ID_RE = re.compile(r"^[\w.-]{1,100}$")
+PRIVATE_DOCS = {("meta", "own"), ("meta", "refresh_run")}   # hidden from the public (run messages can carry private numbers)
+ID_RE = re.compile(r"^[\w.-]{1,100}\Z")   # \Z, not $: "$" also accepts a trailing newline
 seed_once()
 
 def _seeded(kind, keys):
@@ -130,22 +130,32 @@ def seed_calendar(folder=os.path.join(HERE, "..", "data", "calendar")):
 seed_calendar()
 
 _hits = collections.defaultdict(list)
-def limited(key, n, per):
-    now = time.time(); h = [t for t in _hits[key] if now - t < per]; _hits[key] = h
-    if len(_hits) > 5000:   # forget idle keys so made-up addresses can't grow this forever
-        for k in [k for k, v in _hits.items() if not v or now - v[-1] > 3600]:
-            del _hits[k]
-    if len(h) >= n:
-        return True
-    h.append(now); return False
+_hits_lock = threading.Lock()   # 4 threads per worker share the counters
+def limited(key, n, per, count=True):
+    """True when key already had n events in the last per seconds; otherwise records one (unless count=False)."""
+    with _hits_lock:
+        now = time.time(); h = [t for t in _hits[key] if now - t < per]; _hits[key] = h
+        if len(_hits) > 5000:   # forget idle keys so made-up addresses can't grow this forever
+            for k in [k for k, v in list(_hits.items()) if not v or now - v[-1] > 3600]:
+                del _hits[k]
+        if len(h) >= n:
+            return True
+        if count:
+            h.append(now)
+        return False
 
 def ip():
     # Render's proxy appends the caller's real address as the LAST entry; earlier entries are whatever the caller sent.
     hops = [p.strip() for p in request.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
     return hops[-1] if hops else (request.remote_addr or "")
 
+def _pw_version():
+    """A short fingerprint of the team password: a changed password signs everyone out (old cookies stop working)."""
+    return hmac.new(app.secret_key if isinstance(app.secret_key, bytes) else app.secret_key.encode(),
+                    os.environ.get("ADMIN_PASSWORD", "").encode(), hashlib.sha256).hexdigest()[:16]
+
 def is_admin():
-    return bool(session.get("admin"))
+    return bool(session.get("admin")) and session.get("pv") == _pw_version()
 
 def need_admin():
     if not is_admin():
@@ -190,14 +200,18 @@ def me():
 
 @app.post("/api/login")
 def login():
-    # per address, plus a cap for everyone together so rotating or faked addresses can't brute-force the password
-    if limited("login:" + ip(), 6, 300) or limited("login:all", 40, 3600):
+    # 6 tries per address per 5 minutes. When wrong passwords pile up from many addresses (over 200 in an hour, someone
+    # guessing from rotating addresses), every address drops to one try per 10 minutes instead of everyone being shut out,
+    # so the team can still sign in while guessing stays very slow.
+    under_attack = limited("login:fail", 200, 3600, count=False)
+    if limited("login:" + ip(), 6, 300) or (under_attack and limited("login:slow:" + ip(), 1, 600)):
         return jsonify(error="too many tries, wait a few minutes"), 429
     pw = os.environ.get("ADMIN_PASSWORD", "")
     given = (request.get_json(silent=True) or {}).get("password", "")
     if pw and isinstance(given, str) and hmac.compare_digest(given.encode(), pw.encode()):
-        session.permanent = True; session["admin"] = True
+        session.clear(); session.permanent = True; session["admin"] = True; session["pv"] = _pw_version()
         return jsonify(ok=True)
+    limited("login:fail", 200, 3600)
     return jsonify(error="wrong password"), 401
 
 @app.post("/api/logout")
@@ -213,6 +227,13 @@ def visible(coll, id, data):
         return False
     return True
 
+PUBLIC_HIDDEN_FIELDS = {"reels": ("notes",)}   # the team's own notes on other accounts' posts
+
+def public_view(coll, data):
+    if is_admin() or coll not in PUBLIC_HIDDEN_FIELDS or not isinstance(data, dict):
+        return data
+    return {k: v for k, v in data.items() if k not in PUBLIC_HIDDEN_FIELDS[coll]}
+
 @app.get("/api/col/<coll>")
 def list_col(coll):
     if coll not in COLLS:
@@ -222,7 +243,7 @@ def list_col(coll):
         limit = max(1, min(int(request.args.get("limit", 500)), 500))
     except ValueError:
         limit = 500
-    docs = [d for d in store.all_docs(coll, order, request.args.get("dir") == "desc", 1000) if visible(coll, d["id"], d["data"])][:limit]
+    docs = [dict(d, data=public_view(coll, d["data"])) for d in store.all_docs(coll, order, request.args.get("dir") == "desc", 1000) if visible(coll, d["id"], d["data"])][:limit]
     return jsonify(docs=docs)
 
 @app.get("/api/doc/<coll>/<id>")
@@ -232,7 +253,7 @@ def get_doc(coll, id):
     d = store.get(coll, id)
     if d is None or not visible(coll, id, d):
         return jsonify(exists=False, data=None)
-    return jsonify(exists=True, data=d)
+    return jsonify(exists=True, data=public_view(coll, d))
 
 @app.put("/api/doc/<coll>/<id>")
 def set_doc(coll, id):
@@ -277,6 +298,8 @@ def do_import():
         res = importer.import_data(request.get_json(silent=True))
     except ValueError as e:
         return jsonify(error=str(e)), 400
+    except (TypeError, KeyError, AttributeError) as e:
+        return jsonify(error="the file has a field of the wrong kind (%s)" % type(e).__name__), 400
     return jsonify(ok=True, imported=res)
 
 @app.post("/api/calendar/parse")
@@ -298,7 +321,9 @@ def calendar_parse():
 
 @app.get("/api/refresh")
 def refresh_status():
-    st = dict(refresher.status()); st.pop("t0", None)
+    st = dict(refresher.status()); st.pop("t0", None); st.pop("run", None)
+    if not is_admin() and not token_ok():   # messages can name private numbers or a provider's error text
+        st = {k: st[k] for k in ("state", "started", "finished") if k in st}
     return jsonify(st)
 
 @app.post("/api/refresh")
@@ -339,7 +364,7 @@ def _sarvam_err(r, what):
         return "Sarvam's limit or credits are used up for now%s" % (": " + msg if msg else "")
     return "Sarvam %s returned an error (%d)%s" % (what, r.status_code, ": " + msg if msg else "")
 
-def _sarvam(prompt, quick, system=""):
+def _sarvam(prompt, quick, system="", limit=None):
     """Sarvam's chat model (sarvam-105b, Indian languages). Key in the api-subscription-key header.
     Reasoning is OFF by default (SARVAM_REASONING unset): with it on, the hidden reasoning used the whole token budget on
     our long prompt and no script came back ("no text (length)"). If the answer is still cut off with no text, it retries
@@ -347,9 +372,9 @@ def _sarvam(prompt, quick, system=""):
     model = os.environ.get("SARVAM_MODEL", "sarvam-105b")
     effort = os.environ.get("SARVAM_REASONING") or None   # None is sent as null = no reasoning
     want_json = "ONLY JSON" in prompt   # our prompts that expect JSON say so; ask Sarvam for valid JSON then
-    t0 = time.time()
+    t0, limit = time.time(), limit or AI_DEADLINE
     for budget in ((3000 if quick else 4096), 8192):
-        left = AI_DEADLINE - (time.time() - t0)
+        left = limit - (time.time() - t0)
         if left < 20:
             break
         msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
@@ -380,7 +405,7 @@ def _sarvam(prompt, quick, system=""):
         effort = None   # ran out of room before writing: no reasoning, bigger budget, once
     return None, "Sarvam gave no text (length): it ran out of room before writing"
 
-def _sarvam_tts(text, speaker=None):
+def _sarvam_tts(text, speaker=None, limit=60):
     """Sarvam Bulbul v3 text to speech in Hindi. Returns (wav bytes, None) or (None, error message).
     temperature 0.75 is Sarvam's range for warm, conversational storytelling (their default 0.6 is flatter); pace stays natural."""
     body = {"text": " ".join(l.strip() for l in text.splitlines() if l.strip())[:2500], "language_code": "hi-IN",
@@ -388,7 +413,7 @@ def _sarvam_tts(text, speaker=None):
             "pace": float(os.environ.get("SARVAM_PACE", "1.0")), "temperature": float(os.environ.get("SARVAM_TEMPERATURE", "0.75")),
             "speech_sample_rate": 24000, "output_audio_codec": "wav"}
     try:
-        r = requests.post(SARVAM + "/text-to-speech", timeout=(10, 60), json=body,
+        r = requests.post(SARVAM + "/text-to-speech", timeout=(10, max(10, min(60, limit))), json=body,
                           headers={"api-subscription-key": os.environ["SARVAM_API_KEY"], "content-type": "application/json"})
     except requests.RequestException as e:
         return None, "Sarvam voice did not answer in time (%s)" % type(e).__name__
@@ -472,7 +497,7 @@ def _gemini_call(model, prompt, quick, timeout=AI_TRY, system=""):
     return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=(10, timeout),
                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"}, json=body)
 
-def _gemini(prompt, quick, system=""):
+def _gemini(prompt, quick, system="", limit=None):
     """Google Gemini generateContent. The key goes in a header, never the URL, so it cannot end up in a log line.
     Model: GEMINI_MODEL if set; otherwise the model that last worked, else the listed candidates in order, skipping any
     the key may not use (403 permission or 404), and the first one that answers is remembered."""
@@ -488,9 +513,9 @@ def _gemini(prompt, quick, system=""):
             yield known
         for m in [m for m in _gemini_candidates() if m != known][:4]:
             yield m
-    last, limited_by, slow, t0 = None, None, None, time.time()
+    last, limited_by, slow, t0, limit = None, None, None, time.time(), limit or AI_DEADLINE
     for model in tries():
-        left = AI_DEADLINE - (time.time() - t0)
+        left = limit - (time.time() - t0)
         if left < 15:   # not enough time for another try before the server would cut the request
             break
         if not re.match(r"^[\w.-]{1,60}$", model):
@@ -623,7 +648,7 @@ def _narration(text):
     t = re.sub(r"\s*(?:…|\.{2,})\s*", ", ", t)
     return re.sub(r"\s{2,}", " ", t).strip(" ,")
 
-def _gemini_tts(text, voice, kind):
+def _gemini_tts(text, voice, kind, limit=None):
     """Google's speech models, newest first. Returns (wav, None, None) or (None, error, a 429 response if a limit was hit)."""
     # director's notes and transcript kept apart, as Google's speech prompting guide does, so only the transcript is spoken
     say = ("Speak only the TRANSCRIPT, in Hindi. Never read the notes aloud.\n\n### DIRECTOR'S NOTES\n" + STYLE.get(kind, STYLE["reel"])
@@ -634,13 +659,13 @@ def _gemini_tts(text, voice, kind):
             yield known
         for m in [m for m in _tts_candidates() if m != known][:3]:
             yield m
-    limited_by, last, t0 = None, "no speech model is available for this key", time.time()
+    limited_by, last, t0, limit = None, "no speech model is available for this key", time.time(), limit or AI_DEADLINE
     def speak(model, lang=True):
         sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
         if lang:
             sc["languageCode"] = "hi-IN"   # Hindi stated outright, so the voice does not guess the language
         return requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model,
-                             timeout=(10, max(10, min(90, AI_DEADLINE - (time.time() - t0)))),
+                             timeout=(10, max(10, min(90, limit - (time.time() - t0)))),
                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                              json={"contents": [{"parts": [{"text": say}]}],
                                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}})
@@ -651,7 +676,7 @@ def _gemini_tts(text, voice, kind):
                 r = speak(model, lang=False)
         except requests.RequestException as e:   # slow or unreachable: try the next voice model if there is time
             last = "the voice service did not answer in time (%s); Google is probably busy, try again in a minute" % type(e).__name__
-            if AI_DEADLINE - (time.time() - t0) < 20:
+            if limit - (time.time() - t0) < 20:
                 break
             continue
         if r.status_code == 429:   # per-model limit: try the next voice model
@@ -695,18 +720,23 @@ def tts():
     text, voice, kind = b.get("text"), str(b.get("voice") or ""), b.get("kind") if b.get("kind") in STYLE else "reel"
     if not isinstance(text, str) or not text.strip() or len(text) > 2500:
         return jsonify(error="text missing or too long"), 400
+    if not _ai_budget():
+        return jsonify(error="daily AI limit reached"), 429
     text = _narration(text)
     if not (voice[:2] == "g:" and voice[2:] in GEMINI_VOICES) and not (voice[:2] == "s:" and voice[2:] in SARVAM_VOICES):
         voice = "g:Sadachbia" if os.environ.get("GEMINI_API_KEY") else "s:shubh"
     gname = voice[2:] if voice[:2] == "g:" else os.environ.get("GEMINI_VOICE", "Sadachbia")
     sname = voice[2:] if voice[:2] == "s:" else os.environ.get("SARVAM_VOICE", "shubh")
     order = ["gemini", "sarvam"] if voice[:2] == "g:" else ["sarvam", "gemini"]
-    errs, limited_by = [], None
+    errs, limited_by, t0 = [], None, time.time()
     for prov in order:
+        left = AI_DEADLINE - 10 - (time.time() - t0)
+        if left < 20:
+            break
         if prov == "sarvam" and os.environ.get("SARVAM_API_KEY"):
-            audio, err = _sarvam_tts(text, sname)
+            audio, err = _sarvam_tts(text, sname, limit=left)
         elif prov == "gemini" and os.environ.get("GEMINI_API_KEY"):
-            audio, err, lim = _gemini_tts(text, gname, kind)
+            audio, err, lim = _gemini_tts(text, gname, kind, limit=left)
             limited_by = limited_by or lim
         else:
             continue
@@ -723,37 +753,41 @@ def tts():
         return jsonify(error=_quota_msg(limited_by, "voice")), 429
     return jsonify(error=" | ".join(e for e in errs if e) or "no voice is available"), 502
 
+_budget_lock = threading.Lock()
 def _ai_budget():
-    """One more AI call allowed today? The page and the overnight drafts share SAMPLE_DAILY_LIMIT (resets at midnight India time)."""
+    """One more AI call allowed today? Writing, research, voice and the overnight drafts share SAMPLE_DAILY_LIMIT (resets
+    at midnight India time). Counted in the database (_usage/<day>), so both web workers and a restarted server agree."""
     day = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
-    if _used["day"] != day:
-        _used.update(day=day, n=0)
-    if _used["n"] >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):
-        return False
-    _used["n"] += 1
+    with _budget_lock:
+        n = int((store.get("_usage", day) or {}).get("n", 0))
+        if n >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):
+            return False
+        store.put("_usage", day, {"n": n + 1})
+        _used.update(day=day, n=n + 1)
     return True
 
 def ai_write(prompt, quick=False, system=""):
     """Sarvam first, then Gemini, then Claude; the first that answers wins. Returns (reply dict with provider, None)
     or (None, the reasons each one failed)."""
-    errs = []
+    errs, t0 = [], time.time()
+    left = lambda: AI_DEADLINE - 10 - (time.time() - t0)
     if os.environ.get("SARVAM_API_KEY"):
         t_s = time.time()
-        out, err = _sarvam(prompt, quick, system)
+        out, err = _sarvam(prompt, quick, system, limit=left())
         if out:
             return dict(out, provider="sarvam"), None
         errs.append(err)
         print("sarvam failed after %.1fs: %s" % (time.time() - t_s, err), file=sys.stderr, flush=True)   # shows in Render's logs
-    if os.environ.get("GEMINI_API_KEY"):
-        out, err = _gemini(prompt, quick, system)
+    if os.environ.get("GEMINI_API_KEY") and left() > 20:
+        out, err = _gemini(prompt, quick, system, limit=left())
         if out:
             return dict(out, provider="gemini", fallback_reason=errs[0] if errs else ""), None
         errs.append(err)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not os.environ.get("ANTHROPIC_API_KEY") or left() < 20:
         return None, " | ".join(e for e in errs if e) or "AI is not set up on this server"
     model = os.environ.get("CLAUDE_MODEL_QUICK", "claude-haiku-4-5") if quick else os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
     try:
-        r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
+        r = requests.post("https://api.anthropic.com/v1/messages", timeout=(10, max(10, left())),
                           headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"},
                           json=dict({"model": model, "max_tokens": 1500 if quick else 2500, "messages": [{"role": "user", "content": prompt}]},
                                     **({"system": system} if system else {})))
@@ -761,7 +795,10 @@ def ai_write(prompt, quick=False, system=""):
         return None, "Claude is not reachable right now"
     if r.status_code != 200:
         return None, "Claude returned an error (%d)" % r.status_code
-    j = r.json()
+    try:
+        j = r.json()
+    except ValueError:
+        return None, "Claude sent an unreadable reply"
     text = "".join(c.get("text", "") for c in j.get("content", []) if c.get("type") == "text")
     return {"text": text, "truncated": j.get("stop_reason") == "max_tokens", "provider": "claude"}, None
 
@@ -785,9 +822,9 @@ def research_prompt(topic, points="", script=""):
             "with anything the sources disagree on or that could not be confirmed. Only facts the sources state; no advice of your own."
             "\nTOPIC: %s%s" % (topic, ("\nTHE TEAM WANTS TO COVER:\n" + points[:2000]) if points else ""))
 
-def _research_gc(model, prompt):
+def _research_gc(model, prompt, wait=90):
     """generateContent with the google_search tool; grounding sources come back in groundingMetadata."""
-    r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=(10, 90),
+    r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model, timeout=(10, wait),
                       headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                       json={"contents": [{"role": "user", "parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
                             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4096}})
@@ -799,9 +836,9 @@ def _research_gc(model, prompt):
     src = [{"title": (c.get("web") or {}).get("title", ""), "url": (c.get("web") or {}).get("uri", "")} for c in gm.get("groundingChunks") or []]
     return {"facts": text.strip(), "sources": src, "queries": gm.get("webSearchQueries") or []}, None
 
-def _research_ia(model, prompt):
+def _research_ia(model, prompt, wait=90):
     """The same through the newer Interactions API (google_search tool, url_citation annotations)."""
-    r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", timeout=(10, 90),
+    r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", timeout=(10, wait),
                       headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "content-type": "application/json"},
                       json={"model": model, "input": prompt, "tools": [{"type": "google_search"}]})
     if r.status_code != 200:
@@ -823,12 +860,16 @@ def research(topic, points="", script=""):
         return None, "online research needs GEMINI_API_KEY on the server"
     prompt, last, known = research_prompt(topic, points, script), "no Gemini model could search", _gemini_pick.get("research")
     models = ([known] if known else []) + [m for m in _gemini_candidates() if m != known and "lite" not in m][:3]
+    t0 = time.time()
     for model in models:
         if not re.match(r"^[\w.-]{1,60}$", model or ""):
             continue
         for call in (_research_gc, _research_ia):
+            left = AI_DEADLINE - 10 - (time.time() - t0)
+            if left < 20:
+                return None, last + " (stopped to stay within the time limit)"
             try:
-                out, r = call(model, prompt)
+                out, r = call(model, prompt, wait=min(90, left))
             except (requests.RequestException, ValueError) as e:
                 last = "the search did not answer in time (%s)" % type(e).__name__
                 continue
@@ -879,8 +920,7 @@ def _after_refresh():
     """After a successful refresh: first drafts for today's and tomorrow's calendar topics (needs an AI key)."""
     if not _ai_provider():
         return ""
-    refresher.progress("Writing first drafts for the calendar")
-    return autodraft.run(_draft_ai, _draft_research)
+    return autodraft.run(_draft_ai, _draft_research, progress=refresher.progress)
 refresher.AFTER.append(_after_refresh)
 
 @app.post("/api/sample")

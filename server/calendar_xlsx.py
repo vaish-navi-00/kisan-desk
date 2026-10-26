@@ -5,7 +5,8 @@ names a format (reel / short video, static post, carousel) marks that format: "-
 means made, any other text means planned. Excel dates typed day-first are sometimes stored month-first (1 Sep becomes
 9 Jan); such a date is read whichever way lands nearer the sheet's other dates.
 """
-import datetime, hashlib, html, io, re, zipfile
+import datetime, hashlib, io, re, zipfile
+import xml.etree.ElementTree as ET
 
 MAX_PART = 20 * 1024 * 1024    # uncompressed size allowed for one part of the file (guards against zip bombs)
 FORMATS = (("reel", re.compile(r"reel|short\s*video|रील", re.I)), ("post", re.compile(r"static|\bpost\b|पोस्ट", re.I)),
@@ -15,15 +16,30 @@ TOPIC_H = re.compile(r"topic|विषय|short\s*video", re.I)
 DONE = re.compile(r"^\s*(done|posted|complete[d]?|yes|ok|✓|✔|हो गया)\s*$", re.I)
 
 
+MAX_ROWS = 5000                # a month's calendar has a few dozen rows
+
+
 def _read(z, name):
     info = z.getinfo(name)
     if info.file_size > MAX_PART:
         raise ValueError("the file is too large to read")
-    return z.read(name).decode("utf-8", "replace")
+    return z.read(name)
 
 
-def _texts(xml):
-    return html.unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", xml)))
+def _xml(z, name):
+    """The part parsed with ElementTree (linear time; the expat parser refuses external entities and entity blow-ups)."""
+    try:
+        return ET.fromstring(_read(z, name))
+    except ET.ParseError:
+        raise ValueError("a part of this Excel file is damaged")
+
+
+def _tag(el):
+    return el.tag.rsplit("}", 1)[-1]
+
+
+def _text(el):
+    return "".join(t.text or "" for t in el.iter() if _tag(t) == "t")
 
 
 def _col(ref):
@@ -35,39 +51,49 @@ def _col(ref):
 
 def _sheets(z):
     """(sheet name, rows) in workbook order; a row is {column number: text}."""
-    shared = [_texts(si) for si in re.findall(r"<si>(.*?)</si>", _read(z, "xl/sharedStrings.xml"), re.S)] \
+    shared = [_text(si) for si in _xml(z, "xl/sharedStrings.xml").iter() if _tag(si) == "si"] \
         if "xl/sharedStrings.xml" in z.namelist() else []
-    rels = dict(re.findall(r'<Relationship [^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"', _read(z, "xl/_rels/workbook.xml.rels")))
-    rels.update({k: v for v, k in re.findall(r'<Relationship [^>]*?Target="([^"]+)"[^>]*?Id="([^"]+)"', _read(z, "xl/_rels/workbook.xml.rels"))})
+    rels = {r.get("Id"): r.get("Target", "") for r in _xml(z, "xl/_rels/workbook.xml.rels").iter() if _tag(r) == "Relationship"}
     out = []
-    for attrs in re.findall(r"<sheet ([^>]*)/?>", _read(z, "xl/workbook.xml")):
-        name = html.unescape((re.search(r'name="([^"]*)"', attrs) or [None, ""])[1])
-        rid = (re.search(r'r:id="([^"]*)"', attrs) or [None, ""])[1]
+    for sh in (e for e in _xml(z, "xl/workbook.xml").iter() if _tag(e) == "sheet"):
+        name = sh.get("name", "")
+        rid = next((v for k, v in sh.attrib.items() if k.endswith("}id")), "")
         target = rels.get(rid, "")
         path = target.lstrip("/") if target.startswith("/") else "xl/" + target
         if path not in z.namelist():
             continue
         rows = []
-        for row in re.findall(r"<row[^>]*>(.*?)</row>", _read(z, path), re.S):
+        for row in (e for e in _xml(z, path).iter() if _tag(e) == "row"):
+            if len(rows) >= MAX_ROWS:
+                break
             cells = {}
-            for ref, attrs2, inner in re.findall(r'<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(.*?)</c>)', row, re.S):
-                v = re.search(r"<v>([^<]*)</v>", inner or "")
-                val = v.group(1) if v else _texts(inner or "")
-                if 't="s"' in attrs2 and v:
-                    i = int(val)
-                    val = shared[i] if 0 <= i < len(shared) else ""
-                val = re.sub(r"\s+", " ", html.unescape(val)).strip()
+            for c in (e for e in row if _tag(e) == "c"):
+                m = re.match(r"^([A-Z]{1,3})\d+$", c.get("r", ""))
+                if not m:
+                    continue
+                v = next((e.text or "" for e in c if _tag(e) == "v"), None)
+                val = v if v is not None else _text(c)
+                if c.get("t") == "s" and v is not None:
+                    try:
+                        i = int(v)
+                        val = shared[i] if 0 <= i < len(shared) else ""
+                    except ValueError:
+                        val = ""
+                val = re.sub(r"\s+", " ", val).strip()
                 if val:
-                    cells[_col(ref)] = val
+                    cells[_col(m.group(1))] = val
             rows.append(cells)
         out.append((name, rows))
     return out
 
 
+MONTHS = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))}
+
+
 def _dates(val):
     """Possible dates for one cell: one, or two when an Excel date may have day and month swapped."""
     v = val.strip()
-    if re.match(r"^\d{4,6}(\.0+)?$", v):
+    if re.match(r"^\d{4,6}(\.\d+)?$", v):   # an Excel serial number; a fraction is a time of day
         d = datetime.date(1899, 12, 30) + datetime.timedelta(days=int(float(v)))
         alt = [datetime.date(d.year, d.day, d.month)] if d.day <= 12 and d.day != d.month else []
         return [d] + alt
@@ -84,6 +110,16 @@ def _dates(val):
             return [datetime.date(int(m[1]), int(m[2]), int(m[3]))]
         except ValueError:
             return []
+    # 26-Oct-2026, 26 Oct 2026, Oct 26, 2026
+    m = re.match(r"^(\d{1,2})[\s/-]+([A-Za-z]{3})[a-z]*\.?[\s/,-]+(\d{2,4})$", v) or re.match(r"^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{2,4})$", v)
+    if m:
+        a, b, yy = m.groups()
+        dd, mon = (a, b) if a.isdigit() else (b, a)
+        if mon.lower() in MONTHS:
+            try:
+                return [datetime.date(int(yy) + 2000 if int(yy) < 100 else int(yy), MONTHS[mon.lower()], int(dd))]
+            except ValueError:
+                return []
     return []
 
 
@@ -99,7 +135,7 @@ def parse(data, today=None):
         if len(z.namelist()) > 500:
             raise ValueError("this does not look like a calendar file")
         sheets = _sheets(z)
-    except (zipfile.BadZipFile, KeyError):
+    except (zipfile.BadZipFile, KeyError, RuntimeError, OSError):
         raise ValueError("this is not an Excel (.xlsx) file")
     entries, skipped = {}, []
     for name, rows in sheets:
@@ -133,10 +169,12 @@ def parse(data, today=None):
                     continue
                 formats[f] = "done" if DONE.match(cell) else (formats.get(f) or "planned")
             found.append((opts, topic, formats))
-        sure = sorted(o[0] for o, _, _ in found if len(o) == 1 and abs((o[0] - today).days) <= 400)   # typo years left out
-        mid = sure[len(sure) // 2] if sure else today
-        for opts, topic, formats in found:
-            d = min(opts, key=lambda x: abs((x - mid).days))
+        # A date that could be read two ways takes the reading nearest the closest unambiguous date in the rows around it
+        # (calendars run roughly in date order); with none in the sheet, the reading nearest today.
+        sure = [(i, o[0]) for i, (o, _, _) in enumerate(found) if len(o) == 1 and abs((o[0] - today).days) <= 400]   # typo years left out
+        for i, (opts, topic, formats) in enumerate(found):
+            anchor = min(sure, key=lambda s: abs(s[0] - i))[1] if sure else today
+            d = min(opts, key=lambda x: abs((x - anchor).days))
             if abs((d - today).days) > 400:
                 skipped.append("%s: %s (date %s looks wrong)" % (name, topic[:60], d.isoformat())); continue
             iso = d.isoformat()

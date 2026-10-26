@@ -52,13 +52,15 @@ def summarize(videos, today):
 def fetch_videos(session, key, query, days=90, per=50):
     after = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     r = session.get(API + "/search", params={"part": "snippet", "q": query, "type": "video", "maxResults": per, "regionCode": "IN",
-                                              "relevanceLanguage": "hi", "publishedAfter": after, "key": key}, timeout=20)
+                                              "relevanceLanguage": "hi", "publishedAfter": after},
+                    headers={"X-Goog-Api-Key": key}, timeout=20)   # the key in a header, never in the URL
     if r.status_code != 200:
         raise RuntimeError(f"search {r.status_code}")
     ids = [i["id"]["videoId"] for i in r.json().get("items", []) if i.get("id", {}).get("videoId")]
     if not ids:
         return []
-    r = session.get(API + "/videos", params={"part": "snippet,statistics,contentDetails", "id": ",".join(ids), "key": key}, timeout=20)
+    r = session.get(API + "/videos", params={"part": "snippet,statistics,contentDetails", "id": ",".join(ids)},
+                    headers={"X-Goog-Api-Key": key}, timeout=20)
     if r.status_code != 200:
         raise RuntimeError(f"videos {r.status_code}")
     out = []

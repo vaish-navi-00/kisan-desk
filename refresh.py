@@ -75,7 +75,9 @@ _BEFORE_PLACE = re.compile(r"(?:\b(?:in|at|from|near|of)\s+)$", re.I)
 _NOT_PLACE = re.compile(r"(?:दो|तीन|चार|पांच|पाँच|दस|सौ|कई|\d+)\s*गुना|"
                         r"\b(?:bjp|congress|aap|tmc|dmk|bsp|ncp|rjd|jdu|lok sabha|rajya sabha|former|ex|sitting|local|"
                         r"kerala|punjab|bihar|rajasthan|gujarat|maharashtra|karnataka|haryana|delhi|odisha|assam|bengal)[\s-]+mp\b", re.I)
-# Bhavantar alone also names Haryana's scheme: it counts for MP only if no other state is named.
+# Bhavantar alone also names Haryana's scheme, and Malwa, Nimar, Bundelkhand and Chambal reach into Punjab, Rajasthan or UP:
+# these count for MP only if no other state is named.
+_SHARED = {"भावांतर", "मालवा", "निमाड़", "बुंदेलखंड", "चंबल", "malwa"}
 _OTHER_STATE = TM.compile_words(["हरियाणा", "राजस्थान", "गुजरात", "महाराष्ट्र", "पंजाब", "बिहार", "उत्तर प्रदेश", "छत्तीसगढ़",
                                  "haryana", "rajasthan", "gujarat", "maharashtra", "punjab", "bihar", "uttar pradesh", "chhattisgarh"])
 
@@ -84,7 +86,7 @@ def is_mp(text):
     """True if the text names Madhya Pradesh, an MP district or MP-only terms as a whole word."""
     t = _NOT_PLACE.sub(" ", TM.norm(text))
     hits = {m.group(0).lower() for m in _MP_RE.finditer(t)}
-    if hits == {"भावांतर"} and _OTHER_STATE.search(t):
+    if hits and hits <= _SHARED and _OTHER_STATE.search(t):   # Bhavantar or a region that spans states, with another state named
         return False
     if hits:
         return True

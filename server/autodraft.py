@@ -14,7 +14,8 @@ TASK = {"reel": "a reel of about 45 seconds (100-125 Hindi words)", "carousel": 
 LAYOUT = {"reel": "the voiceover in Hindi, one beat per line, each starting with its time, e.g. 0:00–0:04 | ... (3 to 8 seconds a beat)",
           "carousel": "one slide per line, written Slide 1: ..., Slide 2: ... (slide 1 the hook, the middle slides the content, the last the call to action), a few words to two short lines per slide",
           "post": "the post text in Hindi, in short paragraphs"}
-HEAD = re.compile(r"^\s*(?:\*\*|#+)?\s*(TITLE|SCRIPT|SUMMARY|CAPTION|ON[ -]?SCREEN|ENGLISH|HASHTAGS|CHECK)\s*(?:\*\*)?\s*(?:[:：]\s*(.*)|$)", re.I)
+# a heading may carry a few extra words before its colon ("SCRIPT (Hindi):", "ON-SCREEN TEXT:")
+HEAD = re.compile(r"^\s*(?:\*\*|#+)?\s*(TITLE|SCRIPT|SUMMARY|CAPTION|ON[ -]?SCREEN|ENGLISH|HASHTAGS|CHECK)\b[^:：\n]{0,25}?(?:\*\*)?\s*(?:[:：]\s*(.*)|$)", re.I)
 HEAD_ONLY = re.compile(r"^(?:title|script|summary|caption|on screen|english|hashtags|check)\s*:?\s*$", re.I)
 
 
@@ -96,14 +97,16 @@ def due(today=None):
     return sorted(out, key=lambda x: (x[1]["date"], x[1]["topic"]))
 
 
-def run(ai, research=None, limit=4):
+def run(ai, research=None, limit=4, progress=None):
     """ai(prompt, quick, system) -> (reply dict with text and provider, None) or (None, error).
     research(topic) -> {facts, sources, queries} or None: the topic looked up online first, when available. Returns a short note."""
     todo = due()
     if not todo:
         return ""
     made, failed, system = 0, "", system_text()
-    for cid, e, fmt in todo[:limit]:
+    for k, (cid, e, fmt) in enumerate(todo[:limit]):
+        if progress:   # keeps the refresh status alive between drafts (a slow AI can take minutes per draft)
+            progress("Writing first drafts for the calendar (%d of %d)" % (k + 1, len(todo[:limit])))
         found = research(str(e["topic"])[:300]) if research else None
         p = prompt(str(e["topic"])[:300], fmt, (found or {}).get("facts", ""))
         out, err = ai(p, False, system)
@@ -116,7 +119,7 @@ def run(ai, research=None, limit=4):
         if not d:
             failed = failed or (err or "no answer")
             continue
-        now = dt.datetime.now(IST).isoformat(timespec="seconds")
+        now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")   # the same form the page saves (toISOString)
         store.put("scripts", "auto-%s-%s" % (cid, fmt), {
             "topic": str(e["topic"])[:200], "title": (d["title"] or str(e["topic"]))[:200], "gen": d["script_hi"], "text": d["script_hi"],
             "notes": "", "onscreen": d["onscreen"], "format": fmt, "mode": "write", "caption": d["caption"], "original": "",

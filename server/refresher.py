@@ -1,7 +1,7 @@
 """Runs the daily refresh inside the server, so the 'Refresh now' button needs nothing on anyone's computer.
 It starts refresh.py (and the Krishak Jagat headlines job) as child processes, then imports their output the same way the nightly job does.
 Progress lives in the database (meta/refresh_run) so both web workers show the same status."""
-import glob, json, os, subprocess, sys, tempfile, threading, time, datetime as dt
+import glob, json, os, re, subprocess, sys, tempfile, threading, time, datetime as dt
 import store, importer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -23,11 +23,20 @@ def status():
         st = dict(st, state="error", message="the server restarted before the refresh finished")
     return st
 
+_local = threading.local()   # the run id of the run this thread belongs to
+
+def _owns():
+    """True while the lock still belongs to this thread's run (a newer run may have taken over a stale one)."""
+    lock = store.get("_lock", "refresh") or {}
+    return lock.get("run") == getattr(_local, "run", None)
+
 def _set(**kw):
+    if not _owns():
+        return   # a newer run took over: this one must not overwrite its status or lock
     d = store.get("meta", "refresh_run") or {}
     d.update(kw, beat=time.time()); store.put("meta", "refresh_run", d)
     if d.get("state") == "running":
-        store.put("_lock", "refresh", {"t": time.time()})   # keep the lock fresh while the run makes progress
+        store.put("_lock", "refresh", {"t": time.time(), "run": _local.run})   # keep the lock fresh while the run makes progress
 
 AFTER = []   # steps the server adds (first drafts for the calendar); each returns a short note for the status line
 
@@ -42,11 +51,12 @@ def start(scheduled=False):
     lock = store.get("_lock", "refresh")
     if lock and time.time() - lock.get("t", 0) > STALE:
         store.delete("_lock", "refresh")   # left behind by a run the server killed
-    if not store.insert_new("_lock", "refresh", {"t": time.time()}):
+    run = os.urandom(6).hex()
+    if not store.insert_new("_lock", "refresh", {"t": time.time(), "run": run}):
         return False
     t = time.time()
-    store.put("meta", "refresh_run", {"state": "running", "t0": t, "beat": t, "started": _now(), "scheduled": scheduled, "message": "Starting"})
-    threading.Thread(target=_run, args=(scheduled,), daemon=True).start()
+    store.put("meta", "refresh_run", {"state": "running", "t0": t, "beat": t, "started": _now(), "scheduled": scheduled, "run": run, "message": "Starting"})
+    threading.Thread(target=_run, args=(scheduled, run), daemon=True).start()
     return True
 
 def _env():
@@ -113,7 +123,17 @@ def _since(before):
     store.put("meta", "since", {"at": _now(), "news_n": len(news), "questions_n": len(qs), "press": press[:4], "questions": qs[:8],
                                 "news": [{"title": n.get("title", ""), "source": n.get("source", ""), "url": n.get("url", ""), "tag": n.get("tag", "")} for n in news[:8]]})
 
-def _run(scheduled=False):
+def _failed_everywhere(stdout):
+    """True when refresh.py reached none of its sources: no news, and every search request failed (it then keeps the
+    previous searches, so their count alone does not show the failure)."""
+    news = re.search(r"^news: (\d+) MP items", stdout, re.M)
+    q = re.search(r"^searches: \d+ queries, (\d+) of (\d+) requests failed", stdout, re.M)
+    no_news = bool(news) and news.group(1) == "0"
+    no_queries = not q or (int(q.group(2)) > 0 and q.group(1) == q.group(2))
+    return no_news and no_queries
+
+def _run(scheduled=False, run=None):
+    _local.run = run
     try:
         tmp = tempfile.mkdtemp(prefix="kd_")
         before = _before()
@@ -149,7 +169,7 @@ def _run(scheduled=False):
             note += _serp(tmp)
         if os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"):
             note += _press(tmp)
-        if note.startswith("news: 0 ") and ("searches: 0 " in note or "searches:" not in note):
+        if _failed_everywhere(p.stdout):
             _set(state="error", finished=_now(), message="the news and search sources could not be reached from the server, so nothing new was added")
             return
         _since(before)
@@ -162,4 +182,5 @@ def _run(scheduled=False):
     except Exception as e:
         _set(state="error", finished=_now(), message=("%s: %s" % (type(e).__name__, str(e)))[:200])
     finally:
-        store.delete("_lock", "refresh")
+        if _owns():
+            store.delete("_lock", "refresh")

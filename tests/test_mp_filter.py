@@ -24,4 +24,9 @@ more_drop = ["सागर में उमड़ा जनसैलाब ब�
              "PK Dhar wins journalism award", "Economist Dhar says inflation will ease", "Dhar and Sharma launch startup"]
 bad = [t for t in more_keep if not R.is_mp(t)] + [t for t in more_drop if R.is_mp(t)]
 assert not bad, bad
+# regions that reach into other states count for MP only when no other state is named
+for t in ["पंजाब के मालवा में पराली जलाने के मामले", "उत्तर प्रदेश के बुंदेलखंड में बारिश", "Punjab: Malwa cotton farmers protest", "राजस्थान: कोटा में चंबल का पानी"]:
+    assert not R.is_mp(t), t
+for t in ["मालवा में सोयाबीन की कटाई", "बुंदेलखंड के किसानों को राहत", "आगर मालवा में मंडी भाव"]:
+    assert R.is_mp(t), t
 print("mp filter ok:", len(drop) + len(keep) + len(more_keep) + len(more_drop), "headlines")
