@@ -190,6 +190,7 @@ python3 tests/test_ig.py          # Instagram parsing, token never leaks
 python3 tests/test_page_syntax.py # the served page script is valid JavaScript (run after build_site.py)
 python3 tests/test_calendar.py    # the Excel calendar reader, upload (team only) and seeding
 python3 tests/test_autodraft.py   # overnight calendar drafts, "since the last refresh", the scheduled refresh, Gemini press reading
+python3 tests/test_budget.py      # the daily AI limit: shared by both server workers, kept across restarts, no call uncounted
 node tests/test_analysis.js       # page maths on synthetic rows
 python3 tests/ui_test.py          # headless page test, needs Playwright
 ```

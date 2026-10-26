@@ -757,12 +757,18 @@ _budget_lock = threading.Lock()
 def _ai_budget():
     """One more AI call allowed today? Writing, research, voice and the overnight drafts share SAMPLE_DAILY_LIMIT (resets
     at midnight India time). Counted in the database (_usage/<day>), so both web workers and a restarted server agree."""
+    # One row per call (_usage/<day>-<random id>), counted with SQL: an insert is never lost the way a read-add-write
+    # counter can be when both workers count at the same moment. Two calls racing at the very limit may both pass (one
+    # over at most per worker); none goes uncounted.
     day = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
     with _budget_lock:
-        n = int((store.get("_usage", day) or {}).get("n", 0))
+        if _used["day"] != day:   # first call of a new day in this worker: drop records older than a week
+            week_ago = (dt.datetime.strptime(day, "%Y-%m-%d") - dt.timedelta(days=7)).strftime("%Y-%m-%d")
+            store.delete_before("_usage", week_ago)
+        n = store.count_prefix("_usage", day + "-")
         if n >= int(os.environ.get("SAMPLE_DAILY_LIMIT", "150")):
             return False
-        store.put("_usage", day, {"n": n + 1})
+        store.insert_new("_usage", day + "-" + store.new_id(), {})
         _used.update(day=day, n=n + 1)
     return True
 

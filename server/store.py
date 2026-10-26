@@ -71,6 +71,16 @@ def delete(coll, id):
     with engine.begin() as c:
         c.execute(text("DELETE FROM docs WHERE coll=:c AND id=:i"), {"c": coll, "i": id})
 
+def count_prefix(coll, prefix):
+    """How many docs in coll have an id starting with prefix (one SQL count; prefix must not contain % or _)."""
+    with engine.connect() as c:
+        return c.execute(text("SELECT COUNT(*) FROM docs WHERE coll=:c AND id LIKE :p"), {"c": coll, "p": prefix + "%"}).scalar() or 0
+
+def delete_before(coll, id_below):
+    """Removes the docs of coll whose id sorts before id_below (old daily records)."""
+    with engine.begin() as c:
+        c.execute(text("DELETE FROM docs WHERE coll=:c AND id < :i"), {"c": coll, "i": id_below})
+
 def new_id():
     return secrets.token_hex(10)
 
