@@ -20,6 +20,10 @@ store.put("news", "n1", {"title": "a", "date": ""}); store.put("news", "n2", {"t
 store.put("news", "n3", {"title": "c", "date": "2020-01-01"}); store.put("news", "n4", {"title": "d", "date": "", "added": "2020-01-01"})
 importer.import_data({"news": [], "queries": []})
 assert {d["id"] for d in store.all_docs("news")} == {"n1", "n2"}
+# an import re-tags the stored headlines with the current lists (old "other" items get their topic)
+store.put("news", "n5", {"title": "PM Fasal Bima Yojana: MP farmers get crop insurance claims", "date": "", "tag": "other"})
+importer.import_data({"news": [{"id": "n6", "title": "MP Board exam pattern changed", "date": ""}], "queries": []})
+assert store.get("news", "n5")["tag"] == "scheme" and store.get("news", "n6")["tag"] == "not-farm"
 
 # sorting: missing values last in both directions, numbers as numbers
 for i, v in enumerate([9, 100, None, 10]):
@@ -29,7 +33,7 @@ assert [d["data"].get("v") for d in store.all_docs("s", "v", False)] == [9, 10, 
 
 # Refresh now: two clicks at the same moment start one run
 calls = []
-refresher._run = lambda: (calls.append(1), time.sleep(0.3), store.delete("_lock", "refresh"))
+refresher._run = lambda scheduled=False: (calls.append(1), time.sleep(0.3), store.delete("_lock", "refresh"))
 store.delete("meta", "refresh_run")
 res = []
 ts = [threading.Thread(target=lambda: res.append(refresher.start())) for _ in range(5)]

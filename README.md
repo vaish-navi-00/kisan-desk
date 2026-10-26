@@ -82,7 +82,7 @@ The content writer (AI, team sign-in). The content speaks for Madhya Pradesh's a
 ### Research: News & schemes
 - **Refresh data.** The **Refresh now** button (team sign-in) and its live status.
 - **Schemes.** Status and deadline; open schemes first, closed ones after.
-- **News.** Tagged (procurement, scheme, inputs, pest, weather, market, other) and filterable; **new** marks items added in the last day.
+- **News.** Grouped by topic (`newstags.py`, whole-word Hindi and English keywords, the topic word that comes first in the headline wins): procurement, schemes & insurance, inputs & machinery, pests & diseases, weather, market & prices, water & power, livestock & fisheries, farming practice; a farm headline with no topic word is **other farm news**, and MP news the search brought in that is not about farming (transfers, exams, politics) is **not about farming**, listed last and left off Home. Every import re-tags the stored headlines, so a change to the word lists reaches old news too. **new** marks items added in the last day.
 
 ### Research: Farmer searches
 - What people in MP type into Google and YouTube, filterable by topic, questions only, source (in both Google and YouTube is a stronger signal) and text.

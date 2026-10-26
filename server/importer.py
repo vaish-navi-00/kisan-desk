@@ -1,7 +1,9 @@
 """Turns a refresh_*.json (or a krishakdoot_*.json / jagat headline file) into stored documents.
 Mirrors the checks the page's own importer does, so the server can import without anyone opening the page."""
-import re, unicodedata, datetime as dt
+import os, re, sys, unicodedata, datetime as dt
 import store
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from newstags import tag_of
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
 def _title_key(t):
@@ -119,6 +121,11 @@ def import_data(d):
         when = next((str(v) for v in (n["data"].get("date"), n["data"].get("added")) if re.match(r"^\d{4}-\d{2}-\d{2}$", str(v or ""))), "")
         if when and when < cut:   # no usable date: keep it (an empty date used to count as older than everything)
             store.delete("news", n["id"])
+    if d["news"]:   # topic tags follow the current lists (newstags.py), for old headlines too
+        for n in store.all_docs("news", None, False, 5000):
+            t = tag_of(n["data"].get("title", ""))
+            if n["data"].get("tag") != t:
+                store.put("news", n["id"], dict(n["data"], tag=t))
     r = d.get("run")
     if isinstance(r, dict):
         store.put("meta", "run", {"at": S(r.get("at"), 10), "status": S(r.get("status"), 20), "notes": S(r.get("notes"), 300)})

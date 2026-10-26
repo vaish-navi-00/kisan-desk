@@ -871,15 +871,19 @@ var A=(function(){
           h('p',{class:'note',style:'margin:0',text:'Check the official notice before posting.'}))));
     });
   }
+  // topic tags set by newstags.py; "not-farm" is MP news the search brought in that is not about farming
+  var NEWS_TAG={procurement:'Procurement',scheme:'Schemes & insurance',inputs:'Inputs & machinery',pest:'Pests & diseases',weather:'Weather',
+    market:'Market & prices',water:'Water & power',livestock:'Livestock & fisheries',farming:'Farming practice',farm:'Other farm news','not-farm':'Not about farming'};
   function renderNews(){
     var box=$('news');clear(box);
     if(!S.news.length){box.appendChild(h('p',{class:'empty',text:'No news saved yet.'}));return}
-    var g={};S.news.forEach(function(n){var t=n.tag||'other';(g[t]=g[t]||[]).push(n)});
-    var tags=Object.keys(g).sort(function(a,b){return g[b].length-g[a].length});
+    var g={};S.news.forEach(function(n){var t=n.tag==='other'||!n.tag?'farm':n.tag;(g[t]=g[t]||[]).push(n)});
+    var last=function(t){return t==='not-farm'?2:t==='farm'?1:0};   // topics first, then other farm news, then not about farming
+    var tags=Object.keys(g).sort(function(a,b){return last(a)-last(b)||g[b].length-g[a].length});
     tags.forEach(function(t,idx){
       var list=g[t],fresh=list.filter(function(n){return n.added&&dayDiff(n.added)>=-1}).length;
       box.appendChild(h('details',{class:'acc',open:idx===0},
-        h('summary',{},t,h('span',{class:'pill',text:list.length+' item'+(list.length===1?'':'s')}),fresh?h('span',{class:'pill new',text:fresh+' new'}):null),
+        h('summary',{},NEWS_TAG[t]||t,h('span',{class:'pill',text:list.length+' item'+(list.length===1?'':'s')}),fresh?h('span',{class:'pill new',text:fresh+' new'}):null),
         h('div',{class:'acc-body'},list.map(function(n){
           var u=safeUrl(n.url);
           return h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',text:n.title||'Untitled'}):h('span',{text:n.title||'Untitled'}),
@@ -1804,7 +1808,7 @@ var A=(function(){
   }
   /* MP news panel (replaced Google Trends, whose "MP" feed was all-India): newest first, Dainik Bhaskar first within a day. */
   function isBhaskar(n){return /bhaskar/i.test(String(n.source||''))||/भास्कर/.test(String(n.source||''))}
-  function mpNews(){var c=A.addDays(today(),-3);return S.news.filter(function(n){return String(n.date||'')>=c}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||(isBhaskar(b)?1:0)-(isBhaskar(a)?1:0)})}
+  function mpNews(){var c=A.addDays(today(),-3);return S.news.filter(function(n){return String(n.date||'')>=c&&n.tag!=='not-farm'}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||(isBhaskar(b)?1:0)-(isBhaskar(a)?1:0)})}
   function renderTrends(){
     var box=$('trends');clear(box);
     var list=mpNews();
@@ -1882,7 +1886,7 @@ var A=(function(){
     list.forEach(function(n){
       var u=safeUrl(n.url),fresh=n.added&&dayDiff(n.added)>=-1;
       box.appendChild(h('div',{class:'row-link'},u?h('a',{href:u,target:'_blank',rel:'noopener noreferrer',lang:'hi',text:n.title||'Untitled'}):h('span',{lang:'hi',text:n.title||'Untitled'}),
-        h('span',{class:'note',text:[n.date,n.tag].filter(Boolean).join(' · ')}),fresh?h('span',{class:'pill new',text:'new'}):null));
+        h('span',{class:'note',text:[n.date,NEWS_TAG[n.tag]||n.tag].filter(Boolean).join(' · ')}),fresh?h('span',{class:'pill new',text:'new'}):null));
     });
   }
   function renderPress(){

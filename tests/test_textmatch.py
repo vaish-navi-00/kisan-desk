@@ -12,8 +12,13 @@ for t in ["किसानों को राहत", "धान खरीद�
     assert R.TM.has(AGRI_RX, t), t
 
 # news tags
-tags = {"भोपाल में बीजेपी की बैठक": "other", "corporate office in Indore": "other", "Indore train services resume": "other",
-        "आयुष्मान आरोग्य मंदिर भोपाल": "other", "प्रभाव बढ़ा": "other", "adapt to change": "other",
+tags = {"भोपाल में बीजेपी की बैठक": "not-farm", "corporate office in Indore": "not-farm", "Indore train services resume": "not-farm",
+        "आयुष्मान आरोग्य मंदिर भोपाल": "not-farm", "प्रभाव बढ़ा": "not-farm", "adapt to change": "not-farm",
+        "PM Fasal Bima Yojana: Madhya Pradesh farmers get over ₹317 crore in crop insurance claims": "scheme",
+        "धार-झाबुआ में नर्मदा माइक्रो उद्वहन सिंचाई परियोजना का लोकार्पण": "water", "नर्मदापुरम में पराली जलाने पर कार्रवाई": "farming",
+        "MP Targets 11 Lakh Tonnes Fish Production": "livestock", "मंदसौर में दो बाइकों की टक्कर: किसान की मौत": "farm",
+        "MP Board Exam 2027: New Question Paper Pattern": "not-farm", "Major Administrative Reshuffle: 23 IAS Officers": "not-farm",
+        "धान की खरीदी शुरू": "procurement", "Madhya Pradesh Bans Paraquat Pesticide": "inputs",
         "बीज वितरण शुरू": "inputs", "मंडियों में भाव गिरे": "market", "rates fall in Indore": "market", "बारिश से नुकसान": "weather",
         "किसानों को डीएपी नहीं मिला": "inputs", "योजनाओं का लाभ": "scheme", "सोयाबीन में इल्ली का प्रकोप": "pest"}
 bad = {t: (R.tag_of(t), want) for t, want in tags.items() if R.tag_of(t) != want}
