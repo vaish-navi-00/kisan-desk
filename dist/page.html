@@ -1498,7 +1498,7 @@ var A=(function(){
   var TC_LINE=/^\s*(?:(?:hook|vo|cta|end|body|setup|reveal|curiosity|payoff)\s*\|\s*)?\(?(?:\d{1,2}:\d{2}(?:\s*[–—-]\s*\d{1,2}:\d{2})?|\d{1,3}\s*[–—-]\s*\d{1,3}\s*(?:sec|seconds|s|सेकंड))\)?(?=[\s|:)]|$)\s*(?:\|\s*(?:(?:hook|vo|cta|end|body|setup|reveal|curiosity|payoff)\s*\|\s*)?)?/i;
   function asciiDigits(t){return String(t||'').replace(/[०-९]/g,function(c){return '०१२३४५६७८९'.indexOf(c)})}
   function speakable(t,series){   // the voice reads the lines, not the times, beat labels or (in a series) speaker names
-    return String(t||'').split('\n').map(function(l){l=asciiDigits(l).replace(TC_LINE,'').replace(/^\s*[|:]\s*/,'').replace(/^\s*(?:HOOK|VO|CTA|END|BODY)\s*\|\s*/i,'');
+    return String(t||'').split('\n').map(function(l){l=asciiDigits(l).replace(TC_LINE,'').replace(/^\s*(?:slide|स्लाइड)\s*\d+\s*[:.)-]\s*/i,'').replace(/^\s*[|:]\s*/,'').replace(/^\s*(?:HOOK|VO|CTA|END|BODY)\s*\|\s*/i,'');
       // a speaker name is one or two words before a colon ("दादाजी:", "चना बेटा:"), not a sentence that has a colon in it
       return series?l.replace(/^\s*[^\s:।|,]{1,20}(?:\s[^\s:।|,]{1,20})?\s*:\s*/,''):l}).join('\n').trim();
   }
@@ -1613,7 +1613,7 @@ var A=(function(){
         arr2(doc.topic_tags).map(function(t){return h('span',{class:'tag',title:'Suggested for the topic; not measured yet',text:t+' (not measured)'})})),
       doc.measured===false?h('p',{class:'note',text:'No measured hashtags yet: import Apify files under Performance, Add posts (tags need 3+ posts).'}):null,
       arr2(doc.check).length?h('div',{},h('b',{text:'Check before posting'}),h('ul',{},arr2(doc.check).map(function(c){return h('li',{text:String(c)})}))):null,
-      h('div',{class:'row'},copy,isReelDoc(doc)?[voiceSel,natural,compareB]:null),audioBox));
+      h('div',{class:'row'},copy,voiceSel,natural,compareB),audioBox));   // every format can be heard, not only reels
     sync();
   }
   function renderSavedScripts(){
@@ -1688,7 +1688,8 @@ var A=(function(){
   function openCreate(topic,note,fmt){
     if($('rs-facts').value.trim()&&!confirm('Replace the topic and the points you typed in the writer?'))return;
     setTab('create');var w=document.querySelector('input[name=rs-mode][value=write]');if(w&&!w.checked){w.checked=true;w.dispatchEvent(new Event('change',{bubbles:true}))}
-    if(fmt&&CAL_FMT[fmt]){$('rs-format').value=fmt;fmtShown()}
+    if(fmt&&CAL_FMT[fmt]){var was=$('rs-format').value;$('rs-format').value=fmt;fmtShown();
+      if(was!==fmt)$('rs-status').textContent='Format set to '+CAL_FMT[fmt]+', as planned in the calendar. Change it above if you want a different one.'}
     $('rs-topic').value=String(topic||'').slice(0,200);$('rs-facts').value='';$('rs-notes').value=String(note||'').slice(0,600);
     $('rs-topic').scrollIntoView({behavior:'smooth',block:'center'});$('rs-facts').focus({preventScroll:true});
   }
